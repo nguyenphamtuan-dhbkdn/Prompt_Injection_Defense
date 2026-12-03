@@ -13,3 +13,7 @@ results/tables/e09_* -text whitespace=cr-at-eol
 results/figures/e07_* -text whitespace=cr-at-eol
 results/figures/e08_* -text whitespace=cr-at-eol
 results/figures/e09_* -text whitespace=cr-at-eol
+results/tables/m12_* -text whitespace=cr-at-eol
+results/tables/e10_* -text whitespace=cr-at-eol
+results/figures/e10_* -text whitespace=cr-at-eol
+results/e10/* -text whitespace=cr-at-eol

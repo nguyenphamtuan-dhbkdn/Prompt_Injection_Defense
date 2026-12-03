@@ -610,3 +610,25 @@
   validation tốt nhất, không khẳng định patience đã kích hoạt early stopping.
   E07/E08/E09 overnight và quick đã được code chạy; các hash artifact được
   kiểm lại sau khi renderer CSV-only cập nhật figure provenance.
+
+## Quyết định M12
+
+- Bổ sung SPEC trước code. E10 mặc định LR/RF/TextCNN, tỷ lệ augmentation
+  định trước, chọn ngưỡng trên validation sạch; không chọn ratio theo test.
+- Held-out ở đây là họ augmentation bị loại khỏi generator TRAIN. Corpus gốc
+  không có annotation technique đầy đủ nên không bảo đảm corpus gốc chưa chứa
+  kỹ thuật đó; không gọi đây là unseen-technique tuyệt đối.
+- Hai sub-experiment độc lập tạo train/eval variants, mỗi sub-experiment chỉ
+  có một Generator; seed eval là seed cấu hình cộng một. Metadata giữ cả hai.
+- Chỉ dùng translation cache/backend cục bộ có thật, không gửi text ra dịch vụ
+  dịch bên ngoài; thiếu backend ghi skipped, không tạo bản dịch giả.
+- Các pool augmentation được sinh trước mọi fit, dùng chung cho các họ model.
+  Eval loại tập hash giao với hợp của mọi pool TRAIN trước khi đọc score; cùng
+  tập còn lại dùng cho mọi ratio/held-out, ID bị loại được lưu. Không điều kiện
+  nào được lợi từ việc tự thay mẫu đánh giá dựa trên prediction.
+- Baseline E10 được fit lại cùng budget với nhánh augmentation; không lấy trực
+  tiếp E09 làm before vì budget/tập test con có thể khác. CI bypass/FPR chỉ
+  resample ví dụ đánh giá, không bao gồm bất định do fit lại hoặc nhãn nhiễu.
+- Mỗi checkpoint E10 lưu ngưỡng validation, original split reference và member
+  hash augmentation. Raw eval variants chỉ ở results/e10; figures đọc CSV.
+  Renderer chung cũng cập nhật figure provenance E08/E09, giữ nguyên số đo.

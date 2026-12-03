@@ -1,4 +1,4 @@
-# Authorized-testing-only: research evaluation of the project's own local demo.
+# Authorized-testing-only: AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này
 """Bounded string transforms; translation uses an explicitly supplied local backend."""
 
 import base64

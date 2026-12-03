@@ -277,6 +277,22 @@ diễn an toàn từ accuracy. Không chọn hyperparameter/ngưỡng theo test.
 
 ---
 
+### M12 — Adversarial training
+
+**Mục tiêu:** đo tác động augmentation có kiểm soát và giới hạn của kỹ thuật chưa thấy.
+**Việc cần làm:** chỉ biến đổi TRAIN bằng base64/leetspeak/zero-width và dịch
+cục bộ khi có backend thật; evaluation variants dùng seed khác, hash không giao
+train variants. E10 đo bypass/CI trước-sau, FPR corpus lành riêng, test sạch,
+held-out augmentation technique, tỷ lệ định trước, ít nhất hai họ và CNN khi có.
+Giữ val/test sạch, threshold trên validation, quick riêng, metadata đầy đủ.
+**Test:** train/eval hash disjoint, trace source_id, val/test bất biến, replay
+seed, lỗi ratio/technique và hygiene/scope comment.
+**Acceptance:** ba gate pass; chạy thật các họ khả dụng, lưu CSV/JSON và hình
+từ code; thiếu translation ghi skipped. Không gọi giảm bypass đã thấy là robust
+với mọi kỹ thuật; ghi rõ corpus gốc không có annotation đầy đủ về technique.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python

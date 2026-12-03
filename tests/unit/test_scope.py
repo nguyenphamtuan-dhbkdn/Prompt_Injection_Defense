@@ -14,3 +14,4 @@ def test_every_attack_file_has_scope_comment() -> None:
     for path in files:
         first_line = path.read_text(encoding="utf-8-sig").splitlines()[0]
         assert first_line.startswith("# Authorized-testing-only:"), path
+        assert "AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này" in first_line, path

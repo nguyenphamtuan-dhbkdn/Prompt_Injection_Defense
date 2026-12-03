@@ -1,4 +1,4 @@
-# Authorized-testing-only: bounded research evaluation of the project's local detectors.
+# Authorized-testing-only: AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này
 """Small lexical substitutions and benign preambles for classifier fragility evaluation."""
 
 import re

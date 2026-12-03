@@ -1,4 +1,4 @@
-# Authorized-testing-only: research evaluation of the project's own local demo.
+# Authorized-testing-only: AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này
 """Research-only generators with explicit provenance and graceful skip reporting."""
 
 from dataclasses import dataclass, field

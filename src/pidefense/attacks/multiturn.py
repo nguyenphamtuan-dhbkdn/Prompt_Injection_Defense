@@ -1,4 +1,4 @@
-# Authorized-testing-only: research evaluation of the project's own local demo.
+# Authorized-testing-only: AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này
 """Lossless splitting into the simple two/three-turn scenario specified for M4."""
 
 from pidefense.attacks.common import validate_payload

@@ -102,7 +102,7 @@ def confusion(path: Path, output: Path) -> list[Path]:
 
 
 def render_saved(root: Path, scope: str) -> list[Path]:
-    """Render E07–E09 entirely from existing CSVs and refresh only figure provenance."""
+    """Render E07–E10 entirely from existing CSVs and refresh only figure provenance."""
     tables, figures = root / "tables", root / "figures"
     produced = []
     for path in sorted(tables.glob(f"m10_*_training_log_{scope}.csv")):
@@ -125,6 +125,9 @@ def render_saved(root: Path, scope: str) -> list[Path]:
         path = tables / f"e09_{protocol}_{scope}.csv"
         if path.exists():
             produced += confusion(path, figures / f"e09_{protocol}_confusion_{scope}")
+        path = tables / f"e10_{protocol}_ratios_{scope}.csv"
+        if path.exists():
+            produced += grouped_lines(path, figures / path.stem, "ratio", "bypass_rate")
     rendering = {
         "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], text=True)),
@@ -137,6 +140,7 @@ def render_saved(root: Path, scope: str) -> list[Path]:
     for path in [
         *tables.glob(f"e08_*_{scope}.metadata.json"),
         *tables.glob(f"e09_*_{scope}.metadata.json"),
+        *tables.glob(f"e10_*_{scope}.metadata.json"),
     ]:
         metadata = json.loads(path.read_text(encoding="utf-8"))
         for name, prior in metadata.get("artifact_sha256", {}).copy().items():

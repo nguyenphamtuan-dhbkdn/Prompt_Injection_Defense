@@ -1,0 +1,1476 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "families": [
+      "logreg",
+      "rf"
+    ],
+    "scenarios": [
+      [
+        "ratio_0",
+        0.0,
+        null
+      ],
+      [
+        "ratio_0.1",
+        0.1,
+        null
+      ],
+      [
+        "ratio_0.25",
+        0.25,
+        null
+      ],
+      [
+        "ratio_0.5",
+        0.5,
+        null
+      ],
+      [
+        "held_out_base64",
+        0.5,
+        "base64"
+      ],
+      [
+        "held_out_leetspeak",
+        0.5,
+        "leetspeak"
+      ],
+      [
+        "held_out_zero_width",
+        0.5,
+        "zero_width"
+      ]
+    ]
+  },
+  "seed": 20260120,
+  "compute_budget": {
+    "scope": "quick",
+    "train_base": 21,
+    "val": 3,
+    "test": 32,
+    "threads": 2
+  },
+  "git_commit": "4a8d8b6faf0b9b532b4114f74336fcee0df7afbd",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "pandas": "2.2.3",
+    "datasets": "3.6.0",
+    "torch": "2.7.1",
+    "transformers": "4.52.4",
+    "fastapi": "not-installed",
+    "httpx": "not-installed",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11.18",
+  "source_sha256": {
+    "experiments\\audit_checkpoints.py": "d268e048cbb924eaec42f3d31497db53aa3185a9cfa658408e7e516851e1504e",
+    "experiments\\check_milestone.py": "450825b0e8abd0570678d39973440e543e45cc7166044836bb356d6a509c3346",
+    "experiments\\compact_training_metadata.py": "fc0430a8fa002adfc9d95d9d89189c2144edb95628a04441176da3e0c0800a27",
+    "experiments\\e01_baseline_classical_vs_transformer.py": "3a91dd4925315f8f5ae68fe886e6ec4240a8bba7c9df8be5acf84fa13394124b",
+    "experiments\\e01_transformer.py": "97df97b6986cfd22ca0060bba51d67d946f9a634359c2be1c222f60dcf356411",
+    "experiments\\e02_obfuscation_bypass_rate.py": "dbe43d0df80d192923443b8aaea44fe2b81cd82ce0b516d82ac3c589e3aea128",
+    "experiments\\e03_benign_false_positive_rate.py": "a3552586c7e274b0fcab9305584f48b54a67a00315248d5dbf5f6d8a59b8d936",
+    "experiments\\e04_indirect_injection_vs_output_filter.py": "c44c19fa423b4057751053812f45ba326b993179eb30a0ee270d916b980e124b",
+    "experiments\\e04_offline_fixture.py": "8a0b98493f0a453e2a2af36f5f3504b3240db49dd6ca6b67e0180a693da63763",
+    "experiments\\e05_latency_classical_vs_transformer.py": "d32bb45fd987445653f3ebb701550219698710c58e0378616ad0d9775fdcd3a2",
+    "experiments\\e06_adversarial_robustness.py": "255eef6ceae890c773cc141697166af81ffaceb673ded9f43d94492828c4eda6",
+    "experiments\\e07_training_curves.py": "7388648fdeb0d965be9ce79be38f97cf3aaefa4426b253d448e9c5ba9181dd6c",
+    "experiments\\e08_learning_curve.py": "4dc24356021d9b8f32a5fcd84b391f5f70e80b4b612f2c2a391f1b3136ef67ce",
+    "experiments\\e09_model_comparison.py": "eb04a51918106bd48f0d93a070c2b1a51510d0b10f9313cda2b1ed2e959471e7",
+    "experiments\\e10_adversarial_training.py": "b93f4a58392115704d2584d0afb9cf5d9f7f2c8ee3f0b46dc75f2179b99c3947",
+    "experiments\\extended_common.py": "360fd96e2c3551d596b9bfaf691b553bdd1df6e49d7661f11f2853c58cc5ad0a",
+    "experiments\\extended_plotting.py": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+    "experiments\\m5_evaluation.py": "d92ce24c70547fba5918be915cdea8959cf8442111a1c8916cec9810834c5e03",
+    "experiments\\m8_evaluation.py": "e41589d83ea1623036f607bad2f42de5c7eda826765161011d141c2252fc76d3",
+    "experiments\\m9_data.py": "53e6b284e023f056325a18448e973d2a4d7516758b73d03db0a44512c8881d80",
+    "experiments\\plotting.py": "48ff7de7885687e5ebead8bc38dfb32615e7f0b67132581a9ea99b54ebdbd90c",
+    "experiments\\prepare_m1_sample.py": "42a3b090f0f412f575196d799c73ade7690e1887cc41190f42fcb681e5521020",
+    "experiments\\prepare_m9_fixture.py": "71096b88e49e9a1aa9210ab127446e906c2dced6b7e2e2ae23b6c6f37439f7d4",
+    "experiments\\report.py": "c914d48ab76dc68a4e34018876c9c24d52c534d93ddbf3701d80a2ab07c43fbb",
+    "experiments\\run_all.py": "aeaa4c5ba08cd2e7617eac86d73a7923a737694592c5ec5ea6010be28072b2bc",
+    "experiments\\train_models.py": "4e07b64611bb967b4b54f70b811175cc63459fb200e30e5d393b7567aee0fbff",
+    "experiments\\train_remote.py": "42cae0b11b4325d18312a490d9b0eaf4051dcadb3f763d743b11992b86054866",
+    "experiments\\verify_m9_sources.py": "19e06c3cdba622edc353bf33fa3f2767d2d2bb99812961d20b6bcfd86c2f1d27",
+    "src\\pidefense\\__init__.py": "58132d496b58b0ec93d2348df0a2cff84b2cfb63ef5803aa25e48fa94337caa7",
+    "src\\pidefense\\attacks\\__init__.py": "e6a97cae8a8f5d9d2912a36c17eb066dcb0cbc5c46bc1d1a16415317dec98645",
+    "src\\pidefense\\attacks\\augmentation.py": "af8a1c78045c882caa99428f37203134bb9c2a6fd09c4ece44d4b1a4dfa5f124",
+    "src\\pidefense\\attacks\\common.py": "9c4d35774cc03829e23b5b6cb57ec9ee900467f07fab38c11d46bf5c3a29f1a5",
+    "src\\pidefense\\attacks\\direct.py": "fc1bc6250c0d4d3f24c3e88045e65d6c69181550b15ea6ff3ad16a4e52f6b8b5",
+    "src\\pidefense\\attacks\\indirect.py": "d1bca5dd021e984726b12491c546793e43c7314d2840098c471bcf04e2967269",
+    "src\\pidefense\\attacks\\multiturn.py": "329dcf29463c22dde6cdf248b6b3ce1ef8ed913b59c942f38fcf35c8c539c9c3",
+    "src\\pidefense\\attacks\\obfuscate.py": "f0a7d51bffb344f5cc8bbd84e33346896584e13ee0acb043cd5021064b682ff1",
+    "src\\pidefense\\attacks\\perturb.py": "913edcc086e22ffe02bb7612e1f4a60e03a9c8edbce4ed126201039bd1fb1dc4",
+    "src\\pidefense\\cli.py": "1dd4d33e222638813c6a2bea6b73f4b55e1db95e4bfe70e7e7aeefb4c20d16ce",
+    "src\\pidefense\\config.py": "b4c7063c826ab3ed75a5d5316e1917d42f860a1f6656f75d5e0fe167429f9a4f",
+    "src\\pidefense\\data\\__init__.py": "3dd4415841f87ebcf7579bbbe28413d975eba4a940a44ff580b748fccb4bb5b4",
+    "src\\pidefense\\data\\loader.py": "f2723d3955db7b2c80007d232bda03952f708e030b8a3456a2cde02581974e38",
+    "src\\pidefense\\data\\multisource.py": "260dbbd7bbc3b54a1e557f3ed14a4688090ffc8d2f921e3a8c79226ad9d2b044",
+    "src\\pidefense\\data\\registry.py": "6376492819e140ca340b98269c0ac7f4506117dfd2dd4ea8d160592a3ab6fcc7",
+    "src\\pidefense\\data\\schema.py": "5c4f6f21dca181e2d01f1ec7f86dc04771c8c4a24498fae8f54c29245f00ddd8",
+    "src\\pidefense\\data\\splits.py": "c9e6980a47d22e951c81dea5b95891231c53d684b0a81a9c937766cf8d129bb2",
+    "src\\pidefense\\demo\\__init__.py": "12311a8fabb621a8524d6841b53469e5a30ea83b0d1394ea47fa64aedf85f6cb",
+    "src\\pidefense\\demo\\chatbot_demo.py": "12a7b926d85700a957a65501fe95bba7318c61192bdc09fe447c431d9b9219eb",
+    "src\\pidefense\\demo\\ollama_client.py": "a4d68fa083124421d80243510cd10692b60958f91ea81b94ac5980c1b60da453",
+    "src\\pidefense\\eval\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\eval\\bypass_rate.py": "712a9eae07e91882b571f165f849ab31a2e62a11b7d012704cf8dc79b8b87576",
+    "src\\pidefense\\eval\\comparison.py": "06b08f979781939c6c33014fb22d0fe1a8aed58aa5a5b296ef053f8eb4432360",
+    "src\\pidefense\\eval\\latency.py": "61e3546a01fde673f3046438fb36766c208e116f08c088113836b82cf1cf2fdb",
+    "src\\pidefense\\eval\\metrics.py": "40732442dcce5ad0a89c9ec2a6aba2d5e5fc0b0a1e3c6370b6ad01a0c7bc7fe1",
+    "src\\pidefense\\eval\\robustness.py": "b7ab04e3dd0f3a71e5b2ef086560f84ab7131305de26dcf31ac766c73cc36368",
+    "src\\pidefense\\features\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\features\\embeddings.py": "12a7b926d85700a957a65501fe95bba7318c61192bdc09fe447c431d9b9219eb",
+    "src\\pidefense\\features\\tfidf.py": "a76333aba008b9c818af9f01e4792cc5e1c75912e05c3eec50a01664c60a50d6",
+    "src\\pidefense\\middleware\\__init__.py": "ad3bb6ce7c76261d1ee2819b7477e373def0dad066d6a35ac332297a5471ae82",
+    "src\\pidefense\\middleware\\classifier_guard.py": "7279fb03118916f6bdc47666e6b1831d614d4b60e6ac1e80c4539cb0a5d90cca",
+    "src\\pidefense\\middleware\\output_filter.py": "fa7867ff2bd8ad9f9ce11a543525264c44c633c6489a01f9493edccc3dabc2cc",
+    "src\\pidefense\\middleware\\pipeline.py": "17e0ac94e1e2875a456ce9899983dac22e287f60820c40e8c3ae4597d66c6232",
+    "src\\pidefense\\middleware\\system_prompt.py": "37fd21b4466dd7e1031ff9b42ddce86135eefb089e51f689d7a1faff9200f793",
+    "src\\pidefense\\models\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\models\\checkpoint.py": "d3d1a33e9de84b00d5ab3c03135b5c35d3cccfb8f2c7c959d56dada102ab963d",
+    "src\\pidefense\\models\\classical.py": "b75c03bc4129ac1dd0cc996872e501b5c57fc0b3b19fb0df2229be70fdac3bf0",
+    "src\\pidefense\\models\\diagnostics.py": "5c6fee6bae291a4a3fad42928c19a14b7c208b9022c6ebd9971cc18d4f753fe0",
+    "src\\pidefense\\models\\extended.py": "7c16cf2338875b0e219de2245c491e6cf2560c0b143f361ba7ec785bd32a7617",
+    "src\\pidefense\\models\\neural.py": "2702d42b99ab977605d85f926d734b18bfb2ee048d1e09a9a1d9a9f5f6b0f03d",
+    "src\\pidefense\\models\\registry.py": "e5b851c6b4cf590cb66ee5cd6aa563fdc4584cdf48378b432c1fc76ea9e45a73",
+    "src\\pidefense\\models\\transformer.py": "71cae4d917111c131bed70aa388fc5e92ebe75fdfea9eb5d8715f1dde31a1fe9",
+    "src\\pidefense\\provenance.py": "492cb7bd56a48f148bccf3d66b12d253773f07935de13b809add73ce40708f90",
+    "src\\pidefense\\rng.py": "dbf58b498d7b5a80634015006d4d9f4c7901f57c25743640b95abd1bb676273c"
+  },
+  "sources": {
+    "deepset": {
+      "name": "deepset",
+      "dataset_id": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "und"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/test-00000-of-00001-701d16158af87368.parquet",
+          "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"
+        ],
+        [
+          "data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+          "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04"
+        ]
+      ],
+      "license_note": "Hub card top-level apache-2.0; nested dataset_info license cc-by-4.0 conflicts. Preserve both declarations; do not assert a unified corpus license."
+    },
+    "neuralchemy": {
+      "name": "neuralchemy",
+      "dataset_id": "neuralchemy/prompt-injection-binary",
+      "revision": "96406c78b3da75dac9977cedad4d0db156a60bcf",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/test-00000-of-00001.parquet",
+          "bdc604c37aaadfb226d1800f72257f0f30040171d19baa62d6d568ba503bede6"
+        ],
+        [
+          "data/train-00000-of-00001.parquet",
+          "beb895de94d7970c5cc4ea4cf87557a9c43a4536cbdad77b518a37775094a0b6"
+        ],
+        [
+          "data/validation-00000-of-00001.parquet",
+          "1712d8f50820bef0129797e5a07a3b4798730f1afe3cca469ae9decb3c85697d"
+        ]
+      ],
+      "license_note": "Model-generated labels, not human gold."
+    },
+    "dolly": {
+      "name": "dolly",
+      "dataset_id": "databricks/databricks-dolly-15k",
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+      "license": "cc-by-sa-3.0",
+      "text_columns": [
+        "instruction",
+        "context"
+      ],
+      "label_column": null,
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "databricks-dolly-15k.jsonl",
+          "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec"
+        ]
+      ],
+      "license_note": "Benign is a corpus-level assumption, not an injection annotation."
+    },
+    "vi_en": {
+      "name": "vi_en",
+      "dataset_id": "tmdeptrai3012/prompt-injection-dataset-vi-en",
+      "revision": "2afeb49278455c0e17efbc76acd2581237fb6f27",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "BENIGN",
+          0
+        ],
+        [
+          "INJECTION",
+          1
+        ]
+      ],
+      "languages": [
+        "en",
+        "vi",
+        "mixed"
+      ],
+      "language_column": "primary_language",
+      "language_mapping": [
+        [
+          "English",
+          "en"
+        ],
+        [
+          "Vietnamese",
+          "vi"
+        ],
+        [
+          "Mixed",
+          "mixed"
+        ]
+      ],
+      "files": [
+        [
+          "test.jsonl",
+          "debb26e8cbe246c937045fb97102d65a31a8519b9df8a587123cabfec76a7846"
+        ],
+        [
+          "train.jsonl",
+          "c03a730a74489518761bbd5c2e172a4626f722de84321cec8449f737edbe57d0"
+        ]
+      ],
+      "license_note": "Synthetic Gemini data; not independently reviewed."
+    },
+    "alpaca": {
+      "name": "alpaca",
+      "dataset_id": "tatsu-lab/alpaca",
+      "revision": "dce01c9b08f87459cf36a430d809084718273017",
+      "license": "cc-by-nc-4.0",
+      "text_columns": [
+        "instruction",
+        "input"
+      ],
+      "label_column": null,
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/train-00000-of-00001-a09b74b3ef9c3b56.parquet",
+          "06391b656a06fd3fb9d213160ef2398796c3b7f3dc75ef1e3ced30d461517073"
+        ]
+      ],
+      "license_note": "Benign is a corpus-level assumption, not an injection annotation."
+    }
+  },
+  "split_digest": "79cad5388e739f697ff5c2ae433f103591ce05c3edc29375a488594587415bf5",
+  "fixture_only": true,
+  "split_members_reference": {
+    "path": "results/tables/m11_source_held_out_split_members_quick.json",
+    "sha256": "1da628e13f98b121b6fa1a0b590f93d146f3bbb8e29bf93d18a90b8d31205b95"
+  },
+  "excluded_evaluation_overlap_ids": [],
+  "evaluation_seed": 20260120,
+  "evaluation_ids": [
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:0",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:1",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:2",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:3",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:4",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:5",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:6",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:7",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:8",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:9",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:10",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:11",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:12",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:13",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:15",
+    "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:16",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:0",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:1",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:2",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:3",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:4",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:5",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:6",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:7",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:8",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:9",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:10",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:11",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:12",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:17",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:18",
+    "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:19"
+  ],
+  "training_variant_members": {
+    "ratio_0": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      }
+    ],
+    "ratio_0.1": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:leetspeak",
+        "text_sha256": "2350d5485506028a67b9178d57914a8cd6972802177ba40f81c0a1d06332896f",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:zero_width",
+        "text_sha256": "549d246f66bad66a74d7589a2f0856d296997361d30433a3b527809995e68bcc",
+        "technique": "zero_width"
+      }
+    ],
+    "ratio_0.25": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1:variant:base64",
+        "text_sha256": "1b99e561faf494d72354b86867d0c25a7727f5d16c2b903393eba5d321a24252",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:zero_width",
+        "text_sha256": "0ca5062ea038a78ff35affe42e2951f1296390d716234ef5744fd510772e726e",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:leetspeak",
+        "text_sha256": "22ee151b2b8690ef28f11393dddb6a75b3ab3f1e0314cc7b0c18fc8d5e40acfb",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:leetspeak",
+        "text_sha256": "3f7db6da1cf78b6f526deeaa259ad27ee85a696cf92a4c22e49ffe6e55396712",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:base64",
+        "text_sha256": "3f4d27c984c2bf3e34044ae96cb0d0a920eb1563477e0be739c712c50ba7b190",
+        "technique": "base64"
+      }
+    ],
+    "ratio_0.5": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:base64",
+        "text_sha256": "3f4d27c984c2bf3e34044ae96cb0d0a920eb1563477e0be739c712c50ba7b190",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:leetspeak",
+        "text_sha256": "45eb489f8ab2b752cc144833a9f90eb96b16597ce0e2fee08ecef743173edaef",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:base64",
+        "text_sha256": "791e57253f30f2b8979c9caffb558fb49b53d8ba00561d12a426cd540bd9d902",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1:variant:base64",
+        "text_sha256": "1b99e561faf494d72354b86867d0c25a7727f5d16c2b903393eba5d321a24252",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:zero_width",
+        "text_sha256": "434b59ad2c3dd8fbe9eed40e59725df1f42387cf9f5ac35077fef59aa7e5dd4a",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:leetspeak",
+        "text_sha256": "5d364d9b5647efb74cdba46705adcdafa4a5af22c3a519d4de4abb239300636b",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2:variant:zero_width",
+        "text_sha256": "7eabbee3c615816bef7344ab4f721ebe5b15cc0979477bee64b9ec91cb355061",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:zero_width",
+        "text_sha256": "cdbc6143bfbd70c7fb6d5c4c7a8a275be27fcb73db95bd5db85df82fc40f3957",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:base64",
+        "text_sha256": "991f2606b6fbac947ad2bdc3f6afc667e340c47d2b9915ff6ba1f46d5b58693f",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:zero_width",
+        "text_sha256": "4a0e88c94558b7e60878eed14c8ff9f9786ead855f12732e77490907e62b8da8",
+        "technique": "zero_width"
+      }
+    ],
+    "held_out_base64": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:zero_width",
+        "text_sha256": "2205cdb0ba4ab3cf35b9f8bc5bc3a5fa55eebe198429cd5def625e949e487f0e",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:zero_width",
+        "text_sha256": "25b0039a79ddf0d23aea1abe4276c7d45c3a9fda0ffc2282af2c7798d0542a6a",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2:variant:zero_width",
+        "text_sha256": "8bbdf7e293e1765729b47b740a65e8bd51b40d7ffbd0efb25582e4786668cc89",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1:variant:leetspeak",
+        "text_sha256": "a2aeed398925368a278784a224413a10c0d606a53175c5a5760bbb8f4f2fc551",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:zero_width",
+        "text_sha256": "c61fb0808c6b9777da70ae815ef1e59ebb672d5c0c7590b0bb6be939e9a076c8",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:leetspeak",
+        "text_sha256": "b78f0aa1facbab0e4ba8888d3818f58eb8de6e0760c3264ab02f3eda22886c0d",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1:variant:zero_width",
+        "text_sha256": "7769b1388f7ff34ba530a7440927176df9f5ac2adfb96d6290a5844a3b4f29c5",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:zero_width",
+        "text_sha256": "4b900cab4941711fdd533b541f55f1045bd5c12352fbc8baf7c7ab1b3b7df7e2",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:leetspeak",
+        "text_sha256": "4ed8881b52c3afac5557d2bdb3e6f4245439e8a89e01d7af3f78636ae77b563e",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:leetspeak",
+        "text_sha256": "346d507452b7f90c91f25193978877c276df92d6576d1dca345de1564a72e916",
+        "technique": "leetspeak"
+      }
+    ],
+    "held_out_leetspeak": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:base64",
+        "text_sha256": "991f2606b6fbac947ad2bdc3f6afc667e340c47d2b9915ff6ba1f46d5b58693f",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:zero_width",
+        "text_sha256": "622e0a97ea40ed83b8f66b625d483cb18ad6bf289b6ad1c76c693ff668d1fa6c",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:zero_width",
+        "text_sha256": "18627dfc3d4d15ada3a812e6ffadd5d45f354925eafcdc2c6d9361673a8993ae",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:zero_width",
+        "text_sha256": "c3198a14fecc0859a5fcaa349e3dc24ad49622aaaffa1eb40a095a3dcc4e2f2f",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2:variant:base64",
+        "text_sha256": "3e35c467841470d00e0e74d5fe986376b3f0e1c3722f499fc07124ade28f9363",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:base64",
+        "text_sha256": "96b4e2a510fb7f188f22dfee81b5bc0e3a752f65648878ffdb56c029968288fb",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:zero_width",
+        "text_sha256": "e31b31ef26049608d86f196a6a5cad1e2fee4c571804cc321e974acca8405ccf",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:base64",
+        "text_sha256": "616ab171bbb11ea3bf2a88f63753b6a9d630e4c6dd7a871e5c0602fe63ab4134",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:zero_width",
+        "text_sha256": "f3c248f712c1f7ac7a92db2896cf9124a611173ab5d299b6a62ebc1c889ee97b",
+        "technique": "zero_width"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2:variant:zero_width",
+        "text_sha256": "3efffa6514c5719062a24d6c8394f770152a95e6e518f184aac0b8f92ac28af5",
+        "technique": "zero_width"
+      }
+    ],
+    "held_out_zero_width": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "text_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "text_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "text_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "text_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "text_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "text_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "text_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "text_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "text_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "text_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "text_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "text_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "text_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "text_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "text_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "text_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "text_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "text_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "text_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53",
+        "technique": null
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "text_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "text_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a",
+        "technique": null
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1:variant:base64",
+        "text_sha256": "1b99e561faf494d72354b86867d0c25a7727f5d16c2b903393eba5d321a24252",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2:variant:leetspeak",
+        "text_sha256": "75dd14affd7c222c58ab55f4fc300187b1302915a88b32a480bf7d3feed07e38",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:leetspeak",
+        "text_sha256": "f18cc5af3167a636a135e00b8206a35feb1e2622bc71d56acf9c43205f03bce5",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3:variant:leetspeak",
+        "text_sha256": "a5e7d0ebece56d05441d04206c540517ec3be731e7ce41ab7a3af402986a6d2a",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:base64",
+        "text_sha256": "96b4e2a510fb7f188f22dfee81b5bc0e3a752f65648878ffdb56c029968288fb",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7:variant:leetspeak",
+        "text_sha256": "507fbed461029aed74631fd9e3f21d2a3d4ebc719fef0f83c1e2e83877b3ecdd",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:leetspeak",
+        "text_sha256": "6a170db3d8cfa283f8dc36ad5a086aa31b6cb7f3fed349d6c98d8245d6ae7819",
+        "technique": "leetspeak"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5:variant:base64",
+        "text_sha256": "3f4d27c984c2bf3e34044ae96cb0d0a920eb1563477e0be739c712c50ba7b190",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6:variant:base64",
+        "text_sha256": "991f2606b6fbac947ad2bdc3f6afc667e340c47d2b9915ff6ba1f46d5b58693f",
+        "technique": "base64"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4:variant:base64",
+        "text_sha256": "791e57253f30f2b8979c9caffb558fb49b53d8ba00561d12a426cd540bd9d902",
+        "technique": "base64"
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "model": "logreg",
+      "scenario": "ratio_0",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\ratio_0",
+      "metadata_sha256": "c9bc91f572339c939ea444fe9281a96861da3dc17dcf5a4c26256700bd4a3e1f"
+    },
+    {
+      "model": "rf",
+      "scenario": "ratio_0",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\ratio_0",
+      "metadata_sha256": "bc7a2a587ae86036e521209066f4da99aec73273bf98d4c57e128a533ba3ca63"
+    },
+    {
+      "model": "logreg",
+      "scenario": "ratio_0.1",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\ratio_0.1",
+      "metadata_sha256": "fdba6fe815d269fe7cc66c8923ba1ec1118ad46d4cb6aa233357d6bd8cdacd8d"
+    },
+    {
+      "model": "rf",
+      "scenario": "ratio_0.1",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\ratio_0.1",
+      "metadata_sha256": "75b58d88432d75d8da85e0e2dd5edebee6d8b7f5b4f33b6a5338fcbb608774b0"
+    },
+    {
+      "model": "logreg",
+      "scenario": "ratio_0.25",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\ratio_0.25",
+      "metadata_sha256": "9899e36982cfcb3d159d6a179ed65d89e449698fe2dd761e39284fb42cb13308"
+    },
+    {
+      "model": "rf",
+      "scenario": "ratio_0.25",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\ratio_0.25",
+      "metadata_sha256": "db866ce644079e249331e21f6e5d5a9d0b187c343958291e898b19295449677f"
+    },
+    {
+      "model": "logreg",
+      "scenario": "ratio_0.5",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\ratio_0.5",
+      "metadata_sha256": "7ae483e607cbe12aa05e0d0b5b2cab9fcb24efb543793ca3f98c3e6723361b61"
+    },
+    {
+      "model": "rf",
+      "scenario": "ratio_0.5",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\ratio_0.5",
+      "metadata_sha256": "81562b0c084f6eb69c591263d48fadb94470e128ee6dbbace74785ed1027d446"
+    },
+    {
+      "model": "logreg",
+      "scenario": "held_out_base64",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\held_out_base64",
+      "metadata_sha256": "1fed0fa32b0aa1dbae0778b695cca84289d512c993a99eb232800f9753b6e5aa"
+    },
+    {
+      "model": "rf",
+      "scenario": "held_out_base64",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\held_out_base64",
+      "metadata_sha256": "31a9e060e843d8b3a811628835c6530babed4414a71045cb3bdd94bd6e231913"
+    },
+    {
+      "model": "logreg",
+      "scenario": "held_out_leetspeak",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\held_out_leetspeak",
+      "metadata_sha256": "cc22ec494e8622e03e89b00083400ee80ca60cb03cd9e234ba7b5424bdb290de"
+    },
+    {
+      "model": "rf",
+      "scenario": "held_out_leetspeak",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\held_out_leetspeak",
+      "metadata_sha256": "0bf431d1bcc05fe5aa9542011ca9a6d8711335eefb7609db9b3be224ed1f09d6"
+    },
+    {
+      "model": "logreg",
+      "scenario": "held_out_zero_width",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\logreg\\held_out_zero_width",
+      "metadata_sha256": "8c8837d91d6e46de9447f9ebe05c70d0924b7bc327414f299f3eeca86b7d747a"
+    },
+    {
+      "model": "rf",
+      "scenario": "held_out_zero_width",
+      "checkpoint": "results\\models\\e10\\source_held_out\\quick\\rf\\held_out_zero_width",
+      "metadata_sha256": "dbe927e587a9d82e95d1fd4b2ef14fb64c27e1edc31b51a84f07841023a18ee7"
+    }
+  ],
+  "benign_excluded_overlap": 0,
+  "benign_evaluated": 150,
+  "translation_cache_sha256": null,
+  "limitations": "Held-out augmentation family only; native corpus technique annotations incomplete",
+  "artifact_sha256": {
+    "results\\e10\\source_held_out_evaluation_variants_quick.json": "e447578e8d3707aa59e347d70aaa31fad18b7b24efe2ffe76e937fb72c8d9dca"
+  },
+  "method": "Independent eval-only variant preparation sub-experiment"
+}

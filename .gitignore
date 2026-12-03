@@ -99,3 +99,11 @@ results/tables/*
 !results/figures/e08_*.pdf
 !results/figures/e09_*.png
 !results/figures/e09_*.pdf
+!results/tables/m12_*.json
+!results/tables/e10_*.csv
+!results/tables/e10_*.json
+!results/figures/e10_*.png
+!results/figures/e10_*.pdf
+!results/e10/
+results/e10/*
+!results/e10/*_evaluation_variants_*.json

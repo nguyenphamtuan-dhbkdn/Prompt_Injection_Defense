@@ -499,6 +499,34 @@ Hướng dẫn GPU, chuyển checkpoint và xác minh split/config/hash:
 [docs/remote_training.md](docs/remote_training.md). Hình E07–E09 là PNG/PDF 300 dpi,
 chỉ vẽ từ CSV; toàn bộ số liệu và provenance nằm trong results/tables.
 
+## M12: adversarial training
+
+```powershell
+# Hai họ classical, chạy độc lập torch:
+uv run python experiments/e10_adversarial_training.py --models logreg rf
+# Thêm TextCNN nếu có optional backend:
+uv run --extra transformer python experiments/e10_adversarial_training.py
+uv run python experiments/e10_adversarial_training.py --quick --models logreg rf
+# Full bỏ giới hạn train/val/test; chỉ dùng validation để chọn ngưỡng:
+uv run --extra transformer python experiments/e10_adversarial_training.py --full
+```
+
+Các trường adversarial_* trong configs/compute_overnight.yaml giữ budget.
+E10 thêm biến thể chỉ vào TRAIN, giữ nguyên validation/test sạch. Eval variants
+sinh trong sub-experiment seed khác. Các pool augmentation của mọi điều kiện
+được cố định trước khi fit; eval loại chung các hash trùng với bất kỳ pool TRAIN
+nào và ghi ID bị loại. Mọi điều kiện cùng đánh giá trên phần còn lại.
+
+Bảng `e10_*` lưu bypass rate/CI theo technique, FPR corpus lành sau loại overlap,
+F1/AUC test sạch, tỷ lệ requested/thực thêm, baseline và held-out generated
+technique. CSV score từng biến thể cho phép tính lại rate; raw variant chỉ ở
+results/e10. Hình tỷ lệ đọc CSV, PNG/PDF 300 dpi. Quick/overnight/full tách tên.
+Translation thiếu cache cục bộ thật được ghi skipped; không gọi dịch vụ dịch.
+
+Giảm bypass trên kỹ thuật đã tăng cường không chứng minh robust với kỹ thuật
+khác. Held-out chỉ loại họ generator khỏi augmentation; corpus gốc có thể đã
+chứa mẫu cùng kỹ thuật vì không có annotation đầy đủ. Đây vẫn là nghiên cứu.
+
 ## Phạm vi và giới hạn
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.

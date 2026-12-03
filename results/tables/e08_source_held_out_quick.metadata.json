@@ -332,9 +332,9 @@
     "results\\figures\\e08_source_held_out_roc_auc_quick.pdf": "22b20a307cfc51205500d43b0c6c54ff0aff9c4adb4cb11e9b504ab09c3e3de9"
   },
   "figure_rendering": {
-    "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+    "git_commit": "4a8d8b6faf0b9b532b4114f74336fcee0df7afbd",
     "git_dirty": true,
-    "renderer_sha256": "a54058dac443096ed6899dcb4598c999457c1841e7fb02bd471f7a4e232569aa",
+    "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
     "versions": {
       "matplotlib": "3.10.3"
     },

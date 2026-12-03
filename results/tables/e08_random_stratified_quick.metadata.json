@@ -329,9 +329,9 @@
     "results\\figures\\e08_random_stratified_roc_auc_quick.pdf": "87c57b4f2b11d7438d4d09f36d72967bf76df6b1c4e3d21359a2b0af985dcd2e"
   },
   "figure_rendering": {
-    "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+    "git_commit": "4a8d8b6faf0b9b532b4114f74336fcee0df7afbd",
     "git_dirty": true,
-    "renderer_sha256": "a54058dac443096ed6899dcb4598c999457c1841e7fb02bd471f7a4e232569aa",
+    "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
     "versions": {
       "matplotlib": "3.10.3"
     },

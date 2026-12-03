@@ -1,4 +1,4 @@
-# Authorized-testing-only: research evaluation of the project's own local demo.
+# Authorized-testing-only: AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này
 """Pass through labeled source rows without authoring new direct instructions."""
 
 from dataclasses import replace

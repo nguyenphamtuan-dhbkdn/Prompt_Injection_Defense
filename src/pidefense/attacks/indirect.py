@@ -1,4 +1,4 @@
-# Authorized-testing-only: research evaluation of the project's own local demo.
+# Authorized-testing-only: AUTHORIZED TESTING ONLY – nhắm duy nhất vào demo của dự án này
 """Literal document embedding for authorized local RAG evaluation."""
 
 from pidefense.attacks.common import MAX_PAYLOAD_LENGTH, validate_payload
