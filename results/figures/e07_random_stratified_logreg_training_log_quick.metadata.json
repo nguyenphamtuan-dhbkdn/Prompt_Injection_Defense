@@ -1,0 +1,65 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "logreg"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "quick",
+    "train_used": 39,
+    "val_used": 5,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "logreg"
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_logreg_training_log_quick.csv",
+  "input_sha256": "f0f42e39459dd56275cf4b0963a0d752ba7e9339e17a9b5f08d0bbed2da80a8a",
+  "scope": "quick",
+  "training_metadata": "results\\tables\\m10_random_stratified_logreg_training_log_quick.metadata.json",
+  "training_metadata_sha256": "82691636850eb355cb35332b6fea908e4c6a6c5a81f3242acbe2d7864aca533d",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_logreg_training_log_quick.png": "8c84fc8330ba28055639c1b780fa531679d403f1b0148e4fd243a3c7100708a2",
+    "results\\figures\\e07_random_stratified_logreg_training_log_quick.pdf": "025f5a773f76cd4c77c264bad42db987c9fb2a33715fd96de5af0ca7368954d3"
+  }
+}

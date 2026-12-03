@@ -1,0 +1,70 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "rf",
+      "trees": 32
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "quick",
+    "train_used": 21,
+    "val_used": 3,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "rf",
+      "trees": 32
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_rf_training_log_quick.csv",
+  "input_sha256": "7cfc43f73d6a69d16f84f2b9dd10b6cdc5c48d87450d7eebeb1ee706b9de51d0",
+  "scope": "quick",
+  "training_metadata": "results\\tables\\m10_source_held_out_rf_training_log_quick.metadata.json",
+  "training_metadata_sha256": "4493401954cdff4121b08c5a66318566eea52d7ea587468c4ab9bdb9bed0c6b3",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_rf_training_log_quick.png": "ab4a405a743021c9de88ecb602fff941f168acb565a8c0cba7f242bfb9871c13",
+    "results\\figures\\e07_source_held_out_rf_training_log_quick.pdf": "b2f1c71f203123793c638ff7360c3d4a871b122bb411d11d2b51a6d87c0e04f6"
+  }
+}

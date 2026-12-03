@@ -1,0 +1,68 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "svm"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "quick",
+    "train_used": 21,
+    "val_used": 3,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "svm"
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_svm_training_log_quick.csv",
+  "input_sha256": "6d5565000adb89d5fe49c8dd7c4626a9c7a5bc99f5b2e6f6ce25035e7eacf7aa",
+  "scope": "quick",
+  "training_metadata": "results\\tables\\m10_source_held_out_svm_training_log_quick.metadata.json",
+  "training_metadata_sha256": "8439431998c164ed8dc81b2ef5c15d8430e278b80c0dd54c8a68809015a39c22",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_svm_training_log_quick.png": "1acbc95f6201e00e3b1c0da9f7b08d217857a57f6592248de6484c063d8beb7e",
+    "results\\figures\\e07_source_held_out_svm_training_log_quick.pdf": "34b9f2d5d3dfaba577ee927b98fb94611fc0eef5b9c138fa146c0a9105f03a95"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "svm"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "quick",
+    "train_used": 39,
+    "val_used": 5,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "svm"
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_svm_training_log_quick.csv",
+  "input_sha256": "a36b1381715914f058b6c5fc153fd4b959b4e30769171a1ee984e593881b1193",
+  "scope": "quick",
+  "training_metadata": "results\\tables\\m10_random_stratified_svm_training_log_quick.metadata.json",
+  "training_metadata_sha256": "c7ff07e48b4c775bf8241f0709cd0ba4d528b3e0a6ceea556cf736f63d470c2c",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_svm_training_log_quick.png": "3eeed723584f65c1bd414097a9a4176af59b01ff63a5a7819a534d43a5b746c7",
+    "results\\figures\\e07_random_stratified_svm_training_log_quick.pdf": "4d63b90295a56ef452082f5756115439f817032fec14f35fb8a15257648cd13d"
+  }
+}

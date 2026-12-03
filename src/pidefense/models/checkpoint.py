@@ -6,6 +6,7 @@ from typing import Any, cast
 
 import joblib  # type: ignore[import-untyped]
 
+from pidefense.models.diagnostics import LengthDetector
 from pidefense.models.extended import SparseDetector
 from pidefense.models.neural import NeuralDetector, cnn_network, torch_backend
 from pidefense.models.registry import Detector
@@ -15,9 +16,9 @@ from pidefense.provenance import sha256
 def save_checkpoint(detector: Detector, directory: Path, metadata: dict[str, Any]) -> None:
     """Save weights/settings and a SHA-256 manifest; never include training examples."""
     directory.mkdir(parents=True, exist_ok=True)
-    if isinstance(detector, SparseDetector):
+    if isinstance(detector, SparseDetector | LengthDetector):
         joblib.dump(detector, directory / "model.joblib")
-        kind = detector.kind
+        kind = detector.kind if isinstance(detector, SparseDetector) else "length"
     elif isinstance(detector, NeuralDetector):
         kind = detector.settings["kind"]
         (directory / "settings.json").write_text(
@@ -74,10 +75,14 @@ def verify_checkpoint(
             raise ValueError("Checkpoint artifact hash mismatch")
     if expected_split is not None and metadata["split_digest"] != expected_split:
         raise ValueError("Checkpoint split mismatch")
-    if expected_data_config is not None and metadata["config"]["data"] != json.loads(
-        json.dumps(expected_data_config, default=str)
-    ):
-        raise ValueError("Checkpoint data config mismatch")
+    if expected_data_config is not None:
+        expected = json.loads(json.dumps(expected_data_config, default=str))
+        actual = dict(metadata["config"]["data"])
+        for value in (expected, actual):
+            if isinstance(value.get("benign_corpus_path"), str):
+                value["benign_corpus_path"] = value["benign_corpus_path"].replace("\\", "/")
+        if actual != expected:
+            raise ValueError("Checkpoint data config mismatch")
     return metadata
 
 
@@ -86,7 +91,7 @@ def load_checkpoint(
 ) -> Detector:
     """Verify before load; hashes do not make an untrusted pickle safe."""
     metadata = verify_checkpoint(directory, expected_split=expected_split)
-    if metadata["kind"] in ("logreg", "svm", "rf", "sgd"):
+    if metadata["kind"] in ("logreg", "svm", "rf", "sgd", "length"):
         if not trusted:
             raise ValueError("Pickle checkpoint requires trusted=True")
         return cast(Detector, joblib.load(directory / "model.joblib"))

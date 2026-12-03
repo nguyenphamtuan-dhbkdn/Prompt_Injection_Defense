@@ -1,0 +1,70 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 1,
+      "max_length": 128,
+      "batch_size": 16,
+      "threads": 2,
+      "kind": "bert",
+      "model_id": "google-bert/bert-base-uncased",
+      "revision": "86b5e0934494bd15c9632b12f734a8a67f723594"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "overnight",
+    "train_used": 256,
+    "val_used": 256,
+    "full_training": false,
+    "settings": {
+      "epochs": 1,
+      "max_length": 128,
+      "batch_size": 16,
+      "threads": 2,
+      "kind": "bert",
+      "model_id": "google-bert/bert-base-uncased",
+      "revision": "86b5e0934494bd15c9632b12f734a8a67f723594"
+    }
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_bert_training_log_overnight.csv",
+  "input_sha256": "e738e3680936240a0d5328301a92915fe22aa066f4c96870ba980811324704f1",
+  "scope": "overnight",
+  "training_metadata": "results\\tables\\m10_source_held_out_bert_training_log_overnight.metadata.json",
+  "training_metadata_sha256": "0a57d7e5920cd643034472fa7ef04187cccf85350ae22d2c8dcba074170c8518",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_bert_training_log_overnight.png": "3048a3db97d87fb65cb2b42d13265d29c0d56f6808c690a19c3d43dfc7abf145",
+    "results\\figures\\e07_source_held_out_bert_training_log_overnight.pdf": "daec72fa99084fb530a5b8537e73103819642d6334871e7915da63b7df30f1ae"
+  }
+}

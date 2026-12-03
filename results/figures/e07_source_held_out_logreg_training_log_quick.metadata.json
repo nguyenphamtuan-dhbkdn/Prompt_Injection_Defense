@@ -1,0 +1,68 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "logreg"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "quick",
+    "train_used": 21,
+    "val_used": 3,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "logreg"
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_logreg_training_log_quick.csv",
+  "input_sha256": "88aac0e2e1fa4c6759675c3fe6e099f76e1f0f25db729c685d86ebac4bd0c8fe",
+  "scope": "quick",
+  "training_metadata": "results\\tables\\m10_source_held_out_logreg_training_log_quick.metadata.json",
+  "training_metadata_sha256": "bc0fff4af9afeea7324039b1ca4f93eb39d1a993d802df8a004fe960783b5f78",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_logreg_training_log_quick.png": "d08e0402b5a8e8dec39b5f229452133a187e194352f2993cdf9c52d00ec6df10",
+    "results\\figures\\e07_source_held_out_logreg_training_log_quick.pdf": "7d0ae3536bedae38ae43fd93cddc2736a78673e5997a3b56c0007af5261285be"
+  }
+}

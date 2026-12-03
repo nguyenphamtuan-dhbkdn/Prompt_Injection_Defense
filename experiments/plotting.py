@@ -303,5 +303,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--extended", action="store_true", help="CSV-only E07-E09 renderer")
+    parser.add_argument("--full", action="store_true")
     args = parser.parse_args()
-    render_all(args.output_dir, quick=args.quick)
+    if args.extended:
+        from extended_plotting import render_saved
+
+        render_saved(
+            args.output_dir, "quick" if args.quick else "full" if args.full else "overnight"
+        )
+    else:
+        render_all(args.output_dir, quick=args.quick)

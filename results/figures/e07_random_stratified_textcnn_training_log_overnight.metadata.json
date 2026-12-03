@@ -1,0 +1,71 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "textcnn",
+      "embedding_dim": 32,
+      "channels": 24,
+      "max_vocab": 12000,
+      "patience": 2
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "overnight",
+    "train_used": 4000,
+    "val_used": 256,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "textcnn",
+      "embedding_dim": 32,
+      "channels": 24,
+      "max_vocab": 12000,
+      "patience": 2
+    }
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_textcnn_training_log_overnight.csv",
+  "input_sha256": "e862ef85e2beac4f10877b2f3cb5f0be835c853814bba29241657cde61ae1f5e",
+  "scope": "overnight",
+  "training_metadata": "results\\tables\\m10_random_stratified_textcnn_training_log_overnight.metadata.json",
+  "training_metadata_sha256": "ef00e0683950a16b9dec86b9b665341c90b75aa1bc7e13bfe53fa7c9707c3445",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_textcnn_training_log_overnight.png": "dbf409e90a94be12891d5a368a879ab9245c2fd758381505dcf74f1ab4f32175",
+    "results\\figures\\e07_random_stratified_textcnn_training_log_overnight.pdf": "12540e581a145638e816b70c80c7fa37e7c13f44672cf9cb104877f62fbccb78"
+  }
+}

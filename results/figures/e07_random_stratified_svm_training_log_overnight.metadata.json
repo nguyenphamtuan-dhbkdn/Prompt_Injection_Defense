@@ -1,0 +1,63 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "svm"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "overnight",
+    "train_used": 6000,
+    "val_used": 256,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "svm"
+    }
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_svm_training_log_overnight.csv",
+  "input_sha256": "2cf079da7a97add3a6ba441a93ca2c7a2accd512f01de2d26b785c4cae4330b6",
+  "scope": "overnight",
+  "training_metadata": "results\\tables\\m10_random_stratified_svm_training_log_overnight.metadata.json",
+  "training_metadata_sha256": "af76a81e65644cd1d4d920d79e306aafa1945903c1b998e8b63c48a6ef5e3ccb",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_svm_training_log_overnight.png": "022ec5b6f012e3a028619b4e7da8674c32d29899b997ebd704e0b0a48db0734d",
+    "results\\figures\\e07_random_stratified_svm_training_log_overnight.pdf": "3bfa249e9e353e266844579f218d824d1f37d5fcab27ddefc06380b08e8bab40"
+  }
+}

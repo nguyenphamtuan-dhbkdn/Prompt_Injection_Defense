@@ -581,3 +581,32 @@
 - Huấn luyện overnight hoàn tất cả hai giao thức; audit checkpoint kiểm hash,
   split và config bằng code, không score test. Bằng chứng máy đọc được nằm ở
   m10_training_overnight.json và m10_checkpoint_audit_overnight.json.
+
+## Quyết định M11
+
+- Bổ sung SPEC trước code. Loss M10 là predictive log loss; epoch cuối không
+  được bịa thành nhiều điểm cho estimator chỉ có một fit.
+- Overnight E09 dùng tối đa 512 test rows lấy phân tầng, cùng ID/order cho
+  mọi model, được chọn trước khi đọc score; full dùng toàn bộ. Đây là đánh giá
+  ngân sách, không phải kết quả đầy đủ. Giữ dự đoán để tái tính metric/CI mà
+  không query test lại. Latency dùng validation riêng, không tuning theo test.
+- PR-AUC dùng average precision dạng bậc thang. CI percentile phân tầng theo
+  nhãn, có điều kiện trên model và class counts; paired F1 resample cùng ID.
+- E08 dùng model nhẹ, validation và ba lượt seed estimator rút từ Generator;
+  CI theo lượt seed, không coi đó là CI tổng thể của mọi split/dữ liệu.
+- Các họ M10 có train/validation budget khác nhau: không diễn giải khác biệt
+  overnight như hiệu ứng kiến trúc được kiểm soát. Full dùng cùng split đầy đủ.
+- E09 cache kiểm cùng ID/order, nhãn, text SHA và manifest trọng số; từ chối
+  cache khác thay vì tự query test lại. Khi dùng cached fit, vẫn tiêu thụ đúng
+  số draw fit-time trên cùng Generator để CI không lệch vì cache có/không có.
+  Test tái chạy cấm score lại test và kiểm CI không đổi.
+- Baseline nguồn dùng char TF-IDF + LR, đo validation; baseline độ dài chỉ có
+  thống kê ký tự. Các kết quả là chỉ báo shortcut, không chứng minh nhân quả.
+  Nhóm test một lớp được đánh dấu, không tạo AUC/F1 giả cho nhóm đó.
+- Checkpoint config chuẩn hóa dấu phân cách đường dẫn benign_corpus_path khi
+  so sánh Windows/Linux; vẫn yêu cầu seed/split/hash và các trường dữ liệu khác
+  khớp. Hướng dẫn remote không yêu cầu đoán lại metadata hoặc chọn theo test.
+- Lượt CPU ngắn kết thúc theo epoch budget; dấu sao E07 chỉ là checkpoint
+  validation tốt nhất, không khẳng định patience đã kích hoạt early stopping.
+  E07/E08/E09 overnight và quick đã được code chạy; các hash artifact được
+  kiểm lại sau khi renderer CSV-only cập nhật figure provenance.

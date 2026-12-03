@@ -6,3 +6,10 @@ results/tables/data_* -text whitespace=cr-at-eol
 results/tables/source_verification* -text whitespace=cr-at-eol
 results/figures/data_length_distribution* -text
 results/tables/m10_* -text whitespace=cr-at-eol
+results/tables/m11_* -text whitespace=cr-at-eol
+results/tables/e07_* -text whitespace=cr-at-eol
+results/tables/e08_* -text whitespace=cr-at-eol
+results/tables/e09_* -text whitespace=cr-at-eol
+results/figures/e07_* -text whitespace=cr-at-eol
+results/figures/e08_* -text whitespace=cr-at-eol
+results/figures/e09_* -text whitespace=cr-at-eol

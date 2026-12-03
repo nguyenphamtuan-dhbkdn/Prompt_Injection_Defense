@@ -1,0 +1,63 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "logreg"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 6000,
+    "neural_train": 4000,
+    "transformer_train": 256,
+    "validation": 256,
+    "max_length": 128,
+    "threads": 2,
+    "scope": "overnight",
+    "train_used": 6000,
+    "val_used": 256,
+    "full_training": false,
+    "settings": {
+      "epochs": 2,
+      "max_length": 128,
+      "batch_size": 64,
+      "threads": 2,
+      "kind": "logreg"
+    }
+  },
+  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_logreg_training_log_overnight.csv",
+  "input_sha256": "f559fe42fb02cc15ae826057f9b175322fccc56a05fbe6df318a86670240aea3",
+  "scope": "overnight",
+  "training_metadata": "results\\tables\\m10_random_stratified_logreg_training_log_overnight.metadata.json",
+  "training_metadata_sha256": "4eb007a5d62976ee934d869a4cb30b0314ac947b2dd028f513900a2d43389f19",
+  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_logreg_training_log_overnight.png": "ad12f62d693078a6ab165009ffaab00bd5c35f7cfb9cc94fcba15097e320df45",
+    "results\\figures\\e07_random_stratified_logreg_training_log_overnight.pdf": "132759cd486471af32d0a2ea2d661f4d4318a634b25ecead8d0af793bcdb718c"
+  }
+}

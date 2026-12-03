@@ -462,6 +462,43 @@ Ngưỡng chọn bằng validation F1. ClassifierGuard nhận detector đã nạ
 sửa middleware. Chỉ nạp joblib/pickle do chính dự án tạo từ nguồn tin cậy;
 hash chỉ kiểm tra tính toàn vẹn, không làm pickle lạ trở nên an toàn.
 
+## M11: loss, learning curves và so sánh
+
+```powershell
+uv run python experiments/e07_training_curves.py
+uv run python experiments/e08_learning_curve.py
+uv run --extra transformer python experiments/e09_model_comparison.py
+# Quick hoàn toàn ngoại tuyến, tách tên artifact:
+uv run python experiments/e08_learning_curve.py --quick
+uv run python experiments/e09_model_comparison.py --quick
+# Chỉ vẽ từ CSV đã lưu, không gọi model:
+uv run python experiments/plotting.py --extended
+uv run python experiments/plotting.py --extended --quick
+```
+
+E07 đọc training log M10 và đánh dấu checkpoint được chọn bằng validation.
+E08 dùng SGD nhẹ trên các tỷ lệ train định trước, lặp seed; CI phản ánh biến
+thiên theo seed trên validation cố định. E09 ghi precision/recall/F1/ROC-AUC,
+average precision (PR-AUC), CI phân tầng, paired F1 CI so với LR, confusion,
+calibration/ECE, latency validation CPU, kích thước và số hệ số/parameter.
+RF ghi số node riêng, không giả gọi node là tham số gradient.
+
+Overnight E09 chỉ dùng tập test con chung được chọn trước khi đọc score;
+metadata ghi ID, budget và hash checkpoint. Model M10 có budget train/val khác
+nhau nên đây chưa phải đối chứng kiến trúc cùng budget. `--full` dùng checkpoint
+full và toàn bộ test. Cache giữ raw score theo ID/hash, tái chạy không query lại
+test khi trọng số không đổi. Không dùng test để chọn ngưỡng/hyperparameter.
+
+Các bảng `e09_*_within_source_*` ghi nhóm thiếu hai nhãn là one_class.
+Baseline length chỉ dùng thống kê ký tự; source_predictability dự đoán nguồn
+từ văn bản trên validation. Khả năng dự đoán nguồn/độ dài cao chỉ gợi ý shortcut,
+không chứng minh quan hệ nhân quả hay độ an toàn. SVM sigmoid chưa được calibration.
+Các ablation word/char/combo có cùng pool train/val riêng được khai báo.
+
+Hướng dẫn GPU, chuyển checkpoint và xác minh split/config/hash:
+[docs/remote_training.md](docs/remote_training.md). Hình E07–E09 là PNG/PDF 300 dpi,
+chỉ vẽ từ CSV; toàn bộ số liệu và provenance nằm trong results/tables.
+
 ## Phạm vi và giới hạn
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.

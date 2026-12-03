@@ -86,3 +86,16 @@ results/tables/*
 !results/figures/data_length_distribution*.pdf
 !results/tables/m10_*.csv
 !results/tables/m10_*.json
+!results/tables/m11_*.json
+!results/tables/e07_*.json
+!results/tables/e08_*.csv
+!results/tables/e08_*.json
+!results/tables/e09_*.csv
+!results/tables/e09_*.json
+!results/figures/e07_*.png
+!results/figures/e07_*.pdf
+!results/figures/e07_*.json
+!results/figures/e08_*.png
+!results/figures/e08_*.pdf
+!results/figures/e09_*.png
+!results/figures/e09_*.pdf

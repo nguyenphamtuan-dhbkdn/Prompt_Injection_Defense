@@ -259,6 +259,24 @@ của model chạy được, phần thiếu ghi blocker/lệnh thủ công; READ
 
 ---
 
+### M11 — Theo dõi huấn luyện và so sánh
+
+**Mục tiêu:** loss/learning curves và so sánh có bất định, tách hai giao thức M9.
+**Việc cần làm:** E07 vẽ log train/val và checkpoint được chọn; E08 các tỷ lệ
+train định trước, nhiều seed, CI bootstrap trên validation; E09 một lượt score
+test theo kế hoạch cố định, PR-AUC/precision/recall/F1/AUC với CI, confusion,
+ROC/PR, calibration/ECE, latency CPU, kích thước/số tham số, paired F1 CI.
+Thêm ablation word/char/combo, baseline độ dài/ký tự, dự đoán nguồn và đánh giá
+nội bộ nguồn đủ hai nhãn. Plotting chỉ đọc CSV, PNG/PDF 300 dpi. Remote runner,
+checkpoint verification, chế độ quick ngoại tuyến và hàng trống cho model thiếu.
+**Test:** ví dụ metric tính tay, bootstrap tái lập/statistical, checkpoint sai
+split/config/hash bị từ chối; kiểm tra quick và provenance/hình từ CSV.
+**Acceptance:** ba gate pass; chạy thật checkpoint M10 với budget khai báo;
+README, remote_training.md và decisions nêu giới hạn/nguồn chưa chạy, không suy
+diễn an toàn từ accuracy. Không chọn hyperparameter/ngưỡng theo test.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python
