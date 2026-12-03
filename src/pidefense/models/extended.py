@@ -36,7 +36,7 @@ class SparseDetector:
             return []
         values = (
             expit(self.pipeline.decision_function(list(texts)))
-            if self.kind == "svm"
+            if self.kind in ("svm", "sgd_hinge")
             else self.pipeline.predict_proba(list(texts))[:, 1]
         )
         return [float(v) for v in values]
@@ -92,9 +92,11 @@ def train_sparse(
     epochs: int = 4,
     max_features: int = 12000,
     trees: int = 32,
+    n_jobs: int = 1,
+    tree_step: int | None = None,
 ) -> tuple[SparseDetector, list[dict[str, float | int]]]:
     """Fit TF-IDF exclusively on train; SGD permutations use the single run stream."""
-    if kind not in ("logreg", "svm", "rf", "sgd") or epochs < 1 or trees < 1:
+    if kind not in ("logreg", "svm", "rf", "sgd", "sgd_hinge") or epochs < 1 or trees < 1:
         raise ValueError("Invalid sparse model/budget")
     if {r.label for r in train} != {0, 1} or {r.label for r in val} != {0, 1}:
         raise ValueError("Train and validation require both labels")
@@ -105,17 +107,22 @@ def train_sparse(
         features.set_params(max_features=max_features)
     x = features.fit_transform([r.text for r in train])
     seed = int(rng.integers(0, 2**31 - 1))
+    incremental = kind in ("sgd", "sgd_hinge")
     choices = {
         "logreg": LogisticRegression(max_iter=1000, random_state=seed),
         "svm": LinearSVC(max_iter=10000, random_state=seed),
         "rf": RandomForestClassifier(
-            n_estimators=trees, max_depth=16, n_jobs=1, random_state=seed, warm_start=True
+            n_estimators=trees, max_depth=16, n_jobs=n_jobs, random_state=seed, warm_start=True
         ),
-        "sgd": SGDClassifier(
-            loss="log_loss", random_state=seed, shuffle=False, learning_rate="constant", eta0=0.01
+        "incremental": SGDClassifier(
+            loss="hinge" if kind == "sgd_hinge" else "log_loss",
+            random_state=seed,
+            shuffle=False,
+            learning_rate="constant",
+            eta0=0.01,
         ),
     }
-    estimator = choices[kind]
+    estimator = choices["incremental" if incremental else kind]
     detector = SparseDetector(
         Pipeline([("tfidf", features), ("classifier", estimator)]), kind, seed
     )
@@ -123,12 +130,24 @@ def train_sparse(
     history = []
     stages = (
         range(1, epochs + 1)
-        if kind == "sgd"
+        if incremental
         else ((max(1, trees // 2), trees) if kind == "rf" and trees > 1 else (1,))
     )
+    if kind == "rf" and tree_step is not None:
+        stages = (*range(tree_step, trees, tree_step), trees)
+    validation = features.transform([r.text for r in val])
+
+    def scores(matrix: object) -> list[float]:
+        """Reuse fitted sparse matrices for epoch metrics without rebuilding TF-IDF."""
+        if kind in ("svm", "sgd_hinge"):
+            values = expit(estimator.decision_function(matrix))
+        else:
+            values = estimator.predict_proba(matrix)[:, 1]
+        return [float(value) for value in values]
+
     started = perf_counter()
     for stage in stages:
-        if kind == "sgd":
+        if incremental:
             order = rng.permutation(len(train))
             estimator.partial_fit(x[order], np.asarray(labels)[order], classes=np.array([0, 1]))
         else:
@@ -139,11 +158,13 @@ def train_sparse(
             loss_row(
                 stage,
                 labels,
-                detector.score_batch([r.text for r in train]),
+                scores(x),
                 [r.label for r in val],
-                detector.score_batch([r.text for r in val]),
-                0.01 if kind == "sgd" else float("nan"),
+                scores(validation),
+                0.01 if incremental else float("nan"),
                 perf_counter() - started,
             )
         )
+        if kind == "rf":
+            history[-1]["n_estimators"] = stage
     return detector, history

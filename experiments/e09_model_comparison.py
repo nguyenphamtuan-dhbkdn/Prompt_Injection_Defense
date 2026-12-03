@@ -10,6 +10,7 @@ from time import perf_counter
 from typing import Any
 
 import numpy as np
+import yaml
 from extended_common import scientific_metadata, subset, write_csv
 from extended_plotting import confusion, grouped_lines, read_csv
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -17,7 +18,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, precision_recall_curve, roc_curve
 from sklearn.pipeline import Pipeline
 from threadpoolctl import threadpool_limits
-from train_models import KINDS, threshold
+from train_models import CPU_CONFIG, CPU_KINDS, ENCODERS, KINDS, threshold, training_plan
 
 from pidefense.config import load_config
 from pidefense.data.multisource import load_corpus, text_hash
@@ -67,6 +68,8 @@ def run(
     quick: bool = False,
     full: bool = False,
     checkpoint: Path | None = None,
+    checkpoints: tuple[Path, ...] = (),
+    cpufull: bool = False,
     output_root: Path = Path("results"),
     model_root: Path = Path("results/models"),
 ) -> Path:
@@ -76,15 +79,33 @@ def run(
     use a common training/validation budget; original M10 family budgets differ.
     Source predictability is measured only on validation, not unseen-source test.
     """
-    scope = "quick" if quick else "full" if full else "overnight"
+    scope = "cpufull" if cpufull else "quick" if quick else "full" if full else "overnight"
     filename = "data_source_held_out" if protocol == "source_held_out" else "data_multisource"
     config = load_config(f"configs/{filename}.yaml")
     rng = SimRNG.from_config(config)
     corpus = load_corpus(config.data, rng.generator, offline=True, fixture=quick)
-    evaluation = subset(corpus.splits.test, 0 if quick or full else 512, rng.generator)
-    train = subset(corpus.splits.train, 0 if quick or full else 1000, rng.generator)
-    val = subset(corpus.splits.val, 0 if quick or full else 256, rng.generator)
+    budget = yaml.safe_load(CPU_CONFIG.read_text(encoding="utf-8")) if cpufull else {}
+    limit = budget.get("evaluation_limit", 0 if quick or full else 512)
+    confidence = budget.get("confidence_level", 0.95)
+    if confidence != 0.95:
+        raise ValueError("E09 implements only 95% percentile intervals")
+    bootstrap = budget.get("bootstrap", 20 if quick else 200)
+    evaluation = subset(corpus.splits.test, limit, rng.generator)
+    train = subset(corpus.splits.train, 0 if quick or full or cpufull else 1000, rng.generator)
+    val = subset(corpus.splits.val, 0 if quick or full or cpufull else 256, rng.generator)
     digest = split_digest(corpus.splits)
+    explicit_dirs = {}
+    for path in (*checkpoints, *((checkpoint,) if checkpoint else ())):
+        explicit = verify_checkpoint(
+            path, expected_split=digest, expected_data_config=asdict(config.data)
+        )
+        kind = explicit["kind"]
+        if kind in explicit_dirs or kind not in KINDS:
+            raise ValueError("Duplicate or unrecognized explicit checkpoint")
+        explicit_dirs[kind] = path
+    families = (*CPU_KINDS, *ENCODERS) if cpufull else KINDS
+    if cpufull and set(explicit_dirs) != set(ENCODERS):
+        raise ValueError("CPU-full comparison requires both explicit full encoder checkpoints")
     tables, figures = output_root / "tables", output_root / "figures"
     output = tables / f"e09_{protocol}_{scope}.csv"
     prediction_path = tables / f"e09_{protocol}_predictions_{scope}.csv"
@@ -101,12 +122,8 @@ def run(
         torch, original_threads = None, None
     try:
         with threadpool_limits(limits=2):
-            for kind in (*KINDS, "length", "word", "char", "combo"):
-                directory = model_root / protocol / scope / kind
-                if checkpoint is not None:
-                    explicit = verify_checkpoint(checkpoint, expected_split=digest)
-                    if kind == explicit["kind"]:
-                        directory = checkpoint
+            for kind in (*families, "length", "word", "char", "combo"):
+                directory = explicit_dirs.get(kind, model_root / protocol / scope / kind)
                 extra = kind in ("length", "word", "char", "combo")
                 if (directory / "metadata.json").exists() and (
                     extra or quick and kind in KINDS[:4]
@@ -153,14 +170,29 @@ def run(
                     )
                     save_checkpoint(detector, directory, meta)
                 if not (directory / "metadata.json").exists():
+                    if cpufull:
+                        raise ValueError(f"Missing required checkpoint: {kind}")
                     rows.append({"model": kind, "status": "not_trained", "scope": scope})
                     continue
                 metadata = verify_checkpoint(
                     directory, expected_split=digest, expected_data_config=asdict(config.data)
                 )
+                if cpufull and not extra:
+                    training_scope = "full" if kind in ENCODERS else scope
+                    expected_settings = training_plan(kind, training_scope)[1]
+                    if (
+                        metadata["kind"] != kind
+                        or metadata["config"]["model"] != expected_settings
+                        or metadata["compute_budget"]["scope"] != training_scope
+                        or metadata["compute_budget"]["train_used"] != len(corpus.splits.train)
+                        or metadata["compute_budget"]["val_used"] != len(corpus.splits.val)
+                    ):
+                        raise ValueError(f"Training budget/settings mismatch: {kind}")
                 try:
                     detector = load_checkpoint(directory, trusted=True, expected_split=digest)
                 except ImportError:
+                    if cpufull:
+                        raise
                     rows.append(
                         {"model": kind, "status": "optional_dependency_missing", "scope": scope}
                     )
@@ -199,10 +231,10 @@ def run(
                             "weight_manifest_sha256": weight_hash,
                         }
                     )
+                finished = {p["model"] for p in predictions}
                 write_csv(
                     prediction_path,
-                    predictions
-                    + [r for r in cached if r["model"] not in {p["model"] for p in predictions}],
+                    predictions + [r for r in cached if r["model"] not in finished],
                 )
                 operating = float(metadata["threshold"])
                 metrics = bootstrap_comparison(
@@ -210,7 +242,7 @@ def run(
                     scores,
                     operating,
                     rng.generator,
-                    n_bootstrap=20 if quick else 200,
+                    n_bootstrap=bootstrap,
                     reference_scores=base_scores,
                     reference_threshold=base_threshold,
                 )
@@ -336,7 +368,9 @@ def run(
             "threads": 2,
             "diagnostic_train": len(train),
             "diagnostic_val": len(val),
-            "bootstrap": 20 if quick else 200,
+            "bootstrap": bootstrap,
+            "confidence_level": confidence,
+            "test_partition_size": len(corpus.splits.test),
         },
         protocol,
         scope,
@@ -359,9 +393,10 @@ def run(
 def main() -> None:
     """Compare both protocols or validate an explicitly supplied trusted local checkpoint."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quick", action="store_true")
-    parser.add_argument("--full", action="store_true")
-    parser.add_argument("--checkpoint", type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    for mode in ("quick", "full", "cpufull"):
+        modes.add_argument(f"--{mode}", action="store_true")
+    parser.add_argument("--checkpoint", type=Path, action="append", default=[])
     parser.add_argument(
         "--protocol", choices=("all", "random_stratified", "source_held_out"), default="all"
     )
@@ -370,7 +405,13 @@ def main() -> None:
         ("random_stratified", "source_held_out") if args.protocol == "all" else (args.protocol,)
     )
     for protocol in protocols:
-        run(protocol, quick=args.quick, full=args.full, checkpoint=args.checkpoint)
+        run(
+            protocol,
+            quick=args.quick,
+            full=args.full,
+            cpufull=args.cpufull,
+            checkpoints=tuple(args.checkpoint),
+        )
 
 
 if __name__ == "__main__":

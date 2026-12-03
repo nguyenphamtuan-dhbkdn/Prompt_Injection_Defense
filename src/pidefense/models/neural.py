@@ -224,6 +224,8 @@ def train_neural(
                     perf_counter() - started,
                 )
                 history.append(row)
+                if settings.get("log_epochs"):
+                    print(f"epoch={epoch} val_loss={row['val_loss']:.6f}", flush=True)
                 if row["val_loss"] < best:
                     best, stale, best_epoch = float(row["val_loss"]), 0, epoch
                     best_state = copy.deepcopy({k: v.cpu() for k, v in model.state_dict().items()})

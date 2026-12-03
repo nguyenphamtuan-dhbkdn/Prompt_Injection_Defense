@@ -3,6 +3,7 @@
 import hashlib
 import json
 import platform
+import re
 import subprocess
 from dataclasses import asdict
 from importlib.metadata import PackageNotFoundError, version
@@ -16,7 +17,8 @@ from pidefense.data.splits import DatasetSplits
 
 def sha256(path: Path) -> str:
     """Hash exact file bytes, including newline convention."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def members(splits: DatasetSplits) -> dict[str, list[dict[str, Any]]]:
@@ -39,6 +41,20 @@ def members(splits: DatasetSplits) -> dict[str, list[dict[str, Any]]]:
 def split_digest(splits: DatasetSplits) -> str:
     """Hash ordered split identities; changing text, labels, IDs or order invalidates it."""
     return hashlib.sha256(json.dumps(members(splits), sort_keys=True).encode()).hexdigest()
+
+
+def git_state() -> dict[str, Any]:
+    """Preserve the source commit of a trusted git archive without inventing a checkout."""
+    marker = Path(".archive-commit")
+    if not Path(".git").exists() and marker.exists():
+        commit = marker.read_text(encoding="ascii").strip()
+        if not re.fullmatch("[0-9a-f]{40}", commit):
+            raise ValueError("Invalid source archive commit")
+        return {"git_commit": commit, "git_dirty": None, "source_format": "git archive"}
+    return {
+        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], text=True)),
+    }
 
 
 def provenance(
@@ -65,8 +81,7 @@ def provenance(
         "config": config,
         "seed": seed,
         "compute_budget": budget,
-        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-        "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], text=True)),
+        **git_state(),
         "versions": versions,
         "python": platform.python_version(),
         "source_sha256": {

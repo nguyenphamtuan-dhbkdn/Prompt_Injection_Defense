@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from pidefense.config import load_config
-from pidefense.data.multisource import CACHE_ROOT, Corpus, load_corpus, text_hash
+from pidefense.data.multisource import CACHE_ROOT, Corpus, load_corpus, read_source, text_hash
 from pidefense.data.registry import source_registry
 from pidefense.rng import SimRNG
 
@@ -215,7 +215,19 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("configs/data_multisource.yaml"))
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--fixture", action="store_true")
+    parser.add_argument(
+        "--cache-only",
+        action="store_true",
+        help="Verify or fetch pinned sources without writing M9 report artifacts",
+    )
     args = parser.parse_args()
+    if args.cache_only:
+        if args.fixture:
+            parser.error("--cache-only requires real sources")
+        for name in load_config(args.config).data.sources:
+            read_source(source_registry()[name], offline=args.offline)
+        print("Pinned dataset cache verified")
+        return
     try:
         output = run(args.config, offline=args.offline, fixture=args.fixture)
     except (ValueError, OSError):

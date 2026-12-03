@@ -1,6 +1,7 @@
 """M10 train-only/validation training on M9; test scores are never computed here."""
 
 import argparse
+import json
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -16,10 +17,64 @@ from pidefense.data.multisource import load_corpus, text_hash
 from pidefense.models.checkpoint import save_checkpoint
 from pidefense.models.extended import train_sparse
 from pidefense.models.neural import torch_backend, train_neural
-from pidefense.provenance import provenance, write_metadata
+from pidefense.provenance import provenance, sha256, write_metadata
 from pidefense.rng import SimRNG
 
 KINDS = ("logreg", "svm", "rf", "sgd", "textcnn", "distilbert", "bert")
+
+
+CPU_CONFIG = Path("configs/compute_cpu_full.yaml")
+CPU_KINDS = ("logreg", "svm", "rf", "sgd", "sgd_hinge", "textcnn")
+ENCODERS = ("distilbert", "bert")
+
+
+def training_plan(kind: str, scope: str) -> tuple[dict[str, Any], dict[str, Any], int, int]:
+    """Resolve the exact row limits and estimator settings shared with the verifier."""
+    cpu = scope == "cpufull"
+    path = CPU_CONFIG if cpu else Path("configs/compute_overnight.yaml")
+    budget = yaml.safe_load(path.read_text(encoding="utf-8"))
+    model = (
+        {}
+        if kind == "sgd_hinge"
+        else yaml.safe_load(Path(f"configs/model_{kind}.yaml").read_text(encoding="utf-8"))
+    )
+    encoder = kind in ENCODERS
+    settings = {
+        "kind": kind,
+        "epochs": 3 if scope == "full" else 2,
+        "max_length": budget["max_length"],
+        "threads": budget["threads"],
+        "batch_size": 16 if encoder else 64,
+        **model,
+    }
+    if cpu:
+        settings.update(budget["models"][kind])
+        if kind in ("sgd", "sgd_hinge") and settings["loss"] != (
+            "hinge" if kind == "sgd_hinge" else "log_loss"
+        ):
+            raise ValueError("Loss must match the selected SGD family")
+        if kind != "textcnn":
+            settings["max_features"] = budget["max_features_per_branch"]
+    if encoder:
+        settings.update(
+            epochs=3 if scope == "full" else 1,
+            mixed_precision=scope in ("full", "pilot"),
+            log_epochs=True,
+        )
+    if scope in ("pilot", "full"):
+        budget = {name: budget[name] for name in ("threads", "max_length")}
+    if scope == "pilot":
+        return budget, settings, 2000, 256
+    if scope == "full":
+        return budget, settings, 0, 0
+    group = (
+        "transformer_train"
+        if encoder
+        else "neural_train"
+        if kind == "textcnn"
+        else "classical_train"
+    )
+    return budget, settings, budget[group], budget["validation"]
 
 
 def threshold(labels: list[int], scores: list[float]) -> float:
@@ -36,6 +91,8 @@ def run_model(
     *,
     quick: bool = False,
     full: bool = False,
+    cpufull: bool = False,
+    pilot: bool = False,
     output_root: Path = Path("results"),
 ) -> dict[str, Any]:
     """Train a configured family with explicit CPU budget; retain true split identities."""
@@ -47,33 +104,22 @@ def run_model(
     config = load_config(config_path)
     rng = SimRNG.from_config(config)
     corpus = load_corpus(config.data, rng.generator, offline=True, fixture=quick)
-    settings = yaml.safe_load(Path(f"configs/model_{kind}.yaml").read_text(encoding="utf-8"))
-    budget = yaml.safe_load(Path("configs/compute_overnight.yaml").read_text(encoding="utf-8"))
-    neural = kind in ("textcnn", "distilbert", "bert")
-    if full:
-        limit, val_limit = 0, 0
-    else:
-        limit = (
-            budget["transformer_train"]
-            if kind in ("distilbert", "bert")
-            else budget["neural_train"]
-            if neural
-            else budget["classical_train"]
-        )
-        val_limit = budget["validation"]
+    scope = (
+        "cpufull"
+        if cpufull
+        else "pilot"
+        if pilot
+        else "quick"
+        if quick
+        else "full"
+        if full
+        else "overnight"
+    )
+    budget, settings, limit, val_limit = training_plan(kind, scope)
+    neural = kind in ("textcnn", *ENCODERS)
     train = subset(corpus.splits.train, limit, rng.generator)
     val = subset(corpus.splits.val, val_limit, rng.generator)
-    scope = "quick" if quick else "full" if full else "overnight"
-    settings = {
-        "epochs": 3 if full else 1 if kind in ("distilbert", "bert") else 2,
-        "max_length": int(budget["max_length"]),
-        "batch_size": 16 if kind in ("distilbert", "bert") else 64,
-        "threads": int(budget["threads"]),
-        **settings,
-    }
-    if not full and kind in ("distilbert", "bert"):
-        settings["epochs"] = 1
-    with threadpool_limits(limits=2):
+    with threadpool_limits(limits=settings["threads"]):
         if neural:
             detector, history = train_neural(train, val, rng.generator, settings)
         else:
@@ -84,6 +130,9 @@ def run_model(
                 kind=kind,
                 epochs=int(settings.get("epochs", 4)),
                 trees=int(settings.get("trees", 32)),
+                n_jobs=int(settings.get("n_jobs", 1)),
+                tree_step=settings.get("tree_step"),
+                max_features=int(settings.get("max_features", 12000)),
             )
     operating = threshold([r.label for r in val], detector.score_batch([r.text for r in val]))
     metadata = provenance(
@@ -93,14 +142,18 @@ def run_model(
         {
             **budget,
             "scope": scope,
+            "train_limit": limit,
+            "validation_limit": val_limit,
             "train_used": len(train),
             "val_used": len(val),
-            "full_training": full,
+            "full_training": full or cpufull,
             "settings": settings,
         },
     )
     metadata["threshold"] = operating
     metadata["compute_budget"]["device"] = getattr(detector, "device", "cpu")
+    if metadata["compute_budget"]["device"] == "cuda":
+        metadata["compute_budget"]["device_name"] = torch_backend().cuda.get_device_name(0)
     metadata["compute_budget"]["mixed_precision_used"] = bool(
         settings.get("mixed_precision", False) and getattr(detector, "device", "cpu") == "cuda"
     )
@@ -114,6 +167,7 @@ def run_model(
     save_checkpoint(detector, directory, metadata)
     output = output_root / "tables" / f"m10_{protocol}_{kind}_training_log_{scope}.csv"
     write_csv(output, history)
+    metadata["checkpoint_metadata_sha256"] = sha256(directory / "metadata.json")
     write_metadata(output.with_suffix(".metadata.json"), metadata, [output])
     return {
         "model": kind,
@@ -128,15 +182,18 @@ def run_model(
 def main() -> None:
     """Train requested families; record missing optional models without inventing results."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", nargs="+", choices=KINDS, default=list(KINDS))
+    parser.add_argument("--models", nargs="+", choices=(*KINDS, "sgd_hinge"), default=None)
     parser.add_argument(
         "--protocol", choices=("all", "random_stratified", "source_held_out"), default="all"
     )
-    parser.add_argument("--quick", action="store_true")
-    parser.add_argument("--full", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    for mode in ("quick", "full", "cpufull", "pilot"):
+        modes.add_argument(f"--{mode}", action="store_true")
     args = parser.parse_args()
-    if args.quick and args.full:
-        parser.error("--quick and --full are mutually exclusive")
+    allowed = CPU_KINDS if args.cpufull else ENCODERS if args.pilot else KINDS
+    models = args.models or allowed
+    if any(kind not in allowed for kind in models):
+        parser.error("Model unavailable in the selected scope")
     try:
         gpu = bool(torch_backend().cuda.is_available())
     except ImportError:
@@ -145,15 +202,26 @@ def main() -> None:
     protocols = (
         ("random_stratified", "source_held_out") if args.protocol == "all" else (args.protocol,)
     )
-    statuses = []
-    scope = "quick" if args.quick else "full" if args.full else "overnight"
+    scope = next(
+        (s for s in ("cpufull", "pilot", "quick", "full") if getattr(args, s)), "overnight"
+    )
     manifest = Path("results/tables") / f"m10_training_{scope}.json"
+    statuses = json.loads(manifest.read_text(encoding="utf-8"))["runs"] if manifest.exists() else []
+    failed = False
     for protocol in protocols:
-        for kind in args.models:
+        for kind in models:
             print(f"Training {protocol}/{kind} ({scope})", flush=True)
             try:
-                status = run_model(kind, protocol, quick=args.quick, full=args.full)
+                status = run_model(
+                    kind,
+                    protocol,
+                    quick=args.quick,
+                    full=args.full,
+                    cpufull=args.cpufull,
+                    pilot=args.pilot,
+                )
             except Exception as error:
+                failed = True
                 status = {
                     "model": kind,
                     "protocol": protocol,
@@ -163,12 +231,14 @@ def main() -> None:
                     "manual_command": (
                         "uv run --extra transformer python experiments/train_models.py "
                         f"--models {kind} --protocol {protocol}"
+                        + (f" --{scope}" if scope != "overnight" else "")
                     ),
                 }
+            statuses = [r for r in statuses if (r["protocol"], r["model"]) != (protocol, kind)]
             statuses.append(status)
             write_json(manifest, {"runs": statuses, "gpu_available": gpu})
             print(f"Status: {status['status']}", flush=True)
-    if any(row["status"] != "trained" for row in statuses):
+    if failed:
         raise SystemExit(1)
 
 

@@ -29,7 +29,7 @@ def scratch() -> Iterator[Path]:
         yield Path(root)
 
 
-@pytest.mark.parametrize("kind", ["logreg", "svm", "rf", "sgd"])
+@pytest.mark.parametrize("kind", ["logreg", "svm", "rf", "sgd", "sgd_hinge"])
 def test_shared_sparse_contract_roundtrip(kind: str, scratch: Path) -> None:
     """Replay actual fits; compare scores after verified reload and attach to guard."""
     config = load_config("configs/data_multisource.yaml")

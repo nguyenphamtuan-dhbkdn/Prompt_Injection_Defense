@@ -48,7 +48,17 @@ def run(scope: str = "overnight", *, output_root: Path = Path("results")) -> lis
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quick", action="store_true")
-    parser.add_argument("--full", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--cpufull", action="store_true")
+    modes.add_argument("--quick", action="store_true")
+    modes.add_argument("--full", action="store_true")
     args = parser.parse_args()
-    run("quick" if args.quick else "full" if args.full else "overnight")
+    run(
+        "cpufull"
+        if args.cpufull
+        else "quick"
+        if args.quick
+        else "full"
+        if args.full
+        else "overnight"
+    )

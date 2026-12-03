@@ -98,7 +98,7 @@ def verify(root: Path = Path("results")) -> Path:
     return output
 
 
-def mapping(root: Path = Path("results")) -> Path:
+def mapping(root: Path = Path("results"), suffix: str = "") -> Path:
     """Map existing technique families only to verified evidence; missing IDs stay blank."""
     evidence = root / "tables" / EVIDENCE
     records: dict[str, dict[str, Any]] = {}
@@ -134,7 +134,7 @@ def mapping(root: Path = Path("results")) -> Path:
                     "interpretation": "method classification, not confirmed exploitation",
                 }
             )
-    output = root / "tables/m15_framework_mapping.csv"
+    output = root / f"tables/m15_framework_mapping{suffix}.csv"
     write_csv(output, rows)
     write_metadata(
         output.with_suffix(".metadata.json"),

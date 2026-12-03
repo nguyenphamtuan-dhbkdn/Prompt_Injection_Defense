@@ -1,20 +1,20 @@
 {
   "method": "Analyst mapping to verified official names, no outcome inference",
   "evidence_reference": {
-    "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\m15_framework_evidence.json",
+    "path": "results\\tables\\m15_framework_evidence.json",
     "sha256": "26a05fb2ca1d8cf4ccc96d5e8b4463cab756f7f80389f1c72fa28bbf0da258f5"
   },
-  "source_sha256": "804fa6b6756bd0996a304645d967c895d20b98bdf81d5d2b816b686b92d4d396",
+  "source_sha256": "b24541242262c672e4a31cf0c45afb68c6873a9f7e5c7592330c61d1bcc731a9",
   "config": {
     "method": "offline analyst mapping"
   },
   "seed": null,
-  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
+  "git_commit": "b9ec36d72589c7a9b5b8a1f12d98ffa2d162fea5",
   "git_dirty": true,
   "versions": {
     "PyYAML": "6.0.2"
   },
   "artifact_sha256": {
-    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\m15_framework_mapping.csv": "61e48c7a07cc5215b59c6d1f24aa254e3a321d3708a49b43442cfa74037d7bae"
+    "results\\tables\\m15_framework_mapping.csv": "61e48c7a07cc5215b59c6d1f24aa254e3a321d3708a49b43442cfa74037d7bae"
   }
 }

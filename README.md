@@ -7,6 +7,10 @@ middleware, demo Ollama loopback và các thí nghiệm/báo cáo. M9 bổ sung 
 checkpoint có kiểm tra provenance. M11–M15 bổ sung phân tích, adversarial
 training, API lab hai máy, bộ đánh giá client và báo cáo tự lắp.
 
+Để chạy toàn bộ train/validation trên CPU 8 GB, fine-tune hai encoder trên Colab
+và đối chiếu artifact từng bước, bắt đầu ở [B1 trong sổ tay](docs/RUNBOOK.md).
+Notebook GPU và lệnh kiểm tra nằm cùng sổ tay.
+
 ## Chạy trên Windows PowerShell
 
 Yêu cầu Python 3.11 trở lên và `uv`. Dùng môi trường `.venv` đã có, chạy tại

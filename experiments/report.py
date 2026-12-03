@@ -41,7 +41,7 @@ INTEGRATION = (
 )
 
 
-def build_report(results_dir: Path, report_path: Path) -> None:
+def build_report(results_dir: Path, report_path: Path, output_suffix: str = "") -> None:
     """Render actual summary rows and all artifact links, storing the report data as JSON.
 
     Historical full-dataset results and new quick/fixture measurements are kept in
@@ -339,7 +339,7 @@ def build_report(results_dir: Path, report_path: Path) -> None:
             "uv run python experiments/report.py\n```\n\n",
         ]
     )
-    sections.extend(extended_sections(results_dir, report_path))
+    sections.extend(extended_sections(results_dir, report_path, output_suffix))
     sections.append(images(("data_length_", "e07_", "e08_", "e09_", "e10_", "e11_")))
     sections.append("<!-- E04:BEGIN -->")
     appendix = next(
@@ -359,7 +359,7 @@ def build_report(results_dir: Path, report_path: Path) -> None:
         sections.append("Chưa có ví dụ E04 làm sạch; không tự dựng phản hồi chatbot.")
     sections.extend(["<!-- E04:END -->", "### Danh mục artifact và nguồn kiểm tra\n"])
     for path in sorted([*tables.glob("*.csv"), *tables.glob("*.json"), *tables.glob("*.md")]):
-        if path.name == "report_data.json":
+        if path.name == "report_data.json" or path.name.startswith("report_data_"):
             continue
         remember(path)
         sections.append(f"- [{path.name}]({link(path)})")
@@ -370,7 +370,7 @@ def build_report(results_dir: Path, report_path: Path) -> None:
         "limitations_translation": LIMITATIONS,
         "integration_future_work": INTEGRATION,
     }
-    data_path = tables / "report_data.json"
+    data_path = tables / f"report_data{output_suffix}.json"
     data_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     sections.append(f"\n[Nguồn lắp ráp báo cáo và hash artifact]({link(data_path)}).\n")
     report_path.write_text("\n\n".join(sections).rstrip() + "\n", encoding="utf-8")
@@ -379,6 +379,12 @@ def build_report(results_dir: Path, report_path: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
-    parser.add_argument("--report", type=Path, default=Path("docs/bao_cao.md"))
+    parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument(
+        "--cpufull",
+        action="store_true",
+        help="Write the CPU-full report and derived data with separate names",
+    )
     args = parser.parse_args()
-    build_report(args.results_dir, args.report)
+    suffix = "_cpufull" if args.cpufull else ""
+    build_report(args.results_dir, args.report or Path(f"docs/bao_cao{suffix}.md"), suffix)

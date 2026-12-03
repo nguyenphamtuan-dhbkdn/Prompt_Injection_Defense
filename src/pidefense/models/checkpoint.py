@@ -91,7 +91,7 @@ def load_checkpoint(
 ) -> Detector:
     """Verify before load; hashes do not make an untrusted pickle safe."""
     metadata = verify_checkpoint(directory, expected_split=expected_split)
-    if metadata["kind"] in ("logreg", "svm", "rf", "sgd", "length"):
+    if metadata["kind"] in ("logreg", "svm", "rf", "sgd", "sgd_hinge", "length"):
         if not trusted:
             raise ValueError("Pickle checkpoint requires trusted=True")
         return cast(Detector, joblib.load(directory / "model.joblib"))

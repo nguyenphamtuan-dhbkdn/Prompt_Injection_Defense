@@ -707,3 +707,10 @@
   Windows/Linux và làm hỏng SHA-256 khi chỉ dựng lại báo cáo từ checkout.
   Derived tables được sinh trước khi manifest runner hash, tránh manifest
   tham chiếu phiên bản cũ của metadata báo cáo. Báo cáo không hash chính nó.
+
+## Sau M15 · Lượt CPU đầy đủ và chuyển checkpoint Colab
+
+- Chọn TF-IDF ghép hai nhánh có giới hạn riêng, giữ 12.000 đặc trưng mỗi nhánh. Giữ LinearSVC kết thúc một điểm và thêm SGD hinge để quan sát đường học theo epoch. RF ghi số cây thật ở từng stage. TextCNN chọn checkpoint theo validation loss. Cấu hình thực thi ở `configs/compute_cpu_full.yaml`; RAM đỉnh và thời gian trên máy đích chưa đo.
+- M10 dùng `cpufull` cho CPU, `pilot` cho đo thử GPU và `full` cho bốn cặp encoder–split. Hậu tố nằm trong tên bảng/hình; checkpoint tách theo thư mục scope. ZIP mã dùng commit ở comment của git archive. Trạng thái dirty sau giải nén là unknown; metadata lưu thêm hash mã chạy thực tế.
+- E07 dùng log CPUFULL/FULL, E08/E10 dùng giao thức tự fit FULL. E09 CPUFULL yêu cầu cả hai checkpoint encoder FULL đúng split cùng các họ CPUFULL; ngưỡng từ validation, test đầy đủ, bootstrap phân tầng percentile 95%. `--checkpoint` được lặp trên cùng một invocation để giữ đối chứng paired. Report CPUFULL đặt tên riêng cho cả Markdown và các bảng tổng hợp dẫn xuất.
+- Checklist dùng thành viên M9 local và verifier của E09, so lại cả config model, ngân sách, hash file và liên kết log–checkpoint. Kiểm Ollama chỉ đọc version trên địa chỉ loopback cố định. Evidence E11 có fixture flag, hash và số completed; topology/backend thật và verdict cần đối chiếu riêng.

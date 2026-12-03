@@ -14,7 +14,7 @@ from verify_frameworks import mapping
 from pidefense.provenance import sha256, write_metadata
 
 PROTOCOLS = ("random_stratified", "source_held_out")
-SCOPES = ("full", "overnight", "quick")
+SCOPES = ("full", "cpufull", "overnight", "quick")
 
 
 def verified_rows(path: Path) -> list[dict[str, str]]:
@@ -51,7 +51,7 @@ def derived_metadata(inputs: list[Path]) -> dict[str, Any]:
     }
 
 
-def protocol_gaps(root: Path) -> Path | None:
+def protocol_gaps(root: Path, suffix: str = "") -> Path | None:
     """Subtract held-out from random F1/AUC for matched models; this is descriptive, not causal."""
     rows, inputs = [], []
     for scope in SCOPES:
@@ -79,13 +79,13 @@ def protocol_gaps(root: Path) -> Path | None:
             )
     if not rows:
         return None
-    output = root / "tables/m15_protocol_gaps.csv"
+    output = root / f"tables/m15_protocol_gaps{suffix}.csv"
     write_csv(output, rows)
     write_metadata(output.with_suffix(".metadata.json"), derived_metadata(inputs), [output])
     return output
 
 
-def findings(root: Path) -> Path:
+def findings(root: Path, suffix: str = "") -> Path:
     """Create sanitized informational observations, never infer a confirmed LLM vulnerability."""
     observations, inputs = [], []
     live_seen = False
@@ -130,7 +130,7 @@ def findings(root: Path) -> Path:
                     ),
                 }
             )
-    output = root / "tables/m15_findings.json"
+    output = root / f"tables/m15_findings{suffix}.json"
     write_json(
         output,
         {
@@ -169,18 +169,19 @@ def markdown_table(
     return "\n".join(lines) + "\n"
 
 
-def prepare_analysis(root: Path) -> tuple[Path, Path | None, Path]:
+def prepare_analysis(root: Path, suffix: str = "") -> tuple[Path, Path | None, Path]:
     """Materialize deterministic derived artifacts before the runner hashes its manifest."""
-    return mapping(root), protocol_gaps(root), findings(root)
+    return mapping(root, suffix), protocol_gaps(root, suffix), findings(root, suffix)
 
 
-def sections(root: Path, report: Path) -> list[str]:
+def sections(root: Path, report: Path, suffix: str = "") -> list[str]:
     """Assemble extended observations using saved artifacts and explicit missing states."""
-    mapping_path, gap, finding_path = prepare_analysis(root)
+    mapping_path, gap, finding_path = prepare_analysis(root, suffix)
     live_status = json.loads(finding_path.read_text(encoding="utf-8"))["live_status"]
     result = [
         "### Dữ liệu đa nguồn và đánh giá mở rộng (M9–M15)\n\n"
-        "Các bảng cũ dùng corpus M1; phần này dùng snapshot M9. FULL chỉ khi tên full, "
+        "Các bảng cũ dùng corpus M1; phần này dùng snapshot M9. "
+        "CPUFULL dùng cấu hình CPU và checkpoint encoder FULL ghi ở training_scope, "
         "OVERNIGHT là ngân sách CPU giới hạn, QUICK/FIXTURE là kiểm tra pipeline. "
         "Không ghép các phạm vi thành một phép so sánh. Thiếu ghi chưa chạy."
     ]
@@ -211,6 +212,7 @@ def sections(root: Path, report: Path) -> list[str]:
                     (
                         "model",
                         "status",
+                        "training_scope",
                         "n_train",
                         "n_test",
                         "precision",
@@ -337,7 +339,7 @@ def diagnostic_sections(root: Path, report: Path) -> list[str]:
         "E09 có length-only và TF-IDF word/char/combo trong bảng so sánh. "
         "Source classifier chỉ đo trên validation; không suy ra nhận biết nguồn mới."
     ]
-    for scope in ("overnight", "quick", "full"):
+    for scope in SCOPES:
         for protocol in PROTOCOLS:
             for diagnostic, columns in (
                 (
