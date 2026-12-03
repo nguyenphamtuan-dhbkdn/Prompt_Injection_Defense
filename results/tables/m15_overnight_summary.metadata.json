@@ -1,0 +1,82 @@
+{
+  "config": {
+    "method": "CSV/JSON-only deterministic report derivation"
+  },
+  "seed": null,
+  "git_commit": "73715e3825e308916866e77608c39e2fa5b4a555",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6"
+  },
+  "source_sha256": "8e57ef8820feac0c10796da94f029b72a3faede4fe047e3cd6bd159a1419b5ae",
+  "input_references": [
+    {
+      "path": "results\\tables\\m10_checks.json",
+      "sha256": "1f4d5357c2a0180c7fb48980366ce08e772ab4f8798784a4e7aefda5ad771b2a"
+    },
+    {
+      "path": "results\\tables\\m10_classical_only_checks.json",
+      "sha256": "acadc89294032ea36199b6aa74b0f7cec3a077378afea6041fed890813315127"
+    },
+    {
+      "path": "results\\tables\\m11_checks.json",
+      "sha256": "cae1cc25cb912f13365da2245dc2b793ea2d96cce63aa9f9f99766d0123c0590"
+    },
+    {
+      "path": "results\\tables\\m12_checks.json",
+      "sha256": "3234e7ea45f39d46faf95765a7858220fb70ed4cd43d1262534c362e27051f0c"
+    },
+    {
+      "path": "results\\tables\\m13_checks.json",
+      "sha256": "f86b5be0755b96fa33a0160d01f6def3e360eeda4f37ace2feb61b34ea5b278d"
+    },
+    {
+      "path": "results\\tables\\m13_classical_only_checks.json",
+      "sha256": "b747f77ccd7bd9053573cc5a8e74ba6cc3837696ecbef60f71837fd573db9300"
+    },
+    {
+      "path": "results\\tables\\m14_checks.json",
+      "sha256": "f8e35efd2a6ca4514f897fbb9434e2452373a9415a38716aa2750b2016a691e6"
+    },
+    {
+      "path": "results\\tables\\m15_checks.json",
+      "sha256": "9ca8da1f680ee52d7d069e5e4d23a8a0c5893c68834a1931cb3a37823a5b3231"
+    },
+    {
+      "path": "results\\tables\\m10_training_overnight.json",
+      "sha256": "c44d4483076f3208fb75ea2dadf151777f6df0077eddd0bbfcae1be369982a95"
+    },
+    {
+      "path": "results\\tables\\e10_random_stratified_overnight.csv",
+      "sha256": "885fb04c6d0d80448dee9da8cd2900bc4c102b931524edeb76330ee01bf6bcd1"
+    },
+    {
+      "path": "results\\tables\\e10_random_stratified_ratios_overnight.csv",
+      "sha256": "b33a671f12fbff76ebcb2fc380ebcef35d70e2722967bec58674799172ec8cfc"
+    },
+    {
+      "path": "results\\tables\\e10_random_stratified_variant_scores_overnight.csv",
+      "sha256": "c8d68e3cfa833682cc836a454824f50e063f3ea6fc4162e807b3a67775ef30c6"
+    },
+    {
+      "path": "results\\tables\\e10_source_held_out_overnight.csv",
+      "sha256": "17cc5c91a53d43f3546cafeb142ef057452bb77d8733e15102a24becba3a62b2"
+    },
+    {
+      "path": "results\\tables\\e10_source_held_out_ratios_overnight.csv",
+      "sha256": "cb1c41d3f33349aed4b5a0058adb054cd54a59a26128fd63e88c5c3cd42345e7"
+    },
+    {
+      "path": "results\\tables\\e10_source_held_out_variant_scores_overnight.csv",
+      "sha256": "43af215429f9d95307cb81c53b36e7f019ef1d2664272344433eff28c15653b8"
+    },
+    {
+      "path": "results\\tables\\data_stats.csv",
+      "sha256": "1ae075f0bf77afc241b5d2002fe65dccd171136912b66483c78289a2c16e7317"
+    }
+  ],
+  "randomness": "none; all seed, data/source and split lineage in referenced manifests",
+  "artifact_sha256": {
+    "results\\tables\\m15_overnight_summary.json": "3f8596272176799eea08c8d4862151ee51f006efe01378f5c3d367c3d79777e7"
+  }
+}
