@@ -1,0 +1,46 @@
+{
+  "config": {
+    "candidates": {
+      "deepset": [
+        "deepset/prompt-injections",
+        "4f61ecb038e9c3fb77e21034b22511b523772cdd"
+      ],
+      "neuralchemy": [
+        "neuralchemy/prompt-injection-binary",
+        "96406c78b3da75dac9977cedad4d0db156a60bcf"
+      ],
+      "dolly": [
+        "databricks/databricks-dolly-15k",
+        "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+      ],
+      "alpaca": [
+        "tatsu-lab/alpaca",
+        "dce01c9b08f87459cf36a430d809084718273017"
+      ],
+      "vi_en": [
+        "tmdeptrai3012/prompt-injection-dataset-vi-en",
+        "2afeb49278455c0e17efbc76acd2581237fb6f27"
+      ],
+      "xtram": [
+        "xTRam1/safe-guard-prompt-injection",
+        "a3a877d608f37b7d20d9945671902df895ecdb46"
+      ],
+      "rikka_vi": [
+        "rikka-snow/prompt-injection-vi",
+        "8d13677158cd19b5e880b5899d50e3dea6588e7c"
+      ]
+    }
+  },
+  "seed": null,
+  "method": "Enumerate pinned Hub files; read all rows; observe schema and unique labels",
+  "git_commit": "3b1fd20d0f18b61530f349832a8a8e41930d81ca",
+  "git_dirty": true,
+  "python": "3.11.18",
+  "versions": {
+    "pandas": "2.2.3",
+    "pyarrow": "26.0.1",
+    "numpy": "2.2.6"
+  },
+  "script_sha256": "19e06c3cdba622edc353bf33fa3f2767d2d2bb99812961d20b6bcfd86c2f1d27",
+  "output_sha256": "0b45682bf27145f44e40afd48f130aab71ab9fa7a58110c6c0f9eaed4ce10e30"
+}

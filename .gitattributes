@@ -1,2 +1,7 @@
 # Preserve the fixture bytes used by the provenance SHA-256 across Windows/Linux.
 data/raw/deepset_sample.csv -text
+# Preserve generated M9 artifact bytes for recorded SHA-256 across platforms.
+data/raw/m9_fixture* -text whitespace=cr-at-eol
+results/tables/data_* -text whitespace=cr-at-eol
+results/tables/source_verification* -text whitespace=cr-at-eol
+results/figures/data_length_distribution* -text

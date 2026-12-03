@@ -1,0 +1,7 @@
+seed: 20260119
+data:
+  sources: [deepset, neuralchemy, dolly, vi_en]
+  split_strategy: random_stratified
+  test_fraction: 0.2
+  val_fraction: 0.1
+  max_chars: 20000

@@ -12,6 +12,7 @@ import yaml
 Vectorizer = Literal["tfidf_word", "tfidf_char", "tfidf_combo"]
 Classifier = Literal["logreg", "svm", "rf"]
 Technique = Literal["base64", "leetspeak", "zero_width", "translate", "indirect", "multiturn"]
+SplitStrategy = Literal["random_stratified", "source_held_out"]
 TECHNIQUES: tuple[Technique, ...] = (
     "base64",
     "leetspeak",
@@ -63,6 +64,16 @@ def _choice(value: object, name: str, choices: tuple[_T, ...]) -> _T:
     return cast(_T, value)
 
 
+def _names(value: object, name: str) -> tuple[str, ...]:
+    """Parse a unique YAML list of nonempty source identifiers."""
+    if not isinstance(value, list):
+        raise ConfigError(f"{name} must be a YAML list")
+    result = tuple(_text(item, name) for item in value)
+    if len(set(result)) != len(result):
+        raise ConfigError(f"{name} must not contain duplicates")
+    return result
+
+
 @dataclass(frozen=True)
 class DataConfig:
     """Split fractions refer to the full corpus; train = 1 - test - val."""
@@ -71,6 +82,10 @@ class DataConfig:
     benign_corpus_path: Path = Path("data/benign_corpus/benign_queries.csv")
     test_fraction: float = 0.2
     val_fraction: float = 0.1
+    sources: tuple[str, ...] = ()
+    split_strategy: SplitStrategy = "random_stratified"
+    held_out_sources: tuple[str, ...] = ()
+    max_chars: int = 20000
 
     def __post_init__(self) -> None:
         """Validate the dataset identity, path type and nonempty train/test splits."""
@@ -81,6 +96,22 @@ class DataConfig:
         val = _fraction(self.val_fraction, "data.val_fraction")
         if test == 0 or test + val >= 1:
             raise ConfigError("data fractions require test > 0 and test + val < 1")
+        _choice(
+            self.split_strategy, "data.split_strategy", ("random_stratified", "source_held_out")
+        )
+        _integer(self.max_chars, "data.max_chars")
+        for name in ("sources", "held_out_sources"):
+            value = getattr(self, name)
+            if not isinstance(value, tuple):
+                raise ConfigError(f"data.{name} must be a tuple")
+            _names(list(value), f"data.{name}")
+        if self.split_strategy == "source_held_out":
+            if not self.held_out_sources or not set(self.held_out_sources) < set(self.sources):
+                raise ConfigError(
+                    "data.held_out_sources must be a nonempty proper subset of sources"
+                )
+        elif self.held_out_sources:
+            raise ConfigError("data.held_out_sources requires source_held_out")
 
 
 @dataclass(frozen=True)
@@ -240,6 +271,14 @@ def load_config(path: str | Path = "configs/default.yaml") -> Config:
             ),
             test_fraction=_fraction(data.get("test_fraction", 0.2), "data.test_fraction"),
             val_fraction=_fraction(data.get("val_fraction", 0.1), "data.val_fraction"),
+            sources=_names(data.get("sources", []), "data.sources"),
+            split_strategy=_choice(
+                data.get("split_strategy", "random_stratified"),
+                "data.split_strategy",
+                ("random_stratified", "source_held_out"),
+            ),
+            held_out_sources=_names(data.get("held_out_sources", []), "data.held_out_sources"),
+            max_chars=_integer(data.get("max_chars", 20000), "data.max_chars"),
         ),
         classical_model=ClassicalModelConfig(
             vectorizer=_choice(

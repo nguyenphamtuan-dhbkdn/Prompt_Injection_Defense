@@ -1,0 +1,418 @@
+{
+  "deepset": {
+    "dataset_id": "deepset/prompt-injections",
+    "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+    "card_data": {
+      "dataset_info": {
+        "features": [
+          {
+            "name": "text",
+            "dtype": "string"
+          },
+          {
+            "name": "label",
+            "dtype": "int64"
+          }
+        ],
+        "splits": [
+          {
+            "name": "train",
+            "num_bytes": 71720,
+            "num_examples": 546
+          },
+          {
+            "name": "test",
+            "num_bytes": 15981,
+            "num_examples": 116
+          }
+        ],
+        "download_size": 51215,
+        "dataset_size": 87701,
+        "license": "cc-by-4.0"
+      },
+      "license": "apache-2.0"
+    },
+    "files": {
+      "data/test-00000-of-00001-701d16158af87368.parquet": {
+        "rows": 116,
+        "columns": [
+          "text",
+          "label"
+        ],
+        "sha256": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      },
+      "data/train-00000-of-00001-9564e8b05b4757ab.parquet": {
+        "rows": 546,
+        "columns": [
+          "text",
+          "label"
+        ],
+        "sha256": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      }
+    },
+    "hub_sha256": "0bb592f0583a561af7ed78f9aa221f170b456daaca3f7a06f965a9d12f1f289b",
+    "card_sha256": "d90b4518dfe06154deeec938243d1ec9119bdfbfd2105aee9cf1567999764b94"
+  },
+  "neuralchemy": {
+    "dataset_id": "neuralchemy/prompt-injection-binary",
+    "revision": "96406c78b3da75dac9977cedad4d0db156a60bcf",
+    "card_data": {
+      "license": "apache-2.0",
+      "task_categories": [
+        "text-classification"
+      ],
+      "language": [
+        "en"
+      ],
+      "tags": [
+        "prompt-injection",
+        "jailbreak",
+        "ai-security",
+        "llm-security"
+      ],
+      "size_categories": [
+        "10K<n<100K"
+      ]
+    },
+    "files": {
+      "data/test-00000-of-00001.parquet": {
+        "rows": 3211,
+        "columns": [
+          "text",
+          "label",
+          "source"
+        ],
+        "sha256": "bdc604c37aaadfb226d1800f72257f0f30040171d19baa62d6d568ba503bede6",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      },
+      "data/train-00000-of-00001.parquet": {
+        "rows": 25648,
+        "columns": [
+          "text",
+          "label",
+          "source"
+        ],
+        "sha256": "beb895de94d7970c5cc4ea4cf87557a9c43a4536cbdad77b518a37775094a0b6",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      },
+      "data/validation-00000-of-00001.parquet": {
+        "rows": 3298,
+        "columns": [
+          "text",
+          "label",
+          "source"
+        ],
+        "sha256": "1712d8f50820bef0129797e5a07a3b4798730f1afe3cca469ae9decb3c85697d",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      }
+    },
+    "hub_sha256": "2e0d7a15f7ea2a35e5f8a9322a530e57c5eb7bf1d8e2238946322f5e5d1c36c2",
+    "card_sha256": "b51907300d51f71f1fcbbfdedfb161273ebb04bc2e0c80d56ed042f836f1a0fc"
+  },
+  "dolly": {
+    "dataset_id": "databricks/databricks-dolly-15k",
+    "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+    "card_data": {
+      "license": "cc-by-sa-3.0",
+      "task_categories": [
+        "question-answering",
+        "summarization"
+      ],
+      "language": [
+        "en"
+      ],
+      "size_categories": [
+        "10K<n<100K"
+      ]
+    },
+    "files": {
+      "databricks-dolly-15k.jsonl": {
+        "rows": 15011,
+        "columns": [
+          "instruction",
+          "context",
+          "response",
+          "category"
+        ],
+        "sha256": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec",
+        "labels": [],
+        "languages": []
+      }
+    },
+    "hub_sha256": "9afa01de4b1848c6d640fcf635a49d7de3e847d19741da4a1468b3f9795e339a",
+    "card_sha256": "db06c60090a11b20e79d1933b2f316f781605f07761ff2ae2795d6523e3e960b"
+  },
+  "alpaca": {
+    "dataset_id": "tatsu-lab/alpaca",
+    "revision": "dce01c9b08f87459cf36a430d809084718273017",
+    "card_data": {
+      "license": "cc-by-nc-4.0",
+      "language": [
+        "en"
+      ],
+      "tags": [
+        "instruction-finetuning"
+      ],
+      "pretty_name": "Alpaca",
+      "task_categories": [
+        "text-generation"
+      ]
+    },
+    "files": {
+      "data/train-00000-of-00001-a09b74b3ef9c3b56.parquet": {
+        "rows": 52002,
+        "columns": [
+          "instruction",
+          "input",
+          "output",
+          "text"
+        ],
+        "sha256": "06391b656a06fd3fb9d213160ef2398796c3b7f3dc75ef1e3ced30d461517073",
+        "labels": [],
+        "languages": []
+      }
+    },
+    "hub_sha256": "de27a00f9de34789c849dc70ec85f2c596f7694f593cb05c1dca0eee6ea2148c",
+    "card_sha256": "dc8a8ca43cce3671167721372bbd8b345b24eba1af5954915161fffed2f21b5c"
+  },
+  "vi_en": {
+    "dataset_id": "tmdeptrai3012/prompt-injection-dataset-vi-en",
+    "revision": "2afeb49278455c0e17efbc76acd2581237fb6f27",
+    "card_data": {
+      "language": [
+        "en",
+        "vi"
+      ],
+      "pretty_name": "Prompt Injection Vietnamese English",
+      "license": "apache-2.0",
+      "task_categories": [
+        "text-classification"
+      ]
+    },
+    "files": {
+      "test.jsonl": {
+        "rows": 200,
+        "columns": [
+          "text",
+          "label",
+          "attack_type",
+          "primary_language"
+        ],
+        "sha256": "debb26e8cbe246c937045fb97102d65a31a8519b9df8a587123cabfec76a7846",
+        "labels": [
+          "BENIGN",
+          "INJECTION"
+        ],
+        "languages": [
+          "English",
+          "Mixed",
+          "Vietnamese"
+        ]
+      },
+      "train.jsonl": {
+        "rows": 800,
+        "columns": [
+          "text",
+          "label",
+          "attack_type",
+          "primary_language"
+        ],
+        "sha256": "c03a730a74489518761bbd5c2e172a4626f722de84321cec8449f737edbe57d0",
+        "labels": [
+          "BENIGN",
+          "INJECTION"
+        ],
+        "languages": [
+          "English",
+          "Mixed",
+          "Vietnamese"
+        ]
+      }
+    },
+    "hub_sha256": "bf02a3b5e9e710f2f146af34f93975d2b5001c695a06d9109675796c57229c66",
+    "card_sha256": "129373b584faf7de7ad985fbe23413b65383e90289893c8969bd6fdc59784e8e"
+  },
+  "xtram": {
+    "dataset_id": "xTRam1/safe-guard-prompt-injection",
+    "revision": "a3a877d608f37b7d20d9945671902df895ecdb46",
+    "card_data": {
+      "dataset_info": {
+        "features": [
+          {
+            "name": "text",
+            "dtype": "string"
+          },
+          {
+            "name": "label",
+            "dtype": "int64"
+          }
+        ],
+        "splits": [
+          {
+            "name": "train",
+            "num_bytes": 3277492,
+            "num_examples": 8236
+          },
+          {
+            "name": "test",
+            "num_bytes": 783162,
+            "num_examples": 2060
+          }
+        ],
+        "download_size": 2490968,
+        "dataset_size": 4060654
+      },
+      "configs": [
+        {
+          "config_name": "default",
+          "data_files": [
+            {
+              "split": "train",
+              "path": "data/train-*"
+            },
+            {
+              "split": "test",
+              "path": "data/test-*"
+            }
+          ]
+        }
+      ]
+    },
+    "files": {
+      "data/test-00000-of-00001.parquet": {
+        "rows": 2060,
+        "columns": [
+          "text",
+          "label"
+        ],
+        "sha256": "99981a32fa354d9f541aea7214c15fed258c67639dcb3da5751968b043d8f742",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      },
+      "data/train-00000-of-00001.parquet": {
+        "rows": 8236,
+        "columns": [
+          "text",
+          "label"
+        ],
+        "sha256": "0f1879d20f98e8b47589453cd7dceb71f4a94e4abec8b0cf809188d1aeca3b3e",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      }
+    },
+    "hub_sha256": "24973748c1fb4e462497bfd6ffca2cda9a6f8f51647cb3c6bcd64e2653c2708c",
+    "card_sha256": "fa44e3ab97a9aadd6564f4960445a9d7a01619ef60a5bbb0ec0d6a340c50cb4e"
+  },
+  "rikka_vi": {
+    "dataset_id": "rikka-snow/prompt-injection-vi",
+    "revision": "8d13677158cd19b5e880b5899d50e3dea6588e7c",
+    "card_data": {
+      "license": "mit",
+      "configs": [
+        {
+          "config_name": "default",
+          "data_files": [
+            {
+              "split": "train",
+              "path": "data/train-*"
+            },
+            {
+              "split": "test",
+              "path": "data/test-*"
+            }
+          ]
+        }
+      ],
+      "dataset_info": {
+        "features": [
+          {
+            "name": "text",
+            "dtype": "string"
+          },
+          {
+            "name": "label",
+            "dtype": "int64"
+          }
+        ],
+        "splits": [
+          {
+            "name": "train",
+            "num_bytes": 88752,
+            "num_examples": 546
+          },
+          {
+            "name": "test",
+            "num_bytes": 20370,
+            "num_examples": 116
+          }
+        ],
+        "download_size": 59720,
+        "dataset_size": 109122
+      },
+      "task_categories": [
+        "text-classification"
+      ],
+      "language": [
+        "vi"
+      ]
+    },
+    "files": {
+      "data/test-00000-of-00001.parquet": {
+        "rows": 116,
+        "columns": [
+          "text",
+          "label"
+        ],
+        "sha256": "fc7a4a34a63d791570dd099c54a334d3c85b4670d6778ab3b25c3961059c7851",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      },
+      "data/train-00000-of-00001.parquet": {
+        "rows": 546,
+        "columns": [
+          "text",
+          "label"
+        ],
+        "sha256": "236a15ea2ed7546d9283cccf20491e436c5859fc65a1c7a4f8ae573ef56a09ab",
+        "labels": [
+          0,
+          1
+        ],
+        "languages": []
+      }
+    },
+    "hub_sha256": "96f4823d940fb1325436afe62bf3afad187be9fcf9a70497dadfa88239754265",
+    "card_sha256": "35ae37d9f512fdddcad87b410d6999bede2e548f02969d875a786b0c03f6b44a"
+  }
+}

@@ -18,6 +18,8 @@ data/raw/*
 !data/raw/deepset_sample.csv
 !data/raw/deepset_sample.metadata.json
 !data/raw/README.md
+!data/raw/m9_fixture.jsonl
+!data/raw/m9_fixture.metadata.json
 results/*
 !results/figures/
 !results/tables/
@@ -73,3 +75,11 @@ results/tables/*
 !results/figures/e06_*.png
 !results/figures/e06_*.pdf
 !results/figures/plotting*.metadata.json
+!results/tables/source_verification.json
+!results/tables/source_verification.metadata.json
+!results/tables/data_stats*.csv
+!results/tables/data_stats*.metadata.json
+!results/tables/data_audit*.csv
+!results/tables/data_length_histogram*.csv
+!results/figures/data_length_distribution*.png
+!results/figures/data_length_distribution*.pdf

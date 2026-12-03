@@ -1,9 +1,9 @@
 # PI-DEFENSE
 
-Dự án nghiên cứu và đánh giá phòng thủ trước prompt injection. Hiện chỉ có
-M0–M3: cấu hình YAML, RNG có seed, tải/chia dữ liệu, TF-IDF và các bộ phân loại
-Logistic Regression, Linear SVM, Random Forest, cùng DistilBERT tùy chọn.
-Các mô-đun tấn công và middleware vẫn là vị trí dành sẵn.
+Dự án nghiên cứu và đánh giá phòng thủ trước prompt injection. Có pipeline
+M0–M8: cấu hình YAML, RNG có seed, classical ML, DistilBERT tùy chọn,
+middleware, demo Ollama loopback và các thí nghiệm/báo cáo. M9 bổ sung dữ liệu
+đa nguồn và giao thức kiểm tra tổng quát hóa; chưa triển khai M10 trở đi.
 
 ## Chạy trên Windows PowerShell
 
@@ -359,6 +359,77 @@ duyệt vẫn cần hoàn thành riêng khi có Ollama, không được thay b�
 uv run ruff check .
 uv run mypy --strict src
 uv run pytest
+```
+
+## M9: dữ liệu nhị phân đa nguồn
+
+Registry `src/pidefense/data/sources.json` ghim commit và SHA-256 từng tệp.
+Cấu hình mặc định M9 gộp deepset, Neuralchemy binary, Dolly và corpus Việt–Anh.
+Alpaca được xác minh và có trong registry để chọn thêm, không dùng mặc định.
+Nguồn, license, cột, nhãn và số dòng quan sát nằm trong
+[bằng chứng xác minh](results/tables/source_verification.json); lý do chọn/loại
+và giới hạn nhãn nằm trong [decisions.md](docs/decisions.md#quyết-định-m9).
+
+Chạy tại gốc repo bằng Windows PowerShell:
+
+```powershell
+# Tải lần đầu các nguồn đã chọn, xác minh hash rồi sinh thống kê/hình:
+uv run python experiments/m9_data.py
+# Tái chạy hoàn toàn từ cache, không gọi mạng:
+uv run python experiments/m9_data.py --offline
+# Test chỉ dùng nguồn chưa thấy; ghi bộ output riêng:
+uv run python experiments/m9_data.py --offline --config configs/data_source_held_out.yaml
+# Fixture CI đã commit, không cần cache đầy đủ hoặc mạng:
+uv run python experiments/m9_data.py --fixture
+# Tái xác minh toàn bộ ứng viên và tái tạo fixture từ cache đã ghim:
+uv run python experiments/verify_m9_sources.py
+uv run python experiments/prepare_m9_fixture.py
+```
+
+Nếu môi trường chạy bị chặn mạng, chạy lệnh tải đầu tiên trên máy có mạng
+rồi chuyển nguyên thư mục `data/raw/m9_verified` vào repo trên máy ngoại tuyến.
+Loader offline không gọi Hub và không tự chuyển sang fixture khi thiếu cache.
+Không cần torch, transformers, FastAPI hay Ollama cho M9; không thêm dependency
+so với các phiên bản đã ghim trong pyproject.toml/uv.lock.
+
+Kết quả mặc định: [data_stats.csv](results/tables/data_stats.csv),
+[audit lọc/loại trùng](results/tables/data_audit.csv),
+[bin độ dài](results/tables/data_length_histogram.csv) và hình
+[PNG](results/figures/data_length_distribution.png)/
+[PDF](results/figures/data_length_distribution.pdf). Hình được vẽ lại từ bin CSV,
+PNG/PDF xuất 300 dpi. Metadata cạnh bảng giữ config, seed, commit/dirty,
+phiên bản, hash mã/registry/tệp nguồn và ID/hash văn bản của từng split.
+`split=all` là tổng hợp corpus; không cộng nó cùng các hàng train/val/test.
+Các bản held-out có `_source_held_out`, fixture có `_fixture`, không ghi đè nhau.
+
+`random_stratified` dùng tỷ lệ chia cũ; `source_held_out` đưa toàn bộ nguồn
+trong `held_out_sources` vào test, phần còn lại chia train/val với tỷ lệ val
+điều kiện `val_fraction / (1 - test_fraction)`. Kích thước test khi held-out
+do nguồn quyết định, không ép theo test_fraction. Văn bản trùng nguồn test
+được loại khỏi pool phát triển. Cả hai kiểm tra hash chuẩn hóa rời nhau.
+
+```python
+from pidefense.config import load_config
+from pidefense.data.multisource import load_corpus
+from pidefense.rng import SimRNG
+
+config = load_config("configs/data_multisource.yaml")
+rng = SimRNG.from_config(config)
+corpus = load_corpus(config.data, rng.generator, offline=True)
+splits = corpus.splits  # DatasetSplits tương thích với train_classical.
+```
+
+Loader deepset và mặc định E01–E06 giữ nguyên; M9 chưa tái huấn luyện hay
+thay số đo của các thí nghiệm đó. Nhãn benign của Dolly/Alpaca là giả định
+theo nguồn, không phải nhãn injection được duyệt. Nhãn tổng hợp và corpus
+Việt–Anh có thể sai. Loại trùng chỉ bao phủ NFKC/case/whitespace, không chứng
+minh độc lập ngữ nghĩa, bản dịch hoặc nguồn gốc chung giữa các repository.
+Không công bố một license chung cho corpus gộp; xem license/note từng nguồn.
+
+```powershell
+uv run pytest
+uv run ruff check .
+uv run mypy --strict src
 ```
 
 ## Phạm vi và giới hạn

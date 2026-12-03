@@ -209,6 +209,41 @@ Every generated variant keeps a traceable link back to its source row in the dat
 
 ---
 
+### M9 — Dữ liệu nhị phân đa nguồn quy mô lớn
+
+**Mục tiêu:** tạo corpus benign/injection tối thiểu vài chục nghìn mẫu từ nhiều
+nguồn được xác minh, giữ khả năng chạy pipeline M0–M8.
+
+**Việc cần làm:**
+- Mở rộng `pidefense/data/` với registry ghi tên, dataset ID, revision ghim,
+  license, ánh xạ cột text/label và ngôn ngữ.
+- Xác minh trên Hugging Face sự tồn tại, số dòng, nhãn, license và cột của
+  deepset/prompt-injections, nguồn injection lớn (ứng viên
+  xTRam1/safe-guard-prompt-injection), Dolly/Alpaca và nguồn tiếng Việt nếu phù hợp.
+  Không dùng nguồn chưa xác minh; ghi lý do chọn/loại trong decisions.md.
+- Loại trùng chính xác và gần trùng bằng chuẩn hóa case/whitespace; nhãn mâu
+  thuẫn phải gây lỗi. Lọc văn bản quá dài theo cấu hình, giữ provenance.
+- Sinh `results/tables/data_stats.csv` và hình phân bố độ dài PNG/PDF 300 dpi
+  từ CSV bằng code trong experiments/; không nhập tay số liệu.
+- Cho phép chọn `random_stratified` hoặc `source_held_out` qua config. Với
+  held-out, train/val chỉ dùng nguồn phát triển, test chỉ dùng nguồn chưa thấy.
+  Hash văn bản giữa train/val/test phải rời nhau.
+- Cache dưới data/raw, offline từ cache và fixture nhỏ riêng cho CI. Metadata
+  ghi config, seed, commit/dirty, phiên bản, hash mã/nguồn/cache và ID/hash split.
+- Không thay đổi hành vi mặc định của loader cũ hoặc E01–E06. Không làm M10 trở đi.
+
+**Test:** tỷ lệ chia, tái lập seed, hash không rò rỉ, source held-out, dedupe
+chính xác/chuẩn hóa, lỗi nhãn mâu thuẫn, offline/cache, cấu hình sai và grep
+hygiene bao phủ module data. Fixture không được ghi đè kết quả khoa học.
+
+**Acceptance:** thống kê/hình được sinh từ code và truy nguồn được; corpus đầy
+đủ đạt quy mô mục tiêu hoặc ghi rõ trở ngại tải và lệnh PowerShell để tải thủ
+công, không thay bằng dữ liệu giả. `uv run pytest` (coverage ≥80%),
+`uv run ruff check .`, `uv run mypy --strict src` đều pass; README có lệnh tái
+chạy, decisions.md ghi từng nguồn chọn/loại và giả định.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python

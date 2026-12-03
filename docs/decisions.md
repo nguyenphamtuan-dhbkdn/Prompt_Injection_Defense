@@ -464,3 +464,86 @@
   classical thật, tái tính CSV từ hàng chi tiết, kiểm tra provenance, DPI,
   report thiếu optional/live và phát hiện sửa CSV. Không dùng runtime timing
   golden hoặc stub để tuyên bố hiệu năng transformer/LLM thật.
+
+## Quyết định M9
+
+- SPEC được mở rộng theo từng milestone từ prompt người dùng: lần này chỉ
+  bổ sung M9 vào mục 5; M10–M15 sẽ được định nghĩa khi có prompt tương ứng.
+  Bước cập nhật SPEC hoàn thành trước mọi thay đổi code M9.
+- Nguồn được kiểm tra trực tiếp bằng Hub API tại commit ghim, đọc toàn bộ
+  Parquet/JSONL để xác nhận cột, tập nhãn và số dòng. Script
+  `experiments/verify_m9_sources.py` lưu bằng chứng vào
+  `results/tables/source_verification.json` và provenance cạnh nó; snapshot
+  Hub/card và raw files chỉ ở `data/raw/m9_verified`. Không lấy số dòng từ
+  tên dataset hoặc mô tả quảng bá; không chép số đo vào tài liệu.
+- Chọn `deepset/prompt-injections` theo revision cũ, text/label nguyên bản.
+  Card có license top-level Apache-2.0 và trường lồng dataset_info ghi
+  CC-BY-4.0; registry giữ nguyên cả thông tin bất nhất qua license_note,
+  không tuyên bố đã giải quyết license hoặc áp một license chung cho corpus.
+  Không có ngôn ngữ từng dòng: dùng `und`, không tự gắn toàn bộ là tiếng Anh.
+- Chọn `neuralchemy/prompt-injection-binary` làm nguồn nhị phân lớn thay
+  xTRam1. Đã xác minh Apache-2.0, cột text/label và hai giá trị nhãn nguyên;
+  dùng bản binary riêng thay các bản taxonomy cũ. Nhãn có nguồn gốc mô hình,
+  không phải human gold; pool các split upstream rồi chia lại theo dự án,
+  không coi đây là benchmark giữ nguyên giao thức tác giả.
+- Chọn `databricks/databricks-dolly-15k`, CC-BY-SA-3.0: ghép instruction và
+  context không rỗng bằng hai newline, bỏ response. Gán benign là giả định
+  theo corpus instruction, chưa có audit injection độc lập; thống kê vẫn giữ
+  nguồn riêng để nghiên cứu ảnh hưởng của giả định này.
+- `tatsu-lab/alpaca` được xác minh CC-BY-NC-4.0, có trong registry nhưng
+  không bật mặc định: tập chọn đã đủ mục tiêu quy mô, tránh tăng lệch lớp
+  benign. Khi chọn, chỉ ghép instruction/input, không đọc cột text định dạng
+  có chứa output và không dùng output làm đầu vào classifier. Nhãn benign
+  cũng là giả định; giữ điều kiện phi thương mại upstream.
+- Chọn `tmdeptrai3012/prompt-injection-dataset-vi-en`, Apache-2.0: text,
+  BENIGN/INJECTION và primary_language được xác minh từ tệp thật. Map English,
+  Vietnamese, Mixed sang en/vi/mixed; không tự phát hiện ngôn ngữ. Card nói
+  dữ liệu tổng hợp từ Gemini và không bảo đảm chất lượng; giữ giới hạn này.
+  Tệp tải thật là cơ sở thống kê khi viewer/card có mô tả không đồng nhất.
+- Loại `xTRam1/safe-guard-prompt-injection`: tồn tại, đã xác minh schema/nhãn
+  nhưng card không khai báo license. Không suy diễn license từ repo khác.
+  Không đưa vào registry hoặc corpus huấn luyện; raw tải chỉ để xác minh.
+- Không chọn `rikka-snow/prompt-injection-vi`: có MIT và schema nhị phân,
+  nhưng card không giải thích quá trình tạo/dịch và provenance độc lập.
+  Chọn nguồn Việt–Anh có mô tả rõ quy trình tổng hợp cho M9; không khẳng định
+  dữ liệu rikka là sai hoặc là bản dịch khi chưa có chứng cứ.
+- Registry lưu dataset ID, revision và SHA-256 từng tệp từ bằng chứng đã
+  xác minh. Loader chỉ tải dữ liệu công khai của các nguồn được chọn từ
+  Hugging Face, không chạy remote dataset code và không gọi chatbot/API
+  sinh văn bản. Cache thiếu hoặc sai hash gây lỗi, không thay bằng fixture.
+  Các API pandas/datasets/huggingface_hub đã kiểm tra signature/docstring
+  của phiên bản cài đặt; không thêm dependency nên giữ pyproject.toml và
+  uv.lock hiện có. Classical không cần bất kỳ extra nặng nào.
+- Trước split, kiểm tra source_id duy nhất và nhãn mâu thuẫn trên hash
+  NFKC/casefold/collapsed-whitespace, kể cả hàng quá dài, rồi lọc max_chars.
+  Phân biệt exact_duplicate với normalized_duplicate trong audit; không
+  dùng fuzzy/semantic matching. Text gốc giữ nguyên, không log text.
+  Thứ tự nguồn/hàng ổn định quyết định đại diện; không dùng RNG cho dedupe.
+- Random split giữ thuật toán Hamilton của M1. Source-held-out ưu tiên
+  đại diện từ nguồn test khi văn bản xuất hiện ở nhiều nguồn, loại bản trùng
+  khỏi development trước khi chia. Toàn bộ held_out_sources là test; tỷ lệ
+  test thực do nguồn quyết định. Val chiếm val_fraction/(1-test_fraction)
+  của pool development; train/val/test yêu cầu đủ hai lớp khi không rỗng.
+  Mọi permutation dùng cùng Generator từ config; hash chuẩn hóa và ID phải
+  rời nhau giữa và trong các split. Repository held-out chưa bảo đảm nguồn
+  gốc upstream hay họ bản dịch độc lập; cần nghiên cứu thêm ở milestone sau.
+- Mặc định quy mô đầy đủ yêu cầu tối thiểu 30.000 hàng được giữ; đây là
+  ngưỡng thiết kế chọn để cụ thể hóa “vài chục nghìn”, không phải số đo.
+  Thống kê group theo split/source/label/language, độ dài tính ký tự Unicode,
+  SD quần thể và percentile NumPy mặc định. Hình stairs đọc bin CSV, edges
+  geometric; PNG/PDF 300 dpi. Audit bảo toàn raw = empty + too_long +
+  exact_duplicate + normalized_duplicate + retained theo từng nguồn.
+- Fixture do `experiments/prepare_m9_fixture.py` lấy tuần tự các hàng thật
+  từ cache ghim theo quota source/label, không sinh payload giả. CI chỉ đọc
+  fixture và không cần mạng. Filename `_fixture` tách khỏi khoa học;
+  source-held-out thêm `_source_held_out` để không ghi đè split random.
+  Metadata lưu đầy đủ ID/hash split, pin/hash nguồn, seed/config, commit/dirty,
+  phiên bản và hash mã/đầu ra; không chứa raw text hoặc chatbot response.
+- Sandbox chặn mạng trực tiếp; lượt truy cập được duyệt đã tải được dữ liệu
+  thật. Tái chạy không cần mạng từ cache đã xác minh. Nếu ở máy khác bị chặn,
+  chạy `uv run python experiments/m9_data.py` trên máy có mạng, chuyển nguyên
+  `data/raw/m9_verified`, rồi chạy cùng lệnh với `--offline`. Không dùng
+  fixture làm thay thế số liệu đầy đủ. M9 không làm M10 hoặc thay đổi E01–E06.
+- Git attributes giữ nguyên byte của fixture và output M9 để checkout trên
+  Windows/Linux không đổi newline rồi làm sai SHA-256 đã lưu. Cache raw đầy
+  đủ vẫn bị gitignore; chỉ fixture nhỏ và các aggregate/ID/hash được commit.
