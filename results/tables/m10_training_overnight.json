@@ -1,0 +1,117 @@
+{
+  "runs": [
+    {
+      "model": "logreg",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\logreg",
+      "training_log": "results\\tables\\m10_random_stratified_logreg_training_log_overnight.csv"
+    },
+    {
+      "model": "svm",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\svm",
+      "training_log": "results\\tables\\m10_random_stratified_svm_training_log_overnight.csv"
+    },
+    {
+      "model": "rf",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\rf",
+      "training_log": "results\\tables\\m10_random_stratified_rf_training_log_overnight.csv"
+    },
+    {
+      "model": "sgd",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\sgd",
+      "training_log": "results\\tables\\m10_random_stratified_sgd_training_log_overnight.csv"
+    },
+    {
+      "model": "textcnn",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\textcnn",
+      "training_log": "results\\tables\\m10_random_stratified_textcnn_training_log_overnight.csv"
+    },
+    {
+      "model": "distilbert",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\distilbert",
+      "training_log": "results\\tables\\m10_random_stratified_distilbert_training_log_overnight.csv"
+    },
+    {
+      "model": "bert",
+      "protocol": "random_stratified",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\overnight\\bert",
+      "training_log": "results\\tables\\m10_random_stratified_bert_training_log_overnight.csv"
+    },
+    {
+      "model": "logreg",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\logreg",
+      "training_log": "results\\tables\\m10_source_held_out_logreg_training_log_overnight.csv"
+    },
+    {
+      "model": "svm",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\svm",
+      "training_log": "results\\tables\\m10_source_held_out_svm_training_log_overnight.csv"
+    },
+    {
+      "model": "rf",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\rf",
+      "training_log": "results\\tables\\m10_source_held_out_rf_training_log_overnight.csv"
+    },
+    {
+      "model": "sgd",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\sgd",
+      "training_log": "results\\tables\\m10_source_held_out_sgd_training_log_overnight.csv"
+    },
+    {
+      "model": "textcnn",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\textcnn",
+      "training_log": "results\\tables\\m10_source_held_out_textcnn_training_log_overnight.csv"
+    },
+    {
+      "model": "distilbert",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\distilbert",
+      "training_log": "results\\tables\\m10_source_held_out_distilbert_training_log_overnight.csv"
+    },
+    {
+      "model": "bert",
+      "protocol": "source_held_out",
+      "scope": "overnight",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\overnight\\bert",
+      "training_log": "results\\tables\\m10_source_held_out_bert_training_log_overnight.csv"
+    }
+  ],
+  "gpu_available": false
+}

@@ -244,6 +244,21 @@ chạy, decisions.md ghi từng nguồn chọn/loại và giả định.
 
 ---
 
+### M10 — Các họ mô hình và checkpoint
+
+**Mục tiêu:** ít nhất bốn họ có cùng Detector.predict → (label, injection score).
+**Việc cần làm:** giữ LR/SVM/RF, thêm SGD log-loss theo epoch, TextCNN vocab
+train-only và early stopping validation; DistilBERT và BERT commit ghim, vòng
+fine-tune CPU/CUDA, warmup, clipping, mixed precision tùy chọn. YAML từng model;
+lưu/nạp checkpoint có hash/provenance, dùng được với ClassifierGuard. Huấn luyện
+thật trên hai split M9 theo ngân sách cấu hình, không chạm test để chọn tham số.
+**Test:** interface, train-only vocab, replay seed, save/load; tiny neural slow;
+classical và ba kiểm tra vẫn chạy khi không có torch/transformers.
+**Acceptance:** pytest coverage ≥80%, ruff, mypy strict pass; checkpoint và metadata
+của model chạy được, phần thiếu ghi blocker/lệnh thủ công; README/decisions cập nhật.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python

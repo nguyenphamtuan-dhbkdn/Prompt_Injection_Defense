@@ -21,6 +21,7 @@ dependencies = [
     "rich==14.0.0",
     "tqdm==4.67.1",
     "threadpoolctl==3.8.0",
+    "joblib==1.6.0",
 ]
 
 [project.optional-dependencies]

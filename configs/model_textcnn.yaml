@@ -1,0 +1,6 @@
+kind: textcnn
+epochs: 2
+embedding_dim: 32
+channels: 24
+max_vocab: 12000
+patience: 2

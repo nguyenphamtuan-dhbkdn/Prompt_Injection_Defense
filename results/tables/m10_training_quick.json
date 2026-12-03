@@ -1,0 +1,69 @@
+{
+  "runs": [
+    {
+      "model": "logreg",
+      "protocol": "random_stratified",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\quick\\logreg",
+      "training_log": "results\\tables\\m10_random_stratified_logreg_training_log_quick.csv"
+    },
+    {
+      "model": "svm",
+      "protocol": "random_stratified",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\quick\\svm",
+      "training_log": "results\\tables\\m10_random_stratified_svm_training_log_quick.csv"
+    },
+    {
+      "model": "rf",
+      "protocol": "random_stratified",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\quick\\rf",
+      "training_log": "results\\tables\\m10_random_stratified_rf_training_log_quick.csv"
+    },
+    {
+      "model": "sgd",
+      "protocol": "random_stratified",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\quick\\sgd",
+      "training_log": "results\\tables\\m10_random_stratified_sgd_training_log_quick.csv"
+    },
+    {
+      "model": "logreg",
+      "protocol": "source_held_out",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\quick\\logreg",
+      "training_log": "results\\tables\\m10_source_held_out_logreg_training_log_quick.csv"
+    },
+    {
+      "model": "svm",
+      "protocol": "source_held_out",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\quick\\svm",
+      "training_log": "results\\tables\\m10_source_held_out_svm_training_log_quick.csv"
+    },
+    {
+      "model": "rf",
+      "protocol": "source_held_out",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\quick\\rf",
+      "training_log": "results\\tables\\m10_source_held_out_rf_training_log_quick.csv"
+    },
+    {
+      "model": "sgd",
+      "protocol": "source_held_out",
+      "scope": "quick",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\quick\\sgd",
+      "training_log": "results\\tables\\m10_source_held_out_sgd_training_log_quick.csv"
+    }
+  ],
+  "gpu_available": false
+}

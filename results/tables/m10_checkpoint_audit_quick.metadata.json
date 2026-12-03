@@ -1,0 +1,30 @@
+{
+  "config": {
+    "scope": "quick"
+  },
+  "seed": 20260119,
+  "git_commit": "1612e132aff095d8746cf77205399588904bc176",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.6.0"
+  },
+  "source_sha256": {
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\experiments\\audit_checkpoints.py": "d268e048cbb924eaec42f3d31497db53aa3185a9cfa658408e7e516851e1504e"
+  },
+  "split_member_metadata": {
+    "results\\models\\random_stratified\\quick\\logreg\\metadata.json": "9a6b4002368a44d65a567d80e6552e8a2ff5997f7ebf7a1a8ade4b783a940980",
+    "results\\models\\random_stratified\\quick\\svm\\metadata.json": "ca187ef62970684b359d6ff90d871226d075b049b5a9ba75aab9a52d61935983",
+    "results\\models\\random_stratified\\quick\\rf\\metadata.json": "fa04cea56a8dfd18e3096c1375983194b18ce5a102084940cd4e9b6d7d855614",
+    "results\\models\\random_stratified\\quick\\sgd\\metadata.json": "bf36cdd150851aa646d35b59914165e61fcf49f8f4d898eafe82cac7a38c65eb",
+    "results\\models\\source_held_out\\quick\\logreg\\metadata.json": "6b5fbe2db4529a7c7ac78a5948d262f3972d38bc83c479b4e656b81ee4ad08f3",
+    "results\\models\\source_held_out\\quick\\svm\\metadata.json": "86a2f1b4ed98eb33b5284fa8f734c4a51c1ebc73a3d30d1a2431d0ab4ccb43a0",
+    "results\\models\\source_held_out\\quick\\rf\\metadata.json": "7505cb32fe59b46581852ac3c163b97077c5d374111bf0d9ef6ce4ece26c211d",
+    "results\\models\\source_held_out\\quick\\sgd\\metadata.json": "5019099a36f126392faff3b3d75203fa599137bd543267fd94517c6fc50cd829"
+  },
+  "method": "SHA-256 bytes + ordered M9 split digest + canonical data config",
+  "artifact_sha256": {
+    "results\\tables\\m10_checkpoint_audit_quick.json": "712f8f772ac9145c97d05377708294a18b14749e3bf4f36cb91dd6eaf07ce665"
+  }
+}

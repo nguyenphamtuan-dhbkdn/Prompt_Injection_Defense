@@ -547,3 +547,37 @@
 - Git attributes giữ nguyên byte của fixture và output M9 để checkout trên
   Windows/Linux không đổi newline rồi làm sai SHA-256 đã lưu. Cache raw đầy
   đủ vẫn bị gitignore; chỉ fixture nhỏ và các aggregate/ID/hash được commit.
+
+## Quyết định M10
+
+- Bổ sung SPEC trước code, chỉ thực hiện M10 cho tới khi ba kiểm tra pass.
+- Thêm đường huấn luyện mở rộng riêng, giữ mặc định M0–M9. Chọn TextCNN thay
+  BiLSTM; các họ so sánh gồm tuyến tính, cây, CNN và transformer pretrained.
+- Checkpoint joblib/pickle chỉ nạp artifact của dự án có metadata/hash khớp;
+  hash không biến pickle thành an toàn với nguồn không tin cậy. Service về sau
+  chỉ nhận checkpoint tin cậy tại chỗ. Torch lưu state_dict và cấu hình/vocab.
+- Budget CPU là cấu hình nghiên cứu giới hạn, không phải huấn luyện đầy đủ.
+  Test không dùng để early-stop, tuning hoặc chọn ngưỡng. Val chọn checkpoint.
+- BERT được xác minh qua Hub API: google-bert/bert-base-uncased, commit ghim
+  trong configs/model_bert.yaml. DistilBERT giữ commit M3. Đã kiểm tra signature
+  SGDClassifier.partial_fit, AdamW, autocast, GradScaler, torch.load và warmup
+  API của các phiên bản đang cài; scheduler dùng LambdaLR tuyến tính tự định nghĩa.
+- Thiết bị hiện có torch CPU; GPU không khả dụng. Các giới hạn trong
+  configs/compute_overnight.yaml là mặc định có thể sửa, không phải kết quả đo.
+  Metadata từng lượt giữ mẫu train/val thực dùng; test chỉ lưu ID/hash, chưa score.
+- Không dùng SVM/RF predictive log loss làm optimizer loss. SGD dùng eta hằng;
+  lr không áp dụng cho estimator batch/tree ghi NaN, không điền giá trị đo giả.
+- Bộ test nhỏ phát hiện tokenizer HF khi nạp lại có thể thêm token_type_ids cho
+  DistilBERT; adapter loại trường này theo model_type, không thay đổi nhãn hay split.
+- Tạo .venv-classical (gitignore) không cài torch/transformers/fastapi để chạy
+  nguyên ba gate; bằng chứng ở results/tables/m10_classical_only_checks.json.
+  Không gỡ thư viện khỏi môi trường đang huấn luyện. Checkpoint vẫn cần nguồn
+  tin cậy; verifier kiểm hash file/split/config, không đòi hash toàn repo hiện tại
+  bằng hash thời điểm train vì các milestone sau sẽ thêm mã mới.
+- Artifact checkpoint giữ member ID/hash tự đủ để chuyển máy. Training-log
+  metadata được compact bằng experiments/compact_training_metadata.py: tham
+  chiếu JSON member chung cạnh output cùng SHA-256; giữ seed/config/source hash
+  và hash metadata trước compact. Không thay bất kỳ loss/metric nào.
+- Huấn luyện overnight hoàn tất cả hai giao thức; audit checkpoint kiểm hash,
+  split và config bằng code, không score test. Bằng chứng máy đọc được nằm ở
+  m10_training_overnight.json và m10_checkpoint_audit_overnight.json.

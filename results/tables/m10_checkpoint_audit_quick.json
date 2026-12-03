@@ -1,0 +1,116 @@
+{
+  "checkpoints": [
+    {
+      "protocol": "random_stratified",
+      "kind": "logreg",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\logreg"
+    },
+    {
+      "protocol": "random_stratified",
+      "kind": "svm",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\svm"
+    },
+    {
+      "protocol": "random_stratified",
+      "kind": "rf",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\rf"
+    },
+    {
+      "protocol": "random_stratified",
+      "kind": "sgd",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\sgd"
+    },
+    {
+      "protocol": "random_stratified",
+      "kind": "textcnn",
+      "scope": "quick",
+      "status": "not_trained",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\textcnn"
+    },
+    {
+      "protocol": "random_stratified",
+      "kind": "distilbert",
+      "scope": "quick",
+      "status": "not_trained",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\distilbert"
+    },
+    {
+      "protocol": "random_stratified",
+      "kind": "bert",
+      "scope": "quick",
+      "status": "not_trained",
+      "error_type": null,
+      "checkpoint": "results\\models\\random_stratified\\quick\\bert"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "logreg",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\logreg"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "svm",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\svm"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "rf",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\rf"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "sgd",
+      "scope": "quick",
+      "status": "verified",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\sgd"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "textcnn",
+      "scope": "quick",
+      "status": "not_trained",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\textcnn"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "distilbert",
+      "scope": "quick",
+      "status": "not_trained",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\distilbert"
+    },
+    {
+      "protocol": "source_held_out",
+      "kind": "bert",
+      "scope": "quick",
+      "status": "not_trained",
+      "error_type": null,
+      "checkpoint": "results\\models\\source_held_out\\quick\\bert"
+    }
+  ]
+}

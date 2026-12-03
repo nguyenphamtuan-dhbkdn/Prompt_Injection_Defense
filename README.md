@@ -3,7 +3,8 @@
 Dự án nghiên cứu và đánh giá phòng thủ trước prompt injection. Có pipeline
 M0–M8: cấu hình YAML, RNG có seed, classical ML, DistilBERT tùy chọn,
 middleware, demo Ollama loopback và các thí nghiệm/báo cáo. M9 bổ sung dữ liệu
-đa nguồn và giao thức kiểm tra tổng quát hóa; chưa triển khai M10 trở đi.
+đa nguồn và giao thức kiểm tra tổng quát hóa; M10 bổ sung các họ mô hình và
+checkpoint có kiểm tra provenance.
 
 ## Chạy trên Windows PowerShell
 
@@ -431,6 +432,35 @@ uv run pytest
 uv run ruff check .
 uv run mypy --strict src
 ```
+
+## M10: huấn luyện nhiều họ mô hình
+
+`configs/model_*.yaml` chọn LR, Linear SVM, Random Forest, SGD log-loss,
+TextCNN, DistilBERT và BERT. `configs/compute_overnight.yaml` giới hạn mẫu train/
+validation, token và thread. Đây là **ngân sách qua đêm, không phải huấn luyện
+đầy đủ**; từng checkpoint lưu budget, train/val đã dùng, seed và thành viên split.
+SGD ghi loss theo epoch, RF theo số cây; LR/SVM có một điểm kết thúc. Loss chung
+là predictive binary log loss, không phải objective tối ưu của SVM/RF. LR không
+áp dụng được để trống (NaN); SGD dùng learning rate hằng đã khai báo trong mã.
+
+```powershell
+# Classical độc lập torch:
+uv run python experiments/train_models.py --models logreg svm rf sgd
+# Thêm CNN và pretrained encoder; tự chọn CUDA khi có, CPU khi không có:
+uv run --extra transformer python experiments/train_models.py --models textcnn distilbert bert
+# Kiểm tra CI, luôn tách _quick:
+uv run python experiments/train_models.py --models sgd --quick
+# Bản đầy đủ (máy đủ tài nguyên/GPU; không giới hạn số mẫu):
+uv run --extra transformer python experiments/train_models.py --models textcnn distilbert bert --full
+uv run --extra transformer pytest tests/unit/test_extended_models.py -m slow --no-cov --tb=short
+```
+
+Checkpoint nằm ở `results/models/<protocol>/<scope>/<model>`, log và metadata
+ở `results/tables/m10_*`. Hai protocol là random_stratified/source_held_out;
+scope là overnight/full/quick. M10 chỉ dùng train/validation, chưa tính điểm test.
+Ngưỡng chọn bằng validation F1. ClassifierGuard nhận detector đã nạp mà không
+sửa middleware. Chỉ nạp joblib/pickle do chính dự án tạo từ nguồn tin cậy;
+hash chỉ kiểm tra tính toàn vẹn, không làm pickle lạ trở nên an toàn.
 
 ## Phạm vi và giới hạn
 

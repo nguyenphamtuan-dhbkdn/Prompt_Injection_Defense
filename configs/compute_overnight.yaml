@@ -1,0 +1,6 @@
+classical_train: 6000
+neural_train: 4000
+transformer_train: 256
+validation: 256
+max_length: 128
+threads: 2

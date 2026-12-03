@@ -1960,6 +1960,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "datasets" },
+    { name = "joblib" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
@@ -2003,6 +2004,7 @@ requires-dist = [
     { name = "fastapi", marker = "extra == 'demo'", specifier = "==0.115.12" },
     { name = "httpx", marker = "extra == 'demo'", specifier = "==0.28.1" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = "==6.131.9" },
+    { name = "joblib", specifier = "==1.6.0" },
     { name = "matplotlib", specifier = "==3.10.3" },
     { name = "mypy", marker = "extra == 'dev'", specifier = "==1.15.0" },
     { name = "numpy", specifier = "==2.2.6" },

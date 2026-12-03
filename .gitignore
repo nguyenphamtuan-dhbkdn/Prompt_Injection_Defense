@@ -1,4 +1,5 @@
 .venv/
+.venv-classical/
 .uv-cache/
 __pycache__/
 *.py[cod]
@@ -83,3 +84,5 @@ results/tables/*
 !results/tables/data_length_histogram*.csv
 !results/figures/data_length_distribution*.png
 !results/figures/data_length_distribution*.pdf
+!results/tables/m10_*.csv
+!results/tables/m10_*.json

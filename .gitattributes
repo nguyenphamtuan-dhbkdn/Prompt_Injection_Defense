@@ -5,3 +5,4 @@ data/raw/m9_fixture* -text whitespace=cr-at-eol
 results/tables/data_* -text whitespace=cr-at-eol
 results/tables/source_verification* -text whitespace=cr-at-eol
 results/figures/data_length_distribution* -text
+results/tables/m10_* -text whitespace=cr-at-eol

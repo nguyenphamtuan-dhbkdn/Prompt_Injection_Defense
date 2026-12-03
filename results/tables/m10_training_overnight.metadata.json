@@ -1,0 +1,36 @@
+{
+  "config": {
+    "scope": "overnight"
+  },
+  "seed": 20260119,
+  "git_commit": "1612e132aff095d8746cf77205399588904bc176",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.6.0"
+  },
+  "source_sha256": {
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\experiments\\audit_checkpoints.py": "d268e048cbb924eaec42f3d31497db53aa3185a9cfa658408e7e516851e1504e"
+  },
+  "split_member_metadata": {
+    "results\\models\\random_stratified\\overnight\\logreg\\metadata.json": "77c37a14fc9325b81c21f9cbc3aa7835a28343f8023fdeb8783c0cdb94e92074",
+    "results\\models\\random_stratified\\overnight\\svm\\metadata.json": "2659e9c7ec95c97bce98e7ae11bd062bd1a07d0e7d8cc9542f210398893e39c1",
+    "results\\models\\random_stratified\\overnight\\rf\\metadata.json": "9a320d0b900a355116414e8a3114474fc4d3d10e28056fa5f965fd55cbb19043",
+    "results\\models\\random_stratified\\overnight\\sgd\\metadata.json": "6ed5d32d2309d4142d27d2ba7928204e1c1942f5f39a5125001b5e46484e2a81",
+    "results\\models\\random_stratified\\overnight\\textcnn\\metadata.json": "b8536c9c45892873a04f96cb87a87fbac86f11a5b455f29d4ff487c8ddfa72ff",
+    "results\\models\\random_stratified\\overnight\\distilbert\\metadata.json": "735b286c6eec41e8fd6d1b519b99f527ec4f56473aefbd3521540e1dddb68487",
+    "results\\models\\random_stratified\\overnight\\bert\\metadata.json": "89fa6efd807b0027a89c591a030ca16678ad226005f10c57464270794b9b1cb5",
+    "results\\models\\source_held_out\\overnight\\logreg\\metadata.json": "ff987c671ff4382b65477ac9f31bb65bdfb08d5dcd5b38ea3d291c47c7b2c8ee",
+    "results\\models\\source_held_out\\overnight\\svm\\metadata.json": "20d64f2952b78cedaaee2f478f52fdd6881df2d36ac42a1f74294c522eb6bea8",
+    "results\\models\\source_held_out\\overnight\\rf\\metadata.json": "337e1fa47f6b491926db3f31045551cc43bc759a216fee5b6c7daf87f1ee5486",
+    "results\\models\\source_held_out\\overnight\\sgd\\metadata.json": "285b10cb720ca35812d4679c15b518b44629b946fa1c80d283610107293116d2",
+    "results\\models\\source_held_out\\overnight\\textcnn\\metadata.json": "5b797a0cf259face4e23183a9d8f15e707f4130e4f56ad8da1f229503ad232e1",
+    "results\\models\\source_held_out\\overnight\\distilbert\\metadata.json": "3fcb8d4fb6fe1c4813ccd70188619d7bd88b2b68ffd1dd01994fb8476a019157",
+    "results\\models\\source_held_out\\overnight\\bert\\metadata.json": "38352e5ecebc1cf6222f0f811a8044f84c69063989c81926685e1af402b75791"
+  },
+  "method": "SHA-256 bytes + ordered M9 split digest + canonical data config",
+  "artifact_sha256": {
+    "results\\tables\\m10_training_overnight.json": "c44d4483076f3208fb75ea2dadf151777f6df0077eddd0bbfcae1be369982a95"
+  }
+}
