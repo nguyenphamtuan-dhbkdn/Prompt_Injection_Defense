@@ -1,0 +1,77 @@
+"""PowerShell-friendly authenticated victim service launcher; no access/request logs."""
+
+import argparse
+import ipaddress
+import os
+import warnings
+from importlib import import_module
+from pathlib import Path
+
+import yaml
+
+from pidefense.service.app import create_app
+from pidefense.service.config import ServiceConfig
+
+
+def main() -> None:
+    """Load nonsecret YAML/CLI options; take Bearer token exclusively from environment."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("configs/service_lab.yaml"))
+    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--host")
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--middleware", choices=("on", "off"))
+    parser.add_argument("--output-filter", choices=("on", "off"))
+    parser.add_argument("--expose-score", action="store_true")
+    parser.add_argument("--rate-limit", type=int)
+    parser.add_argument("--allow-wildcard", action="store_true")
+    args = parser.parse_args()
+    options = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if not isinstance(options, dict) or set(options) - (
+        set(ServiceConfig.__dataclass_fields__) - {"token"}
+    ):
+        parser.exit(1, "Invalid nonsecret service configuration\n")
+    for name in ("checkpoint", "host", "port"):
+        if getattr(args, name) is not None:
+            options[name] = getattr(args, name)
+    for name in ("middleware", "output_filter"):
+        if getattr(args, name) is not None:
+            options[name] = getattr(args, name) == "on"
+    if args.rate_limit is not None:
+        options["requests_per_minute"] = args.rate_limit
+    if args.expose_score:
+        options["expose_score"] = True
+    options["allow_wildcard"] = args.allow_wildcard
+    if options.get("checkpoint") is not None:
+        options["checkpoint"] = Path(options["checkpoint"])
+    try:
+        config = ServiceConfig(token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""), **options)
+        if ipaddress.ip_address(
+            "127.0.0.1" if config.host == "localhost" else config.host
+        ).is_unspecified:
+            warnings.warn(
+                "Explicit wildcard lab bind enabled; restrict the API firewall to machine A",
+                RuntimeWarning,
+                stacklevel=1,
+            )
+        app = create_app(config)
+        try:
+            uvicorn = import_module("uvicorn")
+        except ImportError:
+            raise ImportError("Install optional service extra") from None
+    except (ValueError, OSError, ImportError):
+        parser.exit(1, "Service setup failed: check local checkpoint, token and lab config\n")
+    uvicorn.run(
+        app,
+        host=config.host,
+        port=config.port,
+        access_log=False,
+        proxy_headers=False,
+        server_header=False,
+        log_level="critical",
+        limit_concurrency=config.session_limit,
+    )
+
+
+if __name__ == "__main__":
+    main()

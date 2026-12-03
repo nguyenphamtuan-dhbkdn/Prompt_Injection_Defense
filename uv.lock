@@ -1989,6 +1989,11 @@ dev = [
     { name = "ruff" },
     { name = "types-pyyaml" },
 ]
+service = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "uvicorn" },
+]
 transformer = [
     { name = "torch" },
     { name = "transformers" },
@@ -2002,7 +2007,9 @@ requires-dist = [
     { name = "datasets", specifier = "==3.6.0" },
     { name = "deep-translator", marker = "extra == 'translate'", specifier = "==1.11.4" },
     { name = "fastapi", marker = "extra == 'demo'", specifier = "==0.115.12" },
+    { name = "fastapi", marker = "extra == 'service'", specifier = "==0.115.12" },
     { name = "httpx", marker = "extra == 'demo'", specifier = "==0.28.1" },
+    { name = "httpx", marker = "extra == 'service'", specifier = "==0.28.1" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = "==6.131.9" },
     { name = "joblib", specifier = "==1.6.0" },
     { name = "matplotlib", specifier = "==3.10.3" },
@@ -2025,8 +2032,9 @@ requires-dist = [
     { name = "typer", specifier = "==0.16.0" },
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = "==6.0.12.20250516" },
     { name = "uvicorn", marker = "extra == 'demo'", specifier = "==0.34.2" },
+    { name = "uvicorn", marker = "extra == 'service'", specifier = "==0.34.2" },
 ]
-provides-extras = ["dev", "transformer", "demo", "translate"]
+provides-extras = ["dev", "transformer", "demo", "service", "translate"]
 
 [[package]]
 name = "pillow"

@@ -293,6 +293,21 @@ với mọi kỹ thuật; ghi rõ corpus gốc không có annotation đầy đ�
 
 ---
 
+### M13 — API máy nạn nhân B
+
+**Mục tiêu:** phục vụ demo dự án qua FastAPI, Ollama vẫn loopback trên B.
+**Việc cần làm:** optional extra service; POST /v1/chat và GET /healthz;
+checkpoint/threshold validation, middleware và output-filter ON/OFF, score ẩn/lộ.
+Bind mặc định loopback, cấm wildcard trừ cờ rõ ràng/cảnh báo; Bearer bắt buộc,
+body/rate/timeout/session count/TTL/turn limits, không log text. Tài liệu hai VM
+host-only, PowerShell/firewall giới hạn một cổng, không mở Ollama ra mạng.
+**Test:** TestClient/ASGI fake Ollama: auth/body/rate/host/session/TTL/OFF/ON/
+score visibility/timeouts; grep hygiene service; classical thiếu extra vẫn chạy.
+**Acceptance:** ba gate pass; API hoạt động với transport giả và checkpoint thật;
+live Ollama chỉ báo đã chạy khi có backend thật; docs/decisions có lệnh tái hiện.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python

@@ -527,6 +527,24 @@ Giảm bypass trên kỹ thuật đã tăng cường không chứng minh robust 
 khác. Held-out chỉ loại họ generator khỏi augmentation; corpus gốc có thể đã
 chứa mẫu cùng kỹ thuật vì không có annotation đầy đủ. Đây vẫn là nghiên cứu.
 
+## M13: API máy B
+
+```powershell
+uv sync --locked --extra dev --extra service
+$env:PIDEFENSE_LAB_TOKEN = 'THAY_BANG_TOKEN_RIENG_CUA_LAB_IT_NHAT_32_KY_TU'
+uv run --extra service python -m pidefense.service --checkpoint results/models/random_stratified/overnight/sgd
+```
+
+POST /v1/chat nhận session_id, user_message và context_document tùy chọn;
+GET /healthz cũng yêu cầu Bearer. Mặc định bind loopback, score ẩn, middleware/
+output filter bật. Checkpoint được xác minh hash và dùng ngưỡng validation;
+backend vẫn là Ollama loopback. Các giới hạn body/rate/session/TTL/timeout
+được cấu hình trong YAML, không persist transcript trên B.
+
+Thiết lập host-only, firewall một cổng và lệnh kiểm tra trên A/B nằm trong
+[docs/two_machine_setup.md](docs/two_machine_setup.md). Không cần extra service
+để chạy pipeline classical; test API dùng backend giả, không phải kết quả live.
+
 ## Phạm vi và giới hạn
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.

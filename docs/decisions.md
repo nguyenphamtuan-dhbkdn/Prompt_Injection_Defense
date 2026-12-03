@@ -632,3 +632,29 @@
 - Mỗi checkpoint E10 lưu ngưỡng validation, original split reference và member
   hash augmentation. Raw eval variants chỉ ở results/e10; figures đọc CSV.
   Renderer chung cũng cập nhật figure provenance E08/E09, giữ nguyên số đo.
+
+## Quyết định M13
+
+- Bổ sung SPEC trước code. Service mặc định bind loopback, token từ biến môi
+  trường, không ghi token/payload/response vào log. OllamaClient giữ nguyên.
+- Core policy/session tách khỏi adapter FastAPI tùy chọn để classical không
+  cần extra service. ASGI đọc stream có giới hạn trước parse JSON, lỗi trả
+  thông báo cố định, không phản chiếu nội dung đầu vào.
+- Black-box ẩn score và tên model/threshold; gray-box chỉ bật rõ ràng. Session
+  giữ lịch sử trong RAM có TTL/turn cap, không persist transcript trên B.
+- FastAPI/Uvicorn/httpx APIs đã được kiểm tra signature trên phiên bản ghim;
+  dùng add_route với Request stream để không phản chiếu raw body trong lỗi
+  validation. Tắt docs/openapi/access log và proxy headers ở launcher lab.
+- Mỗi chat hợp lệ tiêu thụ seed Ollama từ duy nhất Generator của service,
+  kể cả lượt classifier chặn; temperature cố định. Thứ tự request phải giữ
+  nguyên để tái lập; không cam kết bitwise khác hardware/backend.
+- Snapshot auth/body/rate/TTL/OFF/ON/timeout dùng transport giả. Smoke ASGI dùng
+  checkpoint M10 thật nhưng reply canned, file hậu tố _fixture, không gọi live.
+- uv sync offline thiếu wheel pydantic-core; đã cài đúng extra service theo
+  lockfile, không đổi phiên bản để đoán API. Lõi không có optional được kiểm
+  bằng môi trường .venv-classical riêng, không gỡ thư viện khỏi môi trường chính.
+- Deadline áp dụng từ lúc đọc body đến backend; body chậm trả 408, backend
+  timeout trả 504 và tách session. Có test stream chậm, không chỉ mock backend.
+- Các gate song song dùng COVERAGE_FILE riêng theo milestone/environment để
+  không ghi đè database coverage. Gate chính và classical-only đều pass trong
+  lượt kiểm tra tách file này; số đo lấy từ JSON check, không gõ tay vào docs.

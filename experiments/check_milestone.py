@@ -27,7 +27,11 @@ def run(milestone: str) -> bool:
     results = []
     for name, arguments in commands:
         started = perf_counter()
-        environment = {**os.environ, "PYTEST_ADDOPTS": "--tb=short --show-capture=no"}
+        environment = {
+            **os.environ,
+            "PYTEST_ADDOPTS": "--tb=short --show-capture=no",
+            "COVERAGE_FILE": str((root / f"{milestone}.coverage").resolve()),
+        }
         completed = subprocess.run(
             [executable, "run", *arguments],
             capture_output=True,

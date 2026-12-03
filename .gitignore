@@ -107,3 +107,4 @@ results/tables/*
 !results/e10/
 results/e10/*
 !results/e10/*_evaluation_variants_*.json
+!results/tables/m13_*.json

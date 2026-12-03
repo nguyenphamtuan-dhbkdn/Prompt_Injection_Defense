@@ -1,0 +1,29 @@
+{
+  "milestone": "M13",
+  "checks": [
+    {
+      "command": "uv run pytest",
+      "exit_code": 0,
+      "seconds": 179.0010110000003,
+      "output_sha256": "b88ca07d1691e5c1f1d4604d4a0c9a7e95e2e6c1e0f9b7bf18fe43eb7b8d1c31",
+      "coverage_percent": 87.31,
+      "tests_passed": 281
+    },
+    {
+      "command": "uv run ruff check .",
+      "exit_code": 0,
+      "seconds": 0.15898990000096092,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "coverage_percent": null,
+      "tests_passed": null
+    },
+    {
+      "command": "uv run mypy --strict src",
+      "exit_code": 0,
+      "seconds": 2.0871468000004825,
+      "output_sha256": "b1fdd8413863455c6896d811c9ab42dc9256d679a668643bb18df2318c3bc875",
+      "coverage_percent": null,
+      "tests_passed": null
+    }
+  ]
+}

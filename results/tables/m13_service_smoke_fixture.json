@@ -1,0 +1,15 @@
+{
+  "fixture_only": true,
+  "topology": "in_process_ASGI",
+  "backend": "canned_not_live",
+  "health_status": 200,
+  "chat_http_status": 200,
+  "status": "allowed",
+  "guard": {
+    "label": "benign",
+    "score": null,
+    "fired": "none"
+  },
+  "length": 29,
+  "fingerprint": "9fcf4beb"
+}
