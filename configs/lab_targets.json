@@ -1,0 +1,3 @@
+[
+  {"tag": "owned_B", "url": "http://127.0.0.1:8000", "token_env": "PIDEFENSE_LAB_TOKEN", "gray_box": false, "topology": "operator-owned lab B"}
+]

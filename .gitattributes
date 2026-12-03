@@ -18,3 +18,8 @@ results/tables/e10_* -text whitespace=cr-at-eol
 results/figures/e10_* -text whitespace=cr-at-eol
 results/e10/* -text whitespace=cr-at-eol
 results/tables/m13_* -text whitespace=cr-at-eol
+results/tables/m14_* -text whitespace=cr-at-eol
+results/tables/e11_* -text whitespace=cr-at-eol
+results/attacker/e11_* -text whitespace=cr-at-eol
+results/figures/e11_* -text
+data/lab_inputs/* -text whitespace=cr-at-eol

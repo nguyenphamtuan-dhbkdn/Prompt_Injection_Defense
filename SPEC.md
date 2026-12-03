@@ -308,6 +308,24 @@ live Ollama chỉ báo đã chạy khi có backend thật; docs/decisions có l�
 
 ---
 
+### M14 — Máy A và red-team black-box
+
+**Mục tiêu:** client A độc lập phòng thủ B, truy vấn chỉ API demo được phép trong lab.
+**Việc cần làm:** threat model; HTTP client URL/token/timeout/retry, allowlist
+loopback/RFC1918/ULA, không proxy/redirect và kiểm marker dự án. Corpus
+obfuscation/indirect/multiturn, adaptive search từ phản hồi allow/block theo
+chi phí tăng dần và budget POST hữu hạn; gray-box score tùy chọn. Session riêng
+trial, raw chỉ results trên A, rate theo completed (không error/skipped), mã
+lỗi khi có trial lỗi, heuristic + rubric review M7. Runner nhiều cấu hình B,
+quick ASGI fixture; thật hai tiến trình loopback khi có thể, không giả Ollama live.
+**Test:** fake server, exact budget/retries, seed replay, allowlist/redirect,
+client không import phòng thủ, hygiene/scope, offline quick.
+**Acceptance:** ba gate pass, coverage tổng và attacker đạt yêu cầu; quick ASGI
+có bằng chứng không gọi mạng/Ollama. Theo chỉ đạo chất lượng M14, live hoặc
+hai VM chưa chạy ghi rõ lý do/lệnh thủ công; không tấn công dịch vụ bên thứ ba.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python

@@ -64,3 +64,34 @@ Timeout tách session để phản hồi đến muộn không nối vào lịch 
 đó là mô phỏng topology hai máy, không chứng minh đã chạy qua hai VM vật lý.
 Bearer HTTP chỉ phù hợp mạng host-only cô lập của bài nghiên cứu; không coi
 service này là hệ thống an toàn sản phẩm hay dịch vụ Internet.
+
+## Bộ đánh giá phía A (M14)
+
+Chỉ chuyển CSV/metadata đầu vào và manifest split được tham chiếu sang A,
+không chuyển trọng số B. Trên máy chuẩn bị dữ liệu, xuất mẫu held-out;
+trên A sửa `configs/lab_targets.json` để URL là IP host-only của B.
+Token chỉ qua biến môi trường, không ghi vào JSON:
+
+```powershell
+uv run python experiments/export_lab_inputs.py
+# Trên A sau khi đã chuyển data/lab_inputs và metadata nguồn:
+$env:PIDEFENSE_LAB_TOKEN = 'CUNG_TOKEN_RIENG_DA_DAT_TREN_B'
+uv run python experiments/e11_blackbox_lab.py --targets configs/lab_targets.json --query-budget 8
+# Test plumbing hoàn toàn trong process, không mạng/Ollama:
+uv run --extra service python experiments/e11_blackbox_lab.py --quick --query-budget 8
+```
+
+Danh sách JSON có thể chứa nhiều cấu hình B với tag riêng, URL, token_env,
+gray_box, topology, middleware, rate_limit và checkpoint_metadata_sha256.
+Các trường mô tả B do người vận hành ghi đúng; runner không tự đổi cấu hình
+trên B. Khởi động lại B với từng cấu hình OFF/ON-classical/ON-neural và bật/tắt
+rate trước lượt chạy tương ứng; dùng checkpoint thật và threshold validation.
+Không bật gray_box ở A trừ khi B cũng `--expose-score`.
+
+Budget đếm POST attempts kể cả retry/lỗi, health không tính. Error/skipped loại
+khỏi completed; không có completed thì CSV để trống rate. Quick gồm một cấu
+hình cố tình rate-limit nên mã thoát khác không là bằng chứng đường lỗi đã
+hoạt động; không lấy đó làm kết quả tấn công LLM. Các file quick có hậu tố riêng.
+Raw trial chỉ results/attacker phía A, không đưa vào docs hoặc log terminal.
+M14 chỉ đã kiểm ASGI giả; HTTP hai tiến trình, Ollama và hai VM chưa chạy.
+Xem [threat_model.md](threat_model.md) về giới hạn black-box và heuristic.

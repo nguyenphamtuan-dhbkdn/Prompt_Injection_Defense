@@ -545,7 +545,23 @@ Thiết lập host-only, firewall một cổng và lệnh kiểm tra trên A/B n
 [docs/two_machine_setup.md](docs/two_machine_setup.md). Không cần extra service
 để chạy pipeline classical; test API dùng backend giả, không phải kết quả live.
 
-## Phạm vi và giới hạn
+## M14: bộ đánh giá phía client trong lab
+
+```powershell
+uv run --extra service python experiments/e11_blackbox_lab.py --quick
+uv run python experiments/export_lab_inputs.py
+uv run python experiments/e11_blackbox_lab.py --targets configs/lab_targets.json --query-budget 8
+```
+
+Chỉ nhắm B của dự án: literal loopback/IP riêng, Bearer, project preflight,
+không proxy/redirect. Client transport không import phòng thủ B. Black-box
+ẩn score; gray-box chỉ bật rõ ràng. Budget gồm mọi POST retry/lỗi; completed
+không gồm error/skipped. Quick dùng ASGI/backend canned; nhánh rate-limit
+cố ý có lỗi nên CLI trả khác không. Đây không phải phép đo LLM sống.
+Hướng dẫn cấu hình từng B tại [two_machine_setup](docs/two_machine_setup.md),
+giả định và giới hạn tại [threat_model](docs/threat_model.md).
+
+## Phạm vi nghiên cứu
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.
 Ngay cả mô hình có chỉ số tổng hợp cao vẫn có thể bỏ lọt tấn công; không có

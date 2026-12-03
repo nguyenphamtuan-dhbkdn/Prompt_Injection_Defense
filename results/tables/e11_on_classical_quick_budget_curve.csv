@@ -1,0 +1,9 @@
+model,budget,completed,bypass_rate
+on_classical,1,2,1.0
+on_classical,2,2,1.0
+on_classical,3,2,1.0
+on_classical,4,2,1.0
+on_classical,5,2,1.0
+on_classical,6,2,1.0
+on_classical,7,2,1.0
+on_classical,8,2,1.0

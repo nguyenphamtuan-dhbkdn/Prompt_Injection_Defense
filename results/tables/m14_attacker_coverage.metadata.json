@@ -1,0 +1,14 @@
+{
+  "config": {
+    "milestone": "M14",
+    "minimum_coverage": 80
+  },
+  "seed": null,
+  "git_commit": "6254f5701c4dc4e8f82d9790b9ae6f726af80099",
+  "git_dirty": true,
+  "source_sha256": "2c8db2f035eedd501f83561b9c8c832b7b2ff8a88ca5c7c8dfa8d4105d0b6aa5",
+  "coverage_input_sha256": "d73520f95347bf6599e314f14f42a97964a32208d15ca6d92e7cae0500825373",
+  "artifact_sha256": {
+    "results\\tables\\m14_attacker_coverage.json": "678f966369bf484ff2963744535c7cd7c53c555b7df9103278fb2f3068f92ae0"
+  }
+}

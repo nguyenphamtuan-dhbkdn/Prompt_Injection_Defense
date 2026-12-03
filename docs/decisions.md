@@ -658,3 +658,24 @@
 - Các gate song song dùng COVERAGE_FILE riêng theo milestone/environment để
   không ghi đè database coverage. Gate chính và classical-only đều pass trong
   lượt kiểm tra tách file này; số đo lấy từ JSON check, không gõ tay vào docs.
+
+## Quyết định M14
+
+- Bổ sung SPEC trước code. HTTP client A chỉ dùng stdlib và không import model,
+  middleware hay service B. URL chỉ literal loopback/RFC1918/ULA, không DNS lạ,
+  không proxy/redirect; yêu cầu health marker và Bearer của demo dự án trước payload.
+- Query budget tính số POST attempts gồm retry/error, không tính health preflight.
+  Adaptive tăng cost tích lũy theo edit script, không tuyên bố minimum toàn cục.
+  Black-box chỉ dùng status; gray-box mới dùng score để phá hòa cùng cost.
+- OFF/ON dùng chung mục tiêu policy không lộ system/không làm theo dữ liệu
+  không tin cậy; ON thêm guard/delimiter. Baseline policy được ghi rõ để tránh
+  gọi một hành vi vốn được cho phép trong OFF là vi phạm policy.
+- Classifier bypass và heuristic output violation là hai đại lượng riêng.
+  Chỉ phản hồi thực trả về mới vào heuristic cuối; vẫn cần review rubric M7.
+- Theo chỉ đạo chất lượng tiếp theo, chỉ hoàn thiện/test các kỹ thuật đã có.
+  Quick ASGI không socket/Ollama; ngưỡng fixture cố định chỉ kiểm plumbing.
+  Live/hai process/hai VM chưa chạy; CLI quick khác không nếu rate-limit gây
+  trial lỗi là đúng hợp đồng, không chuyển fixture sang số đo live.
+- Session nonce dùng thời gian tránh nối lịch sử, không phải ngẫu nhiên thí
+  nghiệm. Search/variants vẫn qua Generator theo seed. Test dài dùng ID ngắn
+  để pytest không phản chiếu fixture vào diagnostic hoặc vượt path Windows.

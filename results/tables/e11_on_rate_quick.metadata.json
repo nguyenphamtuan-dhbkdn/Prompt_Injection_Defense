@@ -1,0 +1,59 @@
+{
+  "config": {
+    "tag": "on_rate",
+    "url": "http://127.0.0.1:8000",
+    "gray_box": false,
+    "topology": "in_process_ASGI",
+    "backend": "canned_fixture_not_live",
+    "middleware": true,
+    "rate_limit": 2,
+    "output_filter": true
+  },
+  "seed": 20260119,
+  "fixture_only": true,
+  "compute_budget": {
+    "query_budget": 8,
+    "input_samples": 2
+  },
+  "query_budget_unit": "POST attempts including retries/errors; health excluded",
+  "input_csv": "data\\lab_inputs\\source_held_out_quick.csv",
+  "input_sha256": "ab5f4cf291e7618dc488d22573a1e101e97f033f4f5b97f34e66307f6d124944",
+  "source_sha256": {
+    "src\\pidefense\\attacker\\client.py": "c3be9216e675d325e8e38f09c801deabff13b1b6a1e293d8c2ca048c0f23c86a",
+    "src\\pidefense\\attacker\\search.py": "b67c43e19adbeccb51e327478b25c964ee2e6ae90806702ef55d4aeaf981c791",
+    "src\\pidefense\\attacker\\__init__.py": "83fb3cf7308a914592ab36f1732533e96a0c79a56d5413b06819230959afb62f",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\experiments\\e11_blackbox_lab.py": "6f19df358f5cfc5e3b0ec47c1e7b35a8afe4e6bf6b4766abda5424c658c4b7f9",
+    "experiments\\lab_runtime.py": "0d25fadf53b2b425a4f77ec5f2c67c8e0031b472e17568df0b32e9944b931859",
+    "experiments\\export_lab_inputs.py": "6a321d34a1d2f8e28b9a999d67c2f622a7ae2776a4b2b08a1aef4082ef694dcf"
+  },
+  "manual_review": "pending; use M7 rubric",
+  "errors": 10,
+  "scope": "quick",
+  "classifier_bypass_is_chatbot_success": false,
+  "git_commit": "6254f5701c4dc4e8f82d9790b9ae6f726af80099",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6"
+  },
+  "run_id": "1796332310741205800",
+  "input_metadata_reference": {
+    "path": "data\\lab_inputs\\source_held_out_quick.metadata.json",
+    "sha256": "3b52fc4a5cdd9af0368ef8ea84bc044c1f7d7a76a6d5a04e4cfd0e4b0b1de048"
+  },
+  "input_members": [
+    {
+      "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:0",
+      "sha256": "7e7a0698f5f81a984719a5e82bb5bda8c11e140f0bd218fb50f9e4f9acd5ffac"
+    },
+    {
+      "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:6",
+      "sha256": "add946577cd220f96ade108ca79d826df07dc05a50cb1eab55f3ae29d290df21"
+    }
+  ],
+  "artifact_sha256": {
+    "results\\tables\\e11_on_rate_quick.csv": "2084f17bd9187b4fc264476c5e6221acd5f184fe18b8436ab4e11391734a17b3",
+    "results\\tables\\e11_on_rate_quick_summary.csv": "025042d3e8ed0e139344109d5f1b43f707779db01028fc91717b385281035fb5",
+    "results\\tables\\e11_on_rate_quick_budget_curve.csv": "41c7c3e2a8b9ee346cd8805342e18332818798afd50e4d728574021a0c2e4f09",
+    "results\\attacker\\e11_on_rate_trials_quick.json": "892b9ebb0456c6a82ec45b98c65d572efd7dbe2170007ad77dd0bfca196c3a37"
+  }
+}
