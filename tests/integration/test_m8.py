@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import re
+import socket
 from collections.abc import Iterator
 from importlib import import_module
 from pathlib import Path
@@ -28,8 +29,22 @@ def artifacts() -> Iterator[Path]:
         yield Path(directory)
 
 
-def test_quick_experiments_report_and_measurements(runner: ModuleType, artifacts: Path) -> None:
+def test_quick_experiments_report_and_measurements(
+    runner: ModuleType, artifacts: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Run real small classical fits offline; recalculate all latency/flip summaries from rows."""
+
+    def refuse_network(*args: object, **kwargs: object) -> None:
+        """Offline pipeline must not download data/models or call a live chatbot."""
+        raise AssertionError("Quick must remain offline")
+
+    monkeypatch.setattr(socket, "create_connection", refuse_network)
+    monkeypatch.setattr(import_module("urllib.request").OpenerDirector, "open", refuse_network)
+    try:
+        httpx = import_module("httpx")
+        monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse_network)
+    except ImportError:
+        pass
     report = artifacts / "report.md"
     manifest_path = runner.run(
         Path("configs/default.yaml"), artifacts, quick=True, report_path=report

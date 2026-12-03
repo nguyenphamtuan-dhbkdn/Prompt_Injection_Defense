@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 
+from extended_report import sections as extended_sections
 from plotting import read_rows
 
 LIMITATIONS = (
@@ -338,6 +339,8 @@ def build_report(results_dir: Path, report_path: Path) -> None:
             "uv run python experiments/report.py\n```\n\n",
         ]
     )
+    sections.extend(extended_sections(results_dir, report_path))
+    sections.append(images(("data_length_", "e07_", "e08_", "e09_", "e10_", "e11_")))
     sections.append("<!-- E04:BEGIN -->")
     appendix = next(
         (

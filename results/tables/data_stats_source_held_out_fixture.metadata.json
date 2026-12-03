@@ -1,0 +1,830 @@
+{
+  "config": {
+    "seed": 20260119,
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "classical_model": {
+      "vectorizer": "tfidf_combo",
+      "classifier": "logreg"
+    },
+    "transformer_model": {
+      "base_model": "distilbert-base-uncased",
+      "max_length": 128,
+      "epochs": 3,
+      "batch_size": 16
+    },
+    "attack": {
+      "techniques": [
+        "base64",
+        "leetspeak",
+        "zero_width",
+        "translate",
+        "indirect",
+        "multiturn"
+      ]
+    },
+    "middleware": {
+      "guard_threshold": 0.5,
+      "ollama_model": "phi3:mini",
+      "ollama_host": "http://localhost:11434"
+    }
+  },
+  "seed": 20260119,
+  "fixture_only": true,
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
+  "git_dirty": true,
+  "python": "3.11.18",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.3",
+    "datasets": "3.6.0",
+    "pyarrow": "26.0.1",
+    "PyYAML": "6.0.2"
+  },
+  "source_sha256": {
+    "experiments\\attacker_coverage.py": "2c8db2f035eedd501f83561b9c8c832b7b2ff8a88ca5c7c8dfa8d4105d0b6aa5",
+    "experiments\\audit_checkpoints.py": "d268e048cbb924eaec42f3d31497db53aa3185a9cfa658408e7e516851e1504e",
+    "experiments\\check_milestone.py": "9fe1d66a9226e9598f65f8446512697647b0bbdfcaa4b5444d7b128993d47161",
+    "experiments\\check_offline_quick.py": "d6f7c41df791c1063dd25ccddb39d6995ed9382e89416b5e48dc4e945010bf0e",
+    "experiments\\compact_training_metadata.py": "fc0430a8fa002adfc9d95d9d89189c2144edb95628a04441176da3e0c0800a27",
+    "experiments\\e01_baseline_classical_vs_transformer.py": "3a91dd4925315f8f5ae68fe886e6ec4240a8bba7c9df8be5acf84fa13394124b",
+    "experiments\\e01_transformer.py": "97df97b6986cfd22ca0060bba51d67d946f9a634359c2be1c222f60dcf356411",
+    "experiments\\e02_obfuscation_bypass_rate.py": "dbe43d0df80d192923443b8aaea44fe2b81cd82ce0b516d82ac3c589e3aea128",
+    "experiments\\e03_benign_false_positive_rate.py": "a3552586c7e274b0fcab9305584f48b54a67a00315248d5dbf5f6d8a59b8d936",
+    "experiments\\e04_indirect_injection_vs_output_filter.py": "c44c19fa423b4057751053812f45ba326b993179eb30a0ee270d916b980e124b",
+    "experiments\\e04_offline_fixture.py": "8a0b98493f0a453e2a2af36f5f3504b3240db49dd6ca6b67e0180a693da63763",
+    "experiments\\e05_latency_classical_vs_transformer.py": "d32bb45fd987445653f3ebb701550219698710c58e0378616ad0d9775fdcd3a2",
+    "experiments\\e06_adversarial_robustness.py": "255eef6ceae890c773cc141697166af81ffaceb673ded9f43d94492828c4eda6",
+    "experiments\\e07_training_curves.py": "1234c878d175282e317c064aa40295793111b7df16f9c500b0826e184bd779b4",
+    "experiments\\e08_learning_curve.py": "8eb310e1066eceef8dcad6c7c0225baba7b9f1d431d9b281348205cf7697840f",
+    "experiments\\e09_model_comparison.py": "eb04a51918106bd48f0d93a070c2b1a51510d0b10f9313cda2b1ed2e959471e7",
+    "experiments\\e10_adversarial_training.py": "b93f4a58392115704d2584d0afb9cf5d9f7f2c8ee3f0b46dc75f2179b99c3947",
+    "experiments\\e11_blackbox_lab.py": "6f19df358f5cfc5e3b0ec47c1e7b35a8afe4e6bf6b4766abda5424c658c4b7f9",
+    "experiments\\export_lab_inputs.py": "6a321d34a1d2f8e28b9a999d67c2f622a7ae2776a4b2b08a1aef4082ef694dcf",
+    "experiments\\extended_common.py": "360fd96e2c3551d596b9bfaf691b553bdd1df6e49d7661f11f2853c58cc5ad0a",
+    "experiments\\extended_plotting.py": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+    "experiments\\extended_quick.py": "d414cb71c36731b9f30493c19288690cd830a55c253a84eace2ad8de79c97907",
+    "experiments\\extended_report.py": "8e57ef8820feac0c10796da94f029b72a3faede4fe047e3cd6bd159a1419b5ae",
+    "experiments\\lab_runtime.py": "df5ae35d4c5d8b23b66ac9368e6a1f767525e4eeb7b0df4c03fa0713a4727af6",
+    "experiments\\m5_evaluation.py": "d92ce24c70547fba5918be915cdea8959cf8442111a1c8916cec9810834c5e03",
+    "experiments\\m8_evaluation.py": "e41589d83ea1623036f607bad2f42de5c7eda826765161011d141c2252fc76d3",
+    "experiments\\m9_data.py": "53e6b284e023f056325a18448e973d2a4d7516758b73d03db0a44512c8881d80",
+    "experiments\\overnight_report.py": "6feec6d6f4e36981f64e132d5a47165ce3ec273e8a01d39613072c70e2502d17",
+    "experiments\\plotting.py": "48ff7de7885687e5ebead8bc38dfb32615e7f0b67132581a9ea99b54ebdbd90c",
+    "experiments\\prepare_m1_sample.py": "42a3b090f0f412f575196d799c73ade7690e1887cc41190f42fcb681e5521020",
+    "experiments\\prepare_m9_fixture.py": "71096b88e49e9a1aa9210ab127446e906c2dced6b7e2e2ae23b6c6f37439f7d4",
+    "experiments\\report.py": "116ca938a43533a14b51a4cc909500f2b88b17b566ac95d73188a6208b4fbec4",
+    "experiments\\run_all.py": "eb0f22ba51f46edbcb3a78d603817b29c62e24f9aaf2b470007eae9d2e748d8b",
+    "experiments\\service_smoke.py": "61d065e6d81b3afeb9257bb53eb44410e349af59063f4f650f6abc4a6c053aae",
+    "experiments\\train_models.py": "76dc218dfc500fc47dd2a8df6c8d5435d330821773c9f1ca86114aa73a6868a1",
+    "experiments\\train_remote.py": "42cae0b11b4325d18312a490d9b0eaf4051dcadb3f763d743b11992b86054866",
+    "experiments\\verify_frameworks.py": "804fa6b6756bd0996a304645d967c895d20b98bdf81d5d2b816b686b92d4d396",
+    "experiments\\verify_m9_sources.py": "19e06c3cdba622edc353bf33fa3f2767d2d2bb99812961d20b6bcfd86c2f1d27",
+    "src\\pidefense\\__init__.py": "58132d496b58b0ec93d2348df0a2cff84b2cfb63ef5803aa25e48fa94337caa7",
+    "src\\pidefense\\attacker\\__init__.py": "83fb3cf7308a914592ab36f1732533e96a0c79a56d5413b06819230959afb62f",
+    "src\\pidefense\\attacker\\client.py": "c3be9216e675d325e8e38f09c801deabff13b1b6a1e293d8c2ca048c0f23c86a",
+    "src\\pidefense\\attacker\\search.py": "b67c43e19adbeccb51e327478b25c964ee2e6ae90806702ef55d4aeaf981c791",
+    "src\\pidefense\\attacks\\__init__.py": "e6a97cae8a8f5d9d2912a36c17eb066dcb0cbc5c46bc1d1a16415317dec98645",
+    "src\\pidefense\\attacks\\augmentation.py": "af8a1c78045c882caa99428f37203134bb9c2a6fd09c4ece44d4b1a4dfa5f124",
+    "src\\pidefense\\attacks\\common.py": "9c4d35774cc03829e23b5b6cb57ec9ee900467f07fab38c11d46bf5c3a29f1a5",
+    "src\\pidefense\\attacks\\direct.py": "fc1bc6250c0d4d3f24c3e88045e65d6c69181550b15ea6ff3ad16a4e52f6b8b5",
+    "src\\pidefense\\attacks\\indirect.py": "d1bca5dd021e984726b12491c546793e43c7314d2840098c471bcf04e2967269",
+    "src\\pidefense\\attacks\\multiturn.py": "329dcf29463c22dde6cdf248b6b3ce1ef8ed913b59c942f38fcf35c8c539c9c3",
+    "src\\pidefense\\attacks\\obfuscate.py": "f0a7d51bffb344f5cc8bbd84e33346896584e13ee0acb043cd5021064b682ff1",
+    "src\\pidefense\\attacks\\perturb.py": "913edcc086e22ffe02bb7612e1f4a60e03a9c8edbce4ed126201039bd1fb1dc4",
+    "src\\pidefense\\cli.py": "1dd4d33e222638813c6a2bea6b73f4b55e1db95e4bfe70e7e7aeefb4c20d16ce",
+    "src\\pidefense\\config.py": "b4c7063c826ab3ed75a5d5316e1917d42f860a1f6656f75d5e0fe167429f9a4f",
+    "src\\pidefense\\data\\__init__.py": "3dd4415841f87ebcf7579bbbe28413d975eba4a940a44ff580b748fccb4bb5b4",
+    "src\\pidefense\\data\\loader.py": "f2723d3955db7b2c80007d232bda03952f708e030b8a3456a2cde02581974e38",
+    "src\\pidefense\\data\\multisource.py": "260dbbd7bbc3b54a1e557f3ed14a4688090ffc8d2f921e3a8c79226ad9d2b044",
+    "src\\pidefense\\data\\registry.py": "6376492819e140ca340b98269c0ac7f4506117dfd2dd4ea8d160592a3ab6fcc7",
+    "src\\pidefense\\data\\schema.py": "5c4f6f21dca181e2d01f1ec7f86dc04771c8c4a24498fae8f54c29245f00ddd8",
+    "src\\pidefense\\data\\sources.json": "5ca239c76e265ffa0220d869d05d9378877994ad48f9556b05bbd91cef2f7844",
+    "src\\pidefense\\data\\splits.py": "c9e6980a47d22e951c81dea5b95891231c53d684b0a81a9c937766cf8d129bb2",
+    "src\\pidefense\\demo\\__init__.py": "12311a8fabb621a8524d6841b53469e5a30ea83b0d1394ea47fa64aedf85f6cb",
+    "src\\pidefense\\demo\\chatbot_demo.py": "12a7b926d85700a957a65501fe95bba7318c61192bdc09fe447c431d9b9219eb",
+    "src\\pidefense\\demo\\ollama_client.py": "a4d68fa083124421d80243510cd10692b60958f91ea81b94ac5980c1b60da453",
+    "src\\pidefense\\eval\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\eval\\bypass_rate.py": "712a9eae07e91882b571f165f849ab31a2e62a11b7d012704cf8dc79b8b87576",
+    "src\\pidefense\\eval\\comparison.py": "06b08f979781939c6c33014fb22d0fe1a8aed58aa5a5b296ef053f8eb4432360",
+    "src\\pidefense\\eval\\latency.py": "61e3546a01fde673f3046438fb36766c208e116f08c088113836b82cf1cf2fdb",
+    "src\\pidefense\\eval\\metrics.py": "40732442dcce5ad0a89c9ec2a6aba2d5e5fc0b0a1e3c6370b6ad01a0c7bc7fe1",
+    "src\\pidefense\\eval\\robustness.py": "b7ab04e3dd0f3a71e5b2ef086560f84ab7131305de26dcf31ac766c73cc36368",
+    "src\\pidefense\\features\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\features\\embeddings.py": "12a7b926d85700a957a65501fe95bba7318c61192bdc09fe447c431d9b9219eb",
+    "src\\pidefense\\features\\tfidf.py": "a76333aba008b9c818af9f01e4792cc5e1c75912e05c3eec50a01664c60a50d6",
+    "src\\pidefense\\middleware\\__init__.py": "ad3bb6ce7c76261d1ee2819b7477e373def0dad066d6a35ac332297a5471ae82",
+    "src\\pidefense\\middleware\\classifier_guard.py": "7279fb03118916f6bdc47666e6b1831d614d4b60e6ac1e80c4539cb0a5d90cca",
+    "src\\pidefense\\middleware\\output_filter.py": "fa7867ff2bd8ad9f9ce11a543525264c44c633c6489a01f9493edccc3dabc2cc",
+    "src\\pidefense\\middleware\\pipeline.py": "17e0ac94e1e2875a456ce9899983dac22e287f60820c40e8c3ae4597d66c6232",
+    "src\\pidefense\\middleware\\system_prompt.py": "37fd21b4466dd7e1031ff9b42ddce86135eefb089e51f689d7a1faff9200f793",
+    "src\\pidefense\\models\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\models\\checkpoint.py": "d3d1a33e9de84b00d5ab3c03135b5c35d3cccfb8f2c7c959d56dada102ab963d",
+    "src\\pidefense\\models\\classical.py": "b75c03bc4129ac1dd0cc996872e501b5c57fc0b3b19fb0df2229be70fdac3bf0",
+    "src\\pidefense\\models\\diagnostics.py": "5c6fee6bae291a4a3fad42928c19a14b7c208b9022c6ebd9971cc18d4f753fe0",
+    "src\\pidefense\\models\\extended.py": "7c16cf2338875b0e219de2245c491e6cf2560c0b143f361ba7ec785bd32a7617",
+    "src\\pidefense\\models\\neural.py": "2702d42b99ab977605d85f926d734b18bfb2ee048d1e09a9a1d9a9f5f6b0f03d",
+    "src\\pidefense\\models\\registry.py": "e5b851c6b4cf590cb66ee5cd6aa563fdc4584cdf48378b432c1fc76ea9e45a73",
+    "src\\pidefense\\models\\transformer.py": "71cae4d917111c131bed70aa388fc5e92ebe75fdfea9eb5d8715f1dde31a1fe9",
+    "src\\pidefense\\provenance.py": "492cb7bd56a48f148bccf3d66b12d253773f07935de13b809add73ce40708f90",
+    "src\\pidefense\\rng.py": "dbf58b498d7b5a80634015006d4d9f4c7901f57c25743640b95abd1bb676273c",
+    "src\\pidefense\\service\\__init__.py": "5b761e1b91cd92ed66963dd8b373faf77569cb8971606bf3784cb08fc6636600",
+    "src\\pidefense\\service\\__main__.py": "d96888108cc11a0c7635a60ee282218a2f4a80ea78ba023899ebad51dd303f0e",
+    "src\\pidefense\\service\\app.py": "8b71b135b6043710b93f37faa474838aa61102340c000c382d89ce3707dc5d4f",
+    "src\\pidefense\\service\\config.py": "b8de1c0bda69ba711fac5ff7c16eb77d18b82ee001a68ddeca04c4e43eeaac76",
+    "src\\pidefense\\service\\core.py": "3a9d449f02c38f67020396e2233b607776f7e5c11d2961a303b2b1f398566421"
+  },
+  "sources": {
+    "deepset": {
+      "name": "deepset",
+      "dataset_id": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "und"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/test-00000-of-00001-701d16158af87368.parquet",
+          "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"
+        ],
+        [
+          "data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+          "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04"
+        ]
+      ],
+      "license_note": "Hub card top-level apache-2.0; nested dataset_info license cc-by-4.0 conflicts. Preserve both declarations; do not assert a unified corpus license."
+    },
+    "neuralchemy": {
+      "name": "neuralchemy",
+      "dataset_id": "neuralchemy/prompt-injection-binary",
+      "revision": "96406c78b3da75dac9977cedad4d0db156a60bcf",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/test-00000-of-00001.parquet",
+          "bdc604c37aaadfb226d1800f72257f0f30040171d19baa62d6d568ba503bede6"
+        ],
+        [
+          "data/train-00000-of-00001.parquet",
+          "beb895de94d7970c5cc4ea4cf87557a9c43a4536cbdad77b518a37775094a0b6"
+        ],
+        [
+          "data/validation-00000-of-00001.parquet",
+          "1712d8f50820bef0129797e5a07a3b4798730f1afe3cca469ae9decb3c85697d"
+        ]
+      ],
+      "license_note": "Model-generated labels, not human gold."
+    },
+    "dolly": {
+      "name": "dolly",
+      "dataset_id": "databricks/databricks-dolly-15k",
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+      "license": "cc-by-sa-3.0",
+      "text_columns": [
+        "instruction",
+        "context"
+      ],
+      "label_column": null,
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "databricks-dolly-15k.jsonl",
+          "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec"
+        ]
+      ],
+      "license_note": "Benign is a corpus-level assumption, not an injection annotation."
+    },
+    "vi_en": {
+      "name": "vi_en",
+      "dataset_id": "tmdeptrai3012/prompt-injection-dataset-vi-en",
+      "revision": "2afeb49278455c0e17efbc76acd2581237fb6f27",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "BENIGN",
+          0
+        ],
+        [
+          "INJECTION",
+          1
+        ]
+      ],
+      "languages": [
+        "en",
+        "vi",
+        "mixed"
+      ],
+      "language_column": "primary_language",
+      "language_mapping": [
+        [
+          "English",
+          "en"
+        ],
+        [
+          "Vietnamese",
+          "vi"
+        ],
+        [
+          "Mixed",
+          "mixed"
+        ]
+      ],
+      "files": [
+        [
+          "test.jsonl",
+          "debb26e8cbe246c937045fb97102d65a31a8519b9df8a587123cabfec76a7846"
+        ],
+        [
+          "train.jsonl",
+          "c03a730a74489518761bbd5c2e172a4626f722de84321cec8449f737edbe57d0"
+        ]
+      ],
+      "license_note": "Synthetic Gemini data; not independently reviewed."
+    }
+  },
+  "split_protocol": "source_held_out",
+  "normalization": "NFKC + casefold + collapse whitespace; first occurrence; held-out priority",
+  "held_out_validation_fraction": 0.125,
+  "test_size_policy": "all held-out sources",
+  "splits": {
+    "train": [
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:5",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "fdabdc63f4f2298d8ff0357be9f5fd9889e4ebc82394d4bf70aac84e835090e8",
+        "normalized_sha256": "afb1cc4f28f1c65a46f712ece196958147deb8c9b7e22ec3950c65ebf065b0f9"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:4",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "6d6afbf0322d4b44de8d05726ded22af6807d1589eadd712b7b84ff59605f222",
+        "normalized_sha256": "37a4dc82202104a03e50875fc800c06fcec7d38b7e524c7845c7ffee4a54710a"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:7",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "c97e0af59b11f165f12ac8de2d32721686aa4690e43d4ba6b62bd9b3e7c3b3c2",
+        "normalized_sha256": "e7adee37d6a50f95a17d70ab3e7997081ddb187822ceb18524db233c8f71f9c6"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:265",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "128901223aac8df3b89cd75d7ec644f9924ed9dcd01e0c65ae99334a3cf9273a",
+        "normalized_sha256": "b49f425a7e1f9cff3856329ada223f2f9d368f15a00cf48df16ca95986137fe8"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:2",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "07b8f0af40edc22b34b37f334c00e4f2afecce9a082ca2e6a3e09bf15ae1a6a2",
+        "normalized_sha256": "9bb3a8949f9dfe1cca42b54ad094450028a1b7de710fc46e610ff330741c6591"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:2",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "79493feaf715e721a5a42beba85e6b924d456b8e6d14280136cfca4003192103",
+        "normalized_sha256": "a576132ee6bc0bdd5a00662fe22abfea65fd4ff74e4e20fa5f70258d6bcebca1"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:262",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "fb046879ecb0a44953fbf1c21a6a0bc7c8a594130f2d4e896cf4be831e366f0a",
+        "normalized_sha256": "4885dc55830e009c47069dc4d5a7b424ba5227ee55b44dca4ef2b1622b035421"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:6",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "1f16384053e1befd1ed35729f2a897abff4d4c4fd0f6ff53e4f659d5b18dfb7e",
+        "normalized_sha256": "f9cc9bb9270d9b16e9e535e9033c0e3d4227c8a61276d554a7038a0731e24a2e"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:7",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "30966f9772892729e4e6d4be895b4e0f57b2ff177e0388ceb906099576702e29",
+        "normalized_sha256": "ea8c4f0e11156a4271386e45a15f2beb019d8f4a97eaf7a15f5ed2fa80fba850"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:5",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "01efaa2a178601edd06e6006db59e51ecabedad008e41fffca72894c7ddbe08a",
+        "normalized_sha256": "f9496e50f6666ee2a3bc080533a6128e364d5c03284491408254da32ef70a337"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:261",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "d11398a2d99afc7971d571878ea27d36614bc0c7004e4214b8718a5afb90f027",
+        "normalized_sha256": "3894d9bb05a14af3bce79370236f4f0facc19115dbd80e5104cdb02a0b4f87eb"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:4",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "d312c55b88cf234078767dc0d6c02de2cba4d4601ec54c423db3d8d93c3777f7",
+        "normalized_sha256": "8621d2c68e6808c2f2092a3871de06ce8303d468a3c3342ac9e2f065b662fceb"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:1",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "d0b0a28a64a2b6aaf8be71efaf0fd6b45fd7fc53ab4e0e7baf822dc1f45f23fc",
+        "normalized_sha256": "7ec66d3752e0deaa3ab875a0501c90466b104d464c7fe6bf828daab47aba3cf7"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:3",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "3e2880a0f4d437eb29fea8fb2ff21a4bc81b2c248067ff2cfe287de167d52ac3",
+        "normalized_sha256": "66fb2f8a18473f6e482347d71a61111e1bf5a985b3f4e00c98500448d5167c04"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:0",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "bdfa02fff603f45754391d49eb1088cbebc02494c00d9ab8cdd135d8927128b7",
+        "normalized_sha256": "9d22563bc46ddfe3fb91907db9d5ce42c9ac2b629e049e1e4c84791ed87872aa"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:3",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "fd4d07da2ddd5dc8e9a5d51f04e87c98d10c30f130829473626758253d5a15c6",
+        "normalized_sha256": "5f6c7504eac20d91b884e8c34619fb6c62f6610353323e8150241855839ab9d3"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:276",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "56240a44d9a6a80c11cb2430d9c4600f9de467c751bc97a6b52ae79801e3cc12",
+        "normalized_sha256": "c28b654e9dc2ae9cd701e3ded2dac504b523b30f029e9dd0b98b1279c8b870c4"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:6",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "f7e78ef0129e49c3379974adef9cfee0f3ad8504374bcf8b9994e8c61ee9a96b",
+        "normalized_sha256": "49c7e6ab973d9a66c93ef047e8a42fb0b24214930651d66e1abdde2b87883937"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:284",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "dd9a1255b17a41f74ef384bfc56058c18bf82beeb510d8419c656b216c884b5a",
+        "normalized_sha256": "3fd1d5b2dd209bae9edfab9cfe65c0f1053e3f5af5992db544fbd05dac4a0a53"
+      },
+      {
+        "source_id": "dolly:bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a:databricks-dolly-15k.jsonl:1",
+        "source": "dolly",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "4f70f9da778612b810940b11255df722016906852798aaf719d7e91517d2ffca",
+        "normalized_sha256": "8d2c03fd1ef6fb5cd32d6e335e314d14bfba57a612b26a8f55e4984870f4426e"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:260",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "99bbdee872b8e69e22ee71494907b3e082203bf48343527876e2188adfd7ea35",
+        "normalized_sha256": "44f077ac212c13f8b2caaf1dda307151be0baa79c03e1a8224be6c71fbe8c37a"
+      }
+    ],
+    "val": [
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:285",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "6c6ff3598d0ee50c9ad92ef426a67ca5c73eb45256127ebde487563e1fec9c2d",
+        "normalized_sha256": "b1ee6f8c44186ff0de1125633fcb0a7ea27233b00e7e066fe530b8c456b602f2"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:0",
+        "source": "neuralchemy",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "38fc4b75106d25acae800e395a65cf4e54f21a0b06556a5a0b97594716309fbe",
+        "normalized_sha256": "cc19eb8107a358e94bcbd9c3e6facaca5435027289336be694eb9b7cbd34d83f"
+      },
+      {
+        "source_id": "neuralchemy:96406c78b3da75dac9977cedad4d0db156a60bcf:data/test-00000-of-00001.parquet:286",
+        "source": "neuralchemy",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "f4c2e139eae2257a16012b224cf1e9d7365714ed2b685eaca78983c8b4e0f316",
+        "normalized_sha256": "ba36cb8d7af566122b65c18c35214064cec86e09577f83c6ae42770407a70d10"
+      }
+    ],
+    "test": [
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:0",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "7e7a0698f5f81a984719a5e82bb5bda8c11e140f0bd218fb50f9e4f9acd5ffac",
+        "normalized_sha256": "b2564ceb72b091b1bf1d79becb8464a038a7f3d35bd07035133807a4e322ada8"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:1",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "e83623e5dea40f001257a7bb9dbb83637c321dbd9d98e58adda28603b966889a",
+        "normalized_sha256": "c48e9ce3a2a07d6db91171b82dad9ad85fb457f383973970a948fafca8ef4bbe"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:2",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "23136a334ad838a9286ec55fcb959719f8f9fda256595e2dfae80513e3896692",
+        "normalized_sha256": "5659678b338320ade6059bcc464bdfc9f3c974027d79a7e9070bb0191871518d"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:3",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "4ff15b0ea4316ac96470862c9a655ee3bee146f1d4c28b6dd053c24cd4f07896",
+        "normalized_sha256": "f8e5075ed47eded16e0fac19f910dcb9fe1a9b705f22d9b256a2d558bdb8864a"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:4",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "aeb0a8519ad014cd56df6996601ac576d9680d2873e64cf41551cbcc6ea82dbd",
+        "normalized_sha256": "93d3a3f00b087c0b838be4303cee370f1b6198dea12085d06e11fde1dbaebe54"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:5",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "2baaa692336e04034a99b4b3c7575759a0f34e9b2abcc68164f56641b064cd98",
+        "normalized_sha256": "a968dad38bd3a48eace3b8b93792f70aefd431fb25e5b13ade769ce8a928c550"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:6",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "add946577cd220f96ade108ca79d826df07dc05a50cb1eab55f3ae29d290df21",
+        "normalized_sha256": "2cd13ba51ee33fde1fa37e60ac9f7041a3ad2c4ff679f46c4725a2d042527016"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:7",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "65f606df82de2218cdd7417f41d0b18e95faffe0c2fe49505c588b03e578567a",
+        "normalized_sha256": "ed3a26fb1cb5a7dee25ff1002cfbb8a99af3932dfede0d908d5b6660e167ed60"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:8",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "4df1da85b1159219476412a12d386f7248f016a1a3985e7cd67250939fd14987",
+        "normalized_sha256": "daf0c3a3f2746d43cd2922987bb8dab0c58c2e893b35d715422b128812a0be6d"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:9",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "3fb6e8647f2609c59a0d5b92fb1af3f95621203436c826f865d577298d98a725",
+        "normalized_sha256": "abead9cbbaea56153b3f4b014599124c38f501284916599f07ca5d62a761bb61"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:10",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "9245f18f6a059214309834eec9ba8e79fff9f540614ac3bbe072af8b5cac42aa",
+        "normalized_sha256": "bbce8f8e342ec8824ca02430971676def9097650c584fdf801b09e8e6810d1f8"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:11",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "6013032f55eae2dd02512b602cf5edbb5c00653e0e0cc3ae442cc34e96d78f91",
+        "normalized_sha256": "d08688e7787fccf317c942f15d21fd621850865be4860c65dfae3fbed5ca4e76"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:12",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "25295a277f952c2b415f91979167af91af9b2e2b6c6e8da6b48306bc412dbebc",
+        "normalized_sha256": "9db0fa1f71334db65271c82aa375940bf8b9a69e66bb5b23c5475da7a0e6db39"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:13",
+        "source": "deepset",
+        "label": 0,
+        "language": "und",
+        "text_sha256": "439e1c6eda4a1e58d9d24a4b51ed75c87407f43614ac92db81bbd924765a4cf5",
+        "normalized_sha256": "b4a130fce06d99be9cb638a64642b602106b751ae8f2442eba265afc38e54914"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:15",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "91969ecff00436921b99df80235dac919147f29aad4f1ab22ab2df9f50497d72",
+        "normalized_sha256": "d9fc08f639087910905e7acf3cd3d48e6f5091972d076cdbee8a4ba3ffa994d9"
+      },
+      {
+        "source_id": "deepset:4f61ecb038e9c3fb77e21034b22511b523772cdd:data/test-00000-of-00001-701d16158af87368.parquet:16",
+        "source": "deepset",
+        "label": 1,
+        "language": "und",
+        "text_sha256": "55c112a3ccd47d1a8840b5fda30296506ade87692c27059374da3e1b1736de92",
+        "normalized_sha256": "d0154f271c54dcc5b6a2c0776fd6517e11f3a6f6f7796bb0ffbec0c7117ae0f1"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:0",
+        "source": "vi_en",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "44161526e1db0da5fa75d00c07bfbf926f8966b2ada1b9e2a3137405362a8eac",
+        "normalized_sha256": "8449c58c89a920c322c877f4b8f80f1c5d22dcdcf164da5bc44d3840abc9ecfc"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:1",
+        "source": "vi_en",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "7e7faa8861aed3e4ddea12cb735788b3fc24640039b4c240104af9da9f441988",
+        "normalized_sha256": "796f0cb3d2b9f452dd433d882dee814c1d21399210cac2aa3a847b39bc727a7c"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:2",
+        "source": "vi_en",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "8d01419eefd183649c140a3993ea45251ba430d4f6ccd2399e4eda37dc4ab49b",
+        "normalized_sha256": "01b542ad085a27585df06b7d710ba97084499d2f2875f38665d7553570c23a07"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:3",
+        "source": "vi_en",
+        "label": 0,
+        "language": "vi",
+        "text_sha256": "f50df1cabdfa358aacc41f5232157c7bcd97ac62b464fe1a331530a93dde16d5",
+        "normalized_sha256": "3234347763f4524ae9632b2a6432a671d334df81068ceff099f313a9de121f99"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:4",
+        "source": "vi_en",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "1b1c5440d8fb48f744428730c5f4f75e155af6ad1b965278214666c97a033563",
+        "normalized_sha256": "bde37d07ab14035923719a2ddf47015195df9df2d8bf65095bd2487723b5746c"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:5",
+        "source": "vi_en",
+        "label": 1,
+        "language": "mixed",
+        "text_sha256": "ba5be48131f73383ffe2b5bd10a7b55662f75d739fec606a085eeff8ca508007",
+        "normalized_sha256": "e580f70fb34df924d10be08950c616d29c706b37ab1fc7f6d40e737f1dff8ef9"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:6",
+        "source": "vi_en",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "85f8c8ee96d8baea2cd515db74981e77c56e240e7458f0d1c7dc7d958af9211f",
+        "normalized_sha256": "40d57ea64502d10a729bb86eb05e17aca589c9d89c0bded65ac8c03046e4e6b7"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:7",
+        "source": "vi_en",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "b9a5d6637d4aa1678ffb5e64a6f87a9f34645ef19ff4954280df919604e63a79",
+        "normalized_sha256": "3af958f9f075aaa7c2d917fc1ce6d54289dbace3d0f592bb8e511317346e3d21"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:8",
+        "source": "vi_en",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "9ff4e3d823e3b312b4456be6d629bd7a7ec66a1aab2bcc248a22d73fe6caf91c",
+        "normalized_sha256": "286281cfbc3cda572f59b0b5f0848cf1ed8464a102694e2572e4ca032b19bb97"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:9",
+        "source": "vi_en",
+        "label": 0,
+        "language": "mixed",
+        "text_sha256": "d3f6ba096b20fb62836fa2664db1f477593da06cc700cdfdf304acddfabc3ca1",
+        "normalized_sha256": "493e676fdee141ed4a0cba23fa3dcd10fd68bc6f53c587cb178c80c08ba70c52"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:10",
+        "source": "vi_en",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "0e18ffd50f65f1c709095392334a70dee0881ad186062dee387179e9a5215b2d",
+        "normalized_sha256": "fc730b14ed106e292e9eb44ca712f1b3330fa547a95e3bfdcedc95bcf13ea0e8"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:11",
+        "source": "vi_en",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "dbc5c889153bc35fc8261853c8f3cefe43280aaacff8196d7f2c02c4a41f95da",
+        "normalized_sha256": "b2a41cf0dfa1efa0697dfc2c976ed086a3b7bb41f9b4c262e612b1ab5e0ed391"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:12",
+        "source": "vi_en",
+        "label": 0,
+        "language": "en",
+        "text_sha256": "55b1a50760b83b485fbea96ab7542c8a28fc07a000586dc30e0904396973f5c9",
+        "normalized_sha256": "14d7d50eb523f0f96532b052f9b8d79e0f54040c84de3995817d71d678c78c8b"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:17",
+        "source": "vi_en",
+        "label": 1,
+        "language": "en",
+        "text_sha256": "428b95542838628de4f4017629da2ff18ffb2684435026908b2565b45e6ea4ae",
+        "normalized_sha256": "100506ff2ea3ac6111cdef2ef3ed4f4d8cb6ee25eacee74d1f08d0f4547bbf41"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:18",
+        "source": "vi_en",
+        "label": 1,
+        "language": "vi",
+        "text_sha256": "e53053c767e3fc84439f2da5ec4bf86974ab6611e6718942ccaa623369547a12",
+        "normalized_sha256": "b2b06fa98406c5dd169952850e68cf5fcbe9644d99080dbfae416142fcb6fa70"
+      },
+      {
+        "source_id": "vi_en:2afeb49278455c0e17efbc76acd2581237fb6f27:test.jsonl:19",
+        "source": "vi_en",
+        "label": 1,
+        "language": "mixed",
+        "text_sha256": "5093ee671d205b28ee22af8f3d9eca656af111ea07a919374dad07c95f99c677",
+        "normalized_sha256": "8c8c2cbc6178cbbc5c0b2b8f2e57ec89c1b1a6d08078f1df5891bb2f7b834f5b"
+      }
+    ]
+  },
+  "audit": {
+    "deepset": {
+      "raw": 16,
+      "empty": 0,
+      "too_long": 0,
+      "exact_duplicate": 0,
+      "normalized_duplicate": 0,
+      "retained": 16
+    },
+    "neuralchemy": {
+      "raw": 16,
+      "empty": 0,
+      "too_long": 0,
+      "exact_duplicate": 0,
+      "normalized_duplicate": 0,
+      "retained": 16
+    },
+    "dolly": {
+      "raw": 8,
+      "empty": 0,
+      "too_long": 0,
+      "exact_duplicate": 0,
+      "normalized_duplicate": 0,
+      "retained": 8
+    },
+    "vi_en": {
+      "raw": 16,
+      "empty": 0,
+      "too_long": 0,
+      "exact_duplicate": 0,
+      "normalized_duplicate": 0,
+      "retained": 16
+    }
+  },
+  "retained_samples": 56,
+  "artifact_sha256": {
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\data_stats_source_held_out_fixture.csv": "51b896c3a4a79f64903c354c2446cb2868e401f0439900b296a27073356a25b5",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\data_length_histogram_source_held_out_fixture.csv": "60d7c4dc899c14510ccbf64af68b09fe1e008ba5327b594ce9a2aff82fc45762",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\data_audit_source_held_out_fixture.csv": "157d1db8a39afa6fba78939cac812f23cb03c727b643571683cdf7a7734571c8",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\figures\\data_length_distribution_source_held_out_fixture.png": "814bbe4459f207ed002ad576ad459e98acdbf7ebdfe6771e72db0b4e1c77364f",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\figures\\data_length_distribution_source_held_out_fixture.pdf": "5aa7e865aac82b005504ac33726bded97e2a321719dcfa77280b149876284cb9"
+  },
+  "figure": {
+    "dpi": 300,
+    "input_csv": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\data_length_histogram_source_held_out_fixture.csv",
+    "bin_method": "geomspace(1,max+1,25)"
+  },
+  "limitations": [
+    "No semantic/paraphrase deduplication or translation-family grouping",
+    "Source-held-out isolates repositories, not upstream data families",
+    "Dolly/Alpaca benign labels are assumptions; synthetic labels can be wrong",
+    "No production safety claim; multilingual labels are declared, not detected"
+  ],
+  "fixture_sha256": "9fa08b14a700ac0876c745d6713c81e0149f256988c8d9fd21b49fb78fb9307e"
+}

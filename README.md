@@ -4,7 +4,8 @@ Dự án nghiên cứu và đánh giá phòng thủ trước prompt injection. C
 M0–M8: cấu hình YAML, RNG có seed, classical ML, DistilBERT tùy chọn,
 middleware, demo Ollama loopback và các thí nghiệm/báo cáo. M9 bổ sung dữ liệu
 đa nguồn và giao thức kiểm tra tổng quát hóa; M10 bổ sung các họ mô hình và
-checkpoint có kiểm tra provenance.
+checkpoint có kiểm tra provenance. M11–M15 bổ sung phân tích, adversarial
+training, API lab hai máy, bộ đánh giá client và báo cáo tự lắp.
 
 ## Chạy trên Windows PowerShell
 
@@ -31,7 +32,7 @@ Trên máy có GNU Make: `make setup`, `make lint`, `make typecheck`, `make test
 để cài editable theo đúng lockfile, kể cả phụ thuộc bắc cầu. Lệnh
 `uv pip install -e ".[dev]"` phía trên cũng được hỗ trợ; `uv run` sẽ đồng bộ
 phần phụ thuộc runtime với lockfile khi cần.
-Đích `experiments` chạy E01 classical; `figures`, `report`, `demo` chưa triển khai.
+Đích `experiments` dùng `run_all.py`; `figures` và `report` dựng từ artifact đã lưu.
 Kiểm thử `slow` mặc định bị bỏ qua; chọn bằng `uv run pytest -m slow` khi
 các mốc tiếp theo bổ sung chúng. Chọn kiểm thử thống kê bằng
 `uv run pytest -m statistical` khi đã có kiểm thử tương ứng.
@@ -561,7 +562,80 @@ cố ý có lỗi nên CLI trả khác không. Đây không phải phép đo LLM
 Hướng dẫn cấu hình từng B tại [two_machine_setup](docs/two_machine_setup.md),
 giả định và giới hạn tại [threat_model](docs/threat_model.md).
 
-## Phạm vi nghiên cứu
+## M15: tái lập và báo cáo tổng hợp
+
+```mermaid
+flowchart LR
+  A[Máy A: bộ đánh giá client] -->|Bearer, HTTP host-only| B[Máy B: API của dự án]
+  B --> G[Guard và checkpoint validation]
+  G -->|loopback trên B| O[Ollama]
+  B -->|allow/block và reply| A
+  A --> R[results phía A: CSV, JSON, hình]
+```
+
+Thứ tự PowerShell tại gốc repo (quick không tải dữ liệu/model, không gọi mạng):
+
+```powershell
+uv sync --locked --extra dev
+uv run python experiments/run_all.py --quick
+uv run python experiments/report.py
+uv run pytest
+uv run ruff check .
+uv run mypy --strict src
+```
+
+Quick chạy M9 fixture, classical, E07–E10 và E11 ASGI khi có extra service;
+thiếu extra ghi chưa chạy. Integrated quick chỉ OFF/ON; bài test rate-limit
+cố ý lỗi ở E11 standalone. Không dùng quick để kết luận chống LLM injection.
+Muốn kiểm ASGI: cài `--extra service`; không cần torch. Giữ cả `--extra
+transformer` khi đồng bộ môi trường đang cần neural, vì uv sync là exact.
+
+Lượt dữ liệu thật/ngân sách qua đêm và bước trên hai máy là lệnh riêng:
+
+```powershell
+uv run python experiments/m9_data.py --offline
+uv run python experiments/train_models.py --models logreg svm rf sgd --protocol all
+uv run --extra transformer python experiments/train_models.py --models textcnn distilbert bert --protocol all
+uv run python experiments/e07_training_curves.py
+uv run python experiments/e08_learning_curve.py
+uv run python experiments/e09_model_comparison.py --protocol all
+uv run --extra transformer python experiments/e10_adversarial_training.py
+uv run python experiments/export_lab_inputs.py
+# Dựng B, đổi URL riêng/token tại configs/lab_targets.json theo two_machine_setup.md
+uv run python experiments/e11_blackbox_lab.py --targets configs/lab_targets.json --query-budget 8
+uv run python experiments/report.py
+```
+
+Nếu chưa có cache M9, bỏ `--offline` ở bước dữ liệu để tải nguồn HF ghim.
+GPU/full theo [remote_training](docs/remote_training.md); chế độ `--full`
+không phải số đo đã chạy qua đêm. B luôn giữ Ollama loopback. Để review E11,
+mở raw trial dưới results trên A và áp rubric [M7](docs/manual_review.md);
+giữ ID/hash trong báo cáo, không chép transcript vào docs.
+
+| Experiment | Đầu ra chính dưới results | Phạm vi |
+| --- | --- | --- |
+| M9 | tables/data_stats*, figures/data_length_distribution* | nguồn/nhãn/ngôn ngữ, split |
+| E01 | tables/e01_classical*, e01_transformer* | baseline M1 |
+| E02 | tables/e02_bypass_rate* | detector obfuscation |
+| E03 | tables/e03_fpr*, e03_thresholds* | FPR/ngưỡng validation |
+| E04 | trial JSON, bảng/appendix đã che text | demo local, live hoặc fixture rõ ràng |
+| E05 | tables/e05_latency* | mean/median/p95/CI |
+| E06 | tables/e06_robustness*, e06_search* | fragility classifier |
+| E07 | tables/m10_*_training_log*, figures/e07* | loss train/validation |
+| E08 | tables/e08*, figures/e08* | learning curve trên validation |
+| E09 | tables/e09*, figures/e09* | test/cache, calibration, source/length checks |
+| E10 | tables/e10*, results/e10 | augmentation và eval độc lập |
+| E11 | tables/e11*, attacker/e11*, figures/e11* | lab B, budget POST hữu hạn |
+| M15 | tables/m15_*, docs/bao_cao.md | gaps/findings/framework mapping từ CSV/JSON |
+
+Tên `_overnight` là budget CPU cấu hình, `_full` mới là full theo config;
+`_quick`/`_fixture` và ASGI canned tách riêng. Các số liệu/phát hiện trong
+[báo cáo](docs/bao_cao.md) do code sinh. OWASP/MITRE có evidence JSON/hash;
+`uv run python experiments/verify_frameworks.py` dùng cache, `--verify` mới
+truy cập tài liệu chính thức. Nhãn heuristic luôn pending review. Ollama live,
+hai process HTTP và hai VM chưa chạy trong lượt này. Xem [tổng kết qua đêm](docs/OVERNIGHT_REPORT.md).
+
+## Giới hạn sử dụng
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.
 Ngay cả mô hình có chỉ số tổng hợp cao vẫn có thể bỏ lọt tấn công; không có

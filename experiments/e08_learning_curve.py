@@ -17,7 +17,9 @@ from pidefense.provenance import write_metadata
 from pidefense.rng import SimRNG
 
 
-def run(protocol: str, *, quick: bool = False, full: bool = False) -> Path:
+def run(
+    protocol: str, *, quick: bool = False, full: bool = False, output_root: Path = Path("results")
+) -> Path:
     """Five predeclared fractions, three estimator seeds, percentile CI over seed repetitions."""
     filename = "data_source_held_out" if protocol == "source_held_out" else "data_multisource"
     config = load_config(f"configs/{filename}.yaml")
@@ -62,14 +64,14 @@ def run(protocol: str, *, quick: bool = False, full: bool = False) -> Path:
                 )
             aggregates.append(aggregate)
     scope = "quick" if quick else "full" if full else "overnight"
-    output = Path("results/tables") / f"e08_{protocol}_{scope}.csv"
+    output = output_root / "tables" / f"e08_{protocol}_{scope}.csv"
     samples = output.with_name(output.stem + "_seeds.csv")
     write_csv(output, aggregates)
     write_csv(samples, details)
     artifacts = [output, samples]
     for metric in ("f1", "roc_auc"):
         artifacts += grouped_lines(
-            output, Path("results/figures") / f"e08_{protocol}_{metric}_{scope}", "n_train", metric
+            output, output_root / "figures" / f"e08_{protocol}_{metric}_{scope}", "n_train", metric
         )
     metadata = scientific_metadata(
         {"data": asdict(config.data)},

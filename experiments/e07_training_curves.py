@@ -11,11 +11,11 @@ from extended_plotting import training_curves
 from pidefense.provenance import sha256, write_metadata
 
 
-def run(scope: str = "overnight") -> list[Path]:
+def run(scope: str = "overnight", *, output_root: Path = Path("results")) -> list[Path]:
     """Keep one-point batch estimators as one point, with no interpolated fake epochs."""
     artifacts = []
-    for source in sorted(Path("results/tables").glob(f"m10_*_training_log_{scope}.csv")):
-        output = Path("results/figures") / source.stem.replace("m10_", "e07_", 1)
+    for source in sorted((output_root / "tables").glob(f"m10_*_training_log_{scope}.csv")):
+        output = output_root / "figures" / source.stem.replace("m10_", "e07_", 1)
         generated = training_curves(source, output)
         training = json.loads(source.with_suffix(".metadata.json").read_text(encoding="utf-8"))
         write_metadata(

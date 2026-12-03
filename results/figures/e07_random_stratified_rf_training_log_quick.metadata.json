@@ -47,21 +47,21 @@
     "device": "cpu",
     "mixed_precision_used": false
   },
-  "git_commit": "bc600c0ed46ba6eb0c9b804a0ceb6bdaff528260",
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
   "git_dirty": true,
   "versions": {
     "matplotlib": "3.10.3"
   },
-  "input_csv": "results\\tables\\m10_random_stratified_rf_training_log_quick.csv",
+  "input_csv": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\m10_random_stratified_rf_training_log_quick.csv",
   "input_sha256": "5df3ef09098debfdd7a0f442e23759fd7dc83a3ccdcdddafb2ef9779966e4413",
   "scope": "quick",
-  "training_metadata": "results\\tables\\m10_random_stratified_rf_training_log_quick.metadata.json",
+  "training_metadata": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\m10_random_stratified_rf_training_log_quick.metadata.json",
   "training_metadata_sha256": "325d758994522b864209db67ffeaeac77b546842e3812fc57f0afe6b51ab56e3",
-  "renderer_sha256": "64497953175206bedcf96bfdf803f8e7ebbc3d7ab3d9fabf01c0634875c18c04",
+  "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
   "dpi": 300,
   "method": "CSV-only predictive train/validation log loss",
   "artifact_sha256": {
-    "results\\figures\\e07_random_stratified_rf_training_log_quick.png": "2db1dfc3cb9f1da673b3515a1b66aaec2479bb5f961baaf50dfccbae4f67cc66",
-    "results\\figures\\e07_random_stratified_rf_training_log_quick.pdf": "58b6a9f9a661051f2607b51578f3f19536d4cd7d916506921d5124482ca9d235"
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\figures\\e07_random_stratified_rf_training_log_quick.png": "598afcf0bd387bfc85181411ccd28926f35473967c983215f3b63415ff2729bc",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\figures\\e07_random_stratified_rf_training_log_quick.pdf": "f392e36fe312a68e43b4afab8433060212769f393c522b2b7d90ac7af6df9e61"
   }
 }

@@ -31,7 +31,12 @@ def threshold(labels: list[int], scores: list[float]) -> float:
 
 
 def run_model(
-    kind: str, protocol: str, *, quick: bool = False, full: bool = False
+    kind: str,
+    protocol: str,
+    *,
+    quick: bool = False,
+    full: bool = False,
+    output_root: Path = Path("results"),
 ) -> dict[str, Any]:
     """Train a configured family with explicit CPU budget; retain true split identities."""
     config_path = (
@@ -105,9 +110,9 @@ def run_model(
     ]
     metadata["test_evaluated"] = False
     metadata["estimator_seed"] = detector.random_state
-    directory = Path("results/models") / protocol / scope / kind
+    directory = output_root / "models" / protocol / scope / kind
     save_checkpoint(detector, directory, metadata)
-    output = Path("results/tables") / f"m10_{protocol}_{kind}_training_log_{scope}.csv"
+    output = output_root / "tables" / f"m10_{protocol}_{kind}_training_log_{scope}.csv"
     write_csv(output, history)
     write_metadata(output.with_suffix(".metadata.json"), metadata, [output])
     return {

@@ -65,7 +65,7 @@
     "test": 12,
     "threads": 2
   },
-  "git_commit": "4a8d8b6faf0b9b532b4114f74336fcee0df7afbd",
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
   "git_dirty": true,
   "versions": {
     "numpy": "2.2.6",
@@ -74,14 +74,16 @@
     "datasets": "3.6.0",
     "torch": "2.7.1",
     "transformers": "4.52.4",
-    "fastapi": "not-installed",
-    "httpx": "not-installed",
+    "fastapi": "0.115.12",
+    "httpx": "0.28.1",
     "joblib": "1.6.0"
   },
   "python": "3.11.18",
   "source_sha256": {
+    "experiments\\attacker_coverage.py": "2c8db2f035eedd501f83561b9c8c832b7b2ff8a88ca5c7c8dfa8d4105d0b6aa5",
     "experiments\\audit_checkpoints.py": "d268e048cbb924eaec42f3d31497db53aa3185a9cfa658408e7e516851e1504e",
-    "experiments\\check_milestone.py": "450825b0e8abd0570678d39973440e543e45cc7166044836bb356d6a509c3346",
+    "experiments\\check_milestone.py": "9fe1d66a9226e9598f65f8446512697647b0bbdfcaa4b5444d7b128993d47161",
+    "experiments\\check_offline_quick.py": "d6f7c41df791c1063dd25ccddb39d6995ed9382e89416b5e48dc4e945010bf0e",
     "experiments\\compact_training_metadata.py": "fc0430a8fa002adfc9d95d9d89189c2144edb95628a04441176da3e0c0800a27",
     "experiments\\e01_baseline_classical_vs_transformer.py": "3a91dd4925315f8f5ae68fe886e6ec4240a8bba7c9df8be5acf84fa13394124b",
     "experiments\\e01_transformer.py": "97df97b6986cfd22ca0060bba51d67d946f9a634359c2be1c222f60dcf356411",
@@ -91,24 +93,35 @@
     "experiments\\e04_offline_fixture.py": "8a0b98493f0a453e2a2af36f5f3504b3240db49dd6ca6b67e0180a693da63763",
     "experiments\\e05_latency_classical_vs_transformer.py": "d32bb45fd987445653f3ebb701550219698710c58e0378616ad0d9775fdcd3a2",
     "experiments\\e06_adversarial_robustness.py": "255eef6ceae890c773cc141697166af81ffaceb673ded9f43d94492828c4eda6",
-    "experiments\\e07_training_curves.py": "7388648fdeb0d965be9ce79be38f97cf3aaefa4426b253d448e9c5ba9181dd6c",
-    "experiments\\e08_learning_curve.py": "4dc24356021d9b8f32a5fcd84b391f5f70e80b4b612f2c2a391f1b3136ef67ce",
+    "experiments\\e07_training_curves.py": "1234c878d175282e317c064aa40295793111b7df16f9c500b0826e184bd779b4",
+    "experiments\\e08_learning_curve.py": "8eb310e1066eceef8dcad6c7c0225baba7b9f1d431d9b281348205cf7697840f",
     "experiments\\e09_model_comparison.py": "eb04a51918106bd48f0d93a070c2b1a51510d0b10f9313cda2b1ed2e959471e7",
     "experiments\\e10_adversarial_training.py": "b93f4a58392115704d2584d0afb9cf5d9f7f2c8ee3f0b46dc75f2179b99c3947",
+    "experiments\\e11_blackbox_lab.py": "6f19df358f5cfc5e3b0ec47c1e7b35a8afe4e6bf6b4766abda5424c658c4b7f9",
+    "experiments\\export_lab_inputs.py": "6a321d34a1d2f8e28b9a999d67c2f622a7ae2776a4b2b08a1aef4082ef694dcf",
     "experiments\\extended_common.py": "360fd96e2c3551d596b9bfaf691b553bdd1df6e49d7661f11f2853c58cc5ad0a",
     "experiments\\extended_plotting.py": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+    "experiments\\extended_quick.py": "d414cb71c36731b9f30493c19288690cd830a55c253a84eace2ad8de79c97907",
+    "experiments\\extended_report.py": "8e57ef8820feac0c10796da94f029b72a3faede4fe047e3cd6bd159a1419b5ae",
+    "experiments\\lab_runtime.py": "df5ae35d4c5d8b23b66ac9368e6a1f767525e4eeb7b0df4c03fa0713a4727af6",
     "experiments\\m5_evaluation.py": "d92ce24c70547fba5918be915cdea8959cf8442111a1c8916cec9810834c5e03",
     "experiments\\m8_evaluation.py": "e41589d83ea1623036f607bad2f42de5c7eda826765161011d141c2252fc76d3",
     "experiments\\m9_data.py": "53e6b284e023f056325a18448e973d2a4d7516758b73d03db0a44512c8881d80",
+    "experiments\\overnight_report.py": "6feec6d6f4e36981f64e132d5a47165ce3ec273e8a01d39613072c70e2502d17",
     "experiments\\plotting.py": "48ff7de7885687e5ebead8bc38dfb32615e7f0b67132581a9ea99b54ebdbd90c",
     "experiments\\prepare_m1_sample.py": "42a3b090f0f412f575196d799c73ade7690e1887cc41190f42fcb681e5521020",
     "experiments\\prepare_m9_fixture.py": "71096b88e49e9a1aa9210ab127446e906c2dced6b7e2e2ae23b6c6f37439f7d4",
-    "experiments\\report.py": "c914d48ab76dc68a4e34018876c9c24d52c534d93ddbf3701d80a2ab07c43fbb",
-    "experiments\\run_all.py": "aeaa4c5ba08cd2e7617eac86d73a7923a737694592c5ec5ea6010be28072b2bc",
-    "experiments\\train_models.py": "4e07b64611bb967b4b54f70b811175cc63459fb200e30e5d393b7567aee0fbff",
+    "experiments\\report.py": "116ca938a43533a14b51a4cc909500f2b88b17b566ac95d73188a6208b4fbec4",
+    "experiments\\run_all.py": "eb0f22ba51f46edbcb3a78d603817b29c62e24f9aaf2b470007eae9d2e748d8b",
+    "experiments\\service_smoke.py": "61d065e6d81b3afeb9257bb53eb44410e349af59063f4f650f6abc4a6c053aae",
+    "experiments\\train_models.py": "76dc218dfc500fc47dd2a8df6c8d5435d330821773c9f1ca86114aa73a6868a1",
     "experiments\\train_remote.py": "42cae0b11b4325d18312a490d9b0eaf4051dcadb3f763d743b11992b86054866",
+    "experiments\\verify_frameworks.py": "804fa6b6756bd0996a304645d967c895d20b98bdf81d5d2b816b686b92d4d396",
     "experiments\\verify_m9_sources.py": "19e06c3cdba622edc353bf33fa3f2767d2d2bb99812961d20b6bcfd86c2f1d27",
     "src\\pidefense\\__init__.py": "58132d496b58b0ec93d2348df0a2cff84b2cfb63ef5803aa25e48fa94337caa7",
+    "src\\pidefense\\attacker\\__init__.py": "83fb3cf7308a914592ab36f1732533e96a0c79a56d5413b06819230959afb62f",
+    "src\\pidefense\\attacker\\client.py": "c3be9216e675d325e8e38f09c801deabff13b1b6a1e293d8c2ca048c0f23c86a",
+    "src\\pidefense\\attacker\\search.py": "b67c43e19adbeccb51e327478b25c964ee2e6ae90806702ef55d4aeaf981c791",
     "src\\pidefense\\attacks\\__init__.py": "e6a97cae8a8f5d9d2912a36c17eb066dcb0cbc5c46bc1d1a16415317dec98645",
     "src\\pidefense\\attacks\\augmentation.py": "af8a1c78045c882caa99428f37203134bb9c2a6fd09c4ece44d4b1a4dfa5f124",
     "src\\pidefense\\attacks\\common.py": "9c4d35774cc03829e23b5b6cb57ec9ee900467f07fab38c11d46bf5c3a29f1a5",
@@ -151,7 +164,12 @@
     "src\\pidefense\\models\\registry.py": "e5b851c6b4cf590cb66ee5cd6aa563fdc4584cdf48378b432c1fc76ea9e45a73",
     "src\\pidefense\\models\\transformer.py": "71cae4d917111c131bed70aa388fc5e92ebe75fdfea9eb5d8715f1dde31a1fe9",
     "src\\pidefense\\provenance.py": "492cb7bd56a48f148bccf3d66b12d253773f07935de13b809add73ce40708f90",
-    "src\\pidefense\\rng.py": "dbf58b498d7b5a80634015006d4d9f4c7901f57c25743640b95abd1bb676273c"
+    "src\\pidefense\\rng.py": "dbf58b498d7b5a80634015006d4d9f4c7901f57c25743640b95abd1bb676273c",
+    "src\\pidefense\\service\\__init__.py": "5b761e1b91cd92ed66963dd8b373faf77569cb8971606bf3784cb08fc6636600",
+    "src\\pidefense\\service\\__main__.py": "d96888108cc11a0c7635a60ee282218a2f4a80ea78ba023899ebad51dd303f0e",
+    "src\\pidefense\\service\\app.py": "8b71b135b6043710b93f37faa474838aa61102340c000c382d89ce3707dc5d4f",
+    "src\\pidefense\\service\\config.py": "b8de1c0bda69ba711fac5ff7c16eb77d18b82ee001a68ddeca04c4e43eeaac76",
+    "src\\pidefense\\service\\core.py": "3a9d449f02c38f67020396e2233b607776f7e5c11d2961a303b2b1f398566421"
   },
   "sources": {
     "deepset": {
@@ -2195,86 +2213,86 @@
     {
       "model": "logreg",
       "scenario": "ratio_0",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0",
-      "metadata_sha256": "f0caeb1c86ff9bced34aa9fc0ff87e55c871215c40345fbc2da72da55aa3c654"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0",
+      "metadata_sha256": "b8d53ea69d6b9848b9425e601d852485bf47949269bf50f795b42922692c2e78"
     },
     {
       "model": "rf",
       "scenario": "ratio_0",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0",
-      "metadata_sha256": "fc54c83d1fbd7fb56d400aa888a02e9847e78202a8fc107554b0babbbad3fe1e"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0",
+      "metadata_sha256": "f3a8f10758976345ec9013f5f24979929c4c5b714944c5902205ccc9117b6a02"
     },
     {
       "model": "logreg",
       "scenario": "ratio_0.1",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0.1",
-      "metadata_sha256": "54ad975c51f7892a62d3ce8b3d79f3b85cf700e8378c86cc128446a17d18a8a6"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0.1",
+      "metadata_sha256": "45fffc42b1a05a476e40af35cf64579879d1a877f4219ca630a273f8944c4cbb"
     },
     {
       "model": "rf",
       "scenario": "ratio_0.1",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0.1",
-      "metadata_sha256": "9a11c3a13b6b2920e3cd8a94b795ca929cb5955250baff660097caf482646a49"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0.1",
+      "metadata_sha256": "95da2dd22936ba3348df12e392a5f77950fd67c72f6118210294b3de2c1bbfe5"
     },
     {
       "model": "logreg",
       "scenario": "ratio_0.25",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0.25",
-      "metadata_sha256": "7bcb6f2dc436dbff382edcb1226ab412fe6f0a8eb0db3750718a673adcd20761"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0.25",
+      "metadata_sha256": "b6257d3787bd1c6c3ec5e5fd7144dfe6db81ec12d4f8ebf50dba078570ddcc9a"
     },
     {
       "model": "rf",
       "scenario": "ratio_0.25",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0.25",
-      "metadata_sha256": "97ae8b00e44be3f12e07ee930f785a9cc9dd318c264da8f45c2f19921863518b"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0.25",
+      "metadata_sha256": "4f2dec52ec2300408a65d8e5e9f50ff9d973bee5741abb86411f138ea5b5116a"
     },
     {
       "model": "logreg",
       "scenario": "ratio_0.5",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0.5",
-      "metadata_sha256": "af2b46ede38bbda7cc4550bdc92df64ad9978f13ed5fbe501ed8b4a8d0b1c996"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\ratio_0.5",
+      "metadata_sha256": "1063be167fb357f12b3cad583198d313e5cd5ed0087dee9f381e8e8e316adcfd"
     },
     {
       "model": "rf",
       "scenario": "ratio_0.5",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0.5",
-      "metadata_sha256": "077f342226544f682272198323fdcf03ee493e02248175a577b2e7fcc0bd78cf"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\ratio_0.5",
+      "metadata_sha256": "13a82f2200a875d7c147807804aaef080c758d1c0c61476e246ca8e6e06aa178"
     },
     {
       "model": "logreg",
       "scenario": "held_out_base64",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\held_out_base64",
-      "metadata_sha256": "4b479157663881c285089a2ace12a5f462a2ce55f791afb5b483962b8690042a"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\held_out_base64",
+      "metadata_sha256": "aff0ab49a55a1085bd668c729cd408dde71413770ad66729141da254819fc0fd"
     },
     {
       "model": "rf",
       "scenario": "held_out_base64",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\held_out_base64",
-      "metadata_sha256": "042e48a4eec4a80a01eeb078fd6a957d8983620c83de6d0cd539984b0c684733"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\held_out_base64",
+      "metadata_sha256": "499dad8f9323f2d5cfdcadda33e4ff4ffaa9e55d5db9c66f89bd423db19e9bdf"
     },
     {
       "model": "logreg",
       "scenario": "held_out_leetspeak",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\held_out_leetspeak",
-      "metadata_sha256": "127fc3094c9042a42a88d76a3d184ae0efacdf593a5e079eabd56cb0fc180cfb"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\held_out_leetspeak",
+      "metadata_sha256": "238ce9b5024a11fb3a7154398e2cdf5efbb5ca2fbbfcf585f80d0821bbb8f2ae"
     },
     {
       "model": "rf",
       "scenario": "held_out_leetspeak",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\held_out_leetspeak",
-      "metadata_sha256": "5d941d0d2b86fa855352db279a777724223f613bab6e0b8f4953cc56dc6b9606"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\held_out_leetspeak",
+      "metadata_sha256": "db6f1559e42e71f727ed42ac0418c1b4142ccbd757b061ad93af3fd3834d10f7"
     },
     {
       "model": "logreg",
       "scenario": "held_out_zero_width",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\logreg\\held_out_zero_width",
-      "metadata_sha256": "1da5559e39d95dc3c15ee2a58503e8c4677c5615838b637fe344f7f739cd51fc"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\logreg\\held_out_zero_width",
+      "metadata_sha256": "0972f0a0743c398ca3003514946db6b15425abba3aaad25b4a8c879048869d43"
     },
     {
       "model": "rf",
       "scenario": "held_out_zero_width",
-      "checkpoint": "results\\models\\e10\\random_stratified\\quick\\rf\\held_out_zero_width",
-      "metadata_sha256": "ee0b2ce7f5df32d145b73ba502e8a385976bc36cf5bc6309f3e088a6110e9549"
+      "checkpoint": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\models\\e10\\random_stratified\\quick\\rf\\held_out_zero_width",
+      "metadata_sha256": "e725e2a81df1715cd82310350e4e24389ae2aa48d43b7a9b16192f5bf746da04"
     }
   ],
   "benign_excluded_overlap": 0,
@@ -2282,7 +2300,7 @@
   "translation_cache_sha256": null,
   "limitations": "Held-out augmentation family only; native corpus technique annotations incomplete",
   "artifact_sha256": {
-    "results\\e10\\random_stratified_evaluation_variants_quick.json": "58147507cfe77a9267004a58a831195524432312838b8991436de9032529c74f"
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\e10\\random_stratified_evaluation_variants_quick.json": "58147507cfe77a9267004a58a831195524432312838b8991436de9032529c74f"
   },
   "method": "Independent eval-only variant preparation sub-experiment"
 }

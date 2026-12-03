@@ -1,0 +1,39 @@
+{
+  "stages": [
+    {
+      "stage": "M9_E08_E09_E10_random_stratified",
+      "status": "completed_fixture",
+      "scope": "quick",
+      "models": [
+        "logreg",
+        "svm",
+        "rf",
+        "sgd"
+      ],
+      "neural": "not_requested_optional"
+    },
+    {
+      "stage": "M9_E08_E09_E10_source_held_out",
+      "status": "completed_fixture",
+      "scope": "quick",
+      "models": [
+        "logreg",
+        "svm",
+        "rf",
+        "sgd"
+      ],
+      "neural": "not_requested_optional"
+    },
+    {
+      "stage": "E07",
+      "status": "completed_fixture"
+    },
+    {
+      "stage": "E11",
+      "status": "canned_ASGI_fixture",
+      "live_Ollama": "ch\u01b0a ch\u1ea1y"
+    }
+  ],
+  "scope": "offline_quick_fixture_only",
+  "live_requested": false
+}

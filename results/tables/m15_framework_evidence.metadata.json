@@ -1,0 +1,16 @@
+{
+  "config": {
+    "sources": [
+      "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml"
+    ],
+    "method": "official HTML title and named YAML IDs"
+  },
+  "seed": null,
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
+  "git_dirty": true,
+  "source_sha256": "f7aa28010dbf9d1c00c3fd6e056050c9c653e8b5e8c8f1dc23bcbab15695ee71",
+  "artifact_sha256": {
+    "results\\tables\\m15_framework_evidence.json": "26a05fb2ca1d8cf4ccc96d5e8b4463cab756f7f80389f1c72fa28bbf0da258f5"
+  }
+}

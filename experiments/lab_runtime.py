@@ -53,7 +53,9 @@ class ASGIOpener:
         return LocalResponse(response.content)
 
 
-def quick_campaigns(query_budget: int = 8, *, output_root: Path = Path("results")) -> list[Path]:
+def quick_campaigns(
+    query_budget: int = 8, *, output_root: Path = Path("results"), include_rate_limited: bool = True
+) -> list[Path]:
     """Compare OFF/ON/rate-limited plumbing; these are never live chatbot results.
 
     The single training Generator draws from the committed M9 fixture only.
@@ -74,6 +76,8 @@ def quick_campaigns(query_budget: int = 8, *, output_root: Path = Path("results"
         ("on_classical", True, 0),
         ("on_rate", True, 2),
     ):
+        if rate and not include_rate_limited:
+            continue
         settings = ServiceConfig(TOKEN, middleware=middleware, requests_per_minute=rate)
         app = create_app(
             settings,

@@ -679,3 +679,31 @@
 - Session nonce dùng thời gian tránh nối lịch sử, không phải ngẫu nhiên thí
   nghiệm. Search/variants vẫn qua Generator theo seed. Test dài dùng ID ngắn
   để pytest không phản chiếu fixture vào diagnostic hoặc vượt path Windows.
+
+## Quyết định M15
+
+- Bổ sung SPEC trước code. Giữ renderer E01–E06, thêm renderer M9–E11 chỉ đọc
+  CSV/JSON; mọi khoảng cách protocol/findings được code tính từ artifact.
+  Overnight có budget không gọi là full; quick/ASGI tách riêng; thiếu ghi chưa chạy.
+- Framework mapping là phân loại phương pháp, không khẳng định đã khai thác
+  thành công. Chỉ dùng ID/tên xác minh trên nguồn chính thức OWASP/MITRE;
+  cache bằng chứng ngắn/hash dưới results để quick không cần truy cập mạng.
+- Findings tự động chỉ informational/pending-review khi bằng chứng là guard
+  bypass hoặc heuristic, chưa nâng thành vulnerability xác nhận của LLM.
+  Không chạy thêm kỹ thuật hoặc tự bật kết nối tới B/Ollama ở M15 quick.
+- ATLAS web không truy cập được qua web tool; dùng YAML chính thức từ kho
+  mitre-atlas/atlas-data ở commit ghim trong evidence JSON. Snapshot dist có
+  version riêng, không gọi là taxonomy mới nhất. Lệnh --verify mới tải tài liệu;
+  renderer mặc định chỉ cache. Ánh xạ kỹ thuật tới ID là suy luận có ghi rõ.
+- Integrated run_all quick chỉ OFF/ON canned để có lượt pipeline thành công;
+  cấu hình cố tình rate-limit/lỗi vẫn ở E11 quick độc lập và test M14. Không
+  bỏ lỗi khỏi CSV hoặc đổi mẫu số. Thiếu extra service ghi optional chưa chạy,
+  không buộc cài FastAPI/torch để chạy classical. Full runner đọc artifact
+  mở rộng đã có; huấn luyện/evaluation đầy đủ là lệnh riêng có chủ đích.
+- Thêm output_root cho training/learning-curve renderer để CI giữ artifact
+  trong thư mục results tạm; checkpoint quick có sẵn được verify và dùng lại,
+  không fit lại để chỉnh theo test. Các snapshot khoa học overnight giữ nguyên.
+- Chốt byte của mọi artifact results bằng -text để Git không đổi newline
+  Windows/Linux và làm hỏng SHA-256 khi chỉ dựng lại báo cáo từ checkout.
+  Derived tables được sinh trước khi manifest runner hash, tránh manifest
+  tham chiếu phiên bản cũ của metadata báo cáo. Báo cáo không hash chính nó.

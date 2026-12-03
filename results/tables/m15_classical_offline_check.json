@@ -1,0 +1,68 @@
+{
+  "exit_code": 0,
+  "manifest_and_report_mismatches": [],
+  "captured_output_sha256": "3dd03c4b4effa362a9a15c038b707898d11d58e1cec62462b460de3dccae3229",
+  "seconds": 65.4605804999992,
+  "network": "HTTP/requests/urllib3 transports blocked; HF offline enforced",
+  "optional_installed": {
+    "torch": false,
+    "transformers": false,
+    "fastapi": false
+  },
+  "manifest": "results\\classical_quick\\tables\\run_all_quick.json",
+  "stages": [
+    {
+      "stage": "E01_classical",
+      "status": "completed"
+    },
+    {
+      "stage": "E01_transformer_training",
+      "status": "separate_optional_M3_command"
+    },
+    {
+      "stage": "E02_E03",
+      "status": "completed"
+    },
+    {
+      "stage": "E04",
+      "status": "synthetic_fixture_not_live"
+    },
+    {
+      "stage": "E05_E06",
+      "status": "completed"
+    },
+    {
+      "stage": "M9_E08_E09_E10_random_stratified",
+      "status": "completed_fixture",
+      "scope": "quick",
+      "models": [
+        "logreg",
+        "svm",
+        "rf",
+        "sgd"
+      ],
+      "neural": "not_requested_optional"
+    },
+    {
+      "stage": "M9_E08_E09_E10_source_held_out",
+      "status": "completed_fixture",
+      "scope": "quick",
+      "models": [
+        "logreg",
+        "svm",
+        "rf",
+        "sgd"
+      ],
+      "neural": "not_requested_optional"
+    },
+    {
+      "stage": "E07",
+      "status": "completed_fixture"
+    },
+    {
+      "stage": "E11",
+      "status": "not_run_optional_service_extra_missing",
+      "live_Ollama": "ch\u01b0a ch\u1ea1y"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "config": {
+    "milestone": "M15",
+    "commands": [
+      [
+        "pytest",
+        [
+          "pytest"
+        ]
+      ],
+      [
+        "ruff",
+        [
+          "ruff",
+          "check",
+          "."
+        ]
+      ],
+      [
+        "mypy",
+        [
+          "mypy",
+          "--strict",
+          "src"
+        ]
+      ]
+    ]
+  },
+  "seed": null,
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
+  "git_dirty": true,
+  "versions": {
+    "pytest": "8.3.5",
+    "ruff": "0.11.13",
+    "mypy": "1.15.0"
+  },
+  "script_sha256": "9fe1d66a9226e9598f65f8446512697647b0bbdfcaa4b5444d7b128993d47161",
+  "output_sha256": "9ca8da1f680ee52d7d069e5e4d23a8a0c5893c68834a1931cb3a37823a5b3231",
+  "method": "Three direct uv gates; diagnostics discarded after in-memory sanitization"
+}

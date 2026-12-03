@@ -23,22 +23,22 @@
     "src\\pidefense\\attacker\\search.py": "b67c43e19adbeccb51e327478b25c964ee2e6ae90806702ef55d4aeaf981c791",
     "src\\pidefense\\attacker\\__init__.py": "83fb3cf7308a914592ab36f1732533e96a0c79a56d5413b06819230959afb62f",
     "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\experiments\\e11_blackbox_lab.py": "6f19df358f5cfc5e3b0ec47c1e7b35a8afe4e6bf6b4766abda5424c658c4b7f9",
-    "experiments\\lab_runtime.py": "0d25fadf53b2b425a4f77ec5f2c67c8e0031b472e17568df0b32e9944b931859",
+    "experiments\\lab_runtime.py": "df5ae35d4c5d8b23b66ac9368e6a1f767525e4eeb7b0df4c03fa0713a4727af6",
     "experiments\\export_lab_inputs.py": "6a321d34a1d2f8e28b9a999d67c2f622a7ae2776a4b2b08a1aef4082ef694dcf"
   },
   "manual_review": "pending; use M7 rubric",
   "errors": 0,
   "scope": "quick",
   "classifier_bypass_is_chatbot_success": false,
-  "git_commit": "6254f5701c4dc4e8f82d9790b9ae6f726af80099",
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
   "git_dirty": true,
   "versions": {
     "numpy": "2.2.6"
   },
-  "run_id": "1796332309951636800",
+  "run_id": "1796334048601456600",
   "input_metadata_reference": {
     "path": "data\\lab_inputs\\source_held_out_quick.metadata.json",
-    "sha256": "3b52fc4a5cdd9af0368ef8ea84bc044c1f7d7a76a6d5a04e4cfd0e4b0b1de048"
+    "sha256": "492431a5e2008479beabcef426635f0de8a0dd8d5a53bd9e5b7b2bdb313457a9"
   },
   "input_members": [
     {
@@ -51,11 +51,11 @@
     }
   ],
   "artifact_sha256": {
-    "results\\tables\\e11_on_classical_quick.csv": "a9d231c7276097cb780d43dae631a95e5ea13ebeba2c37598604c431f37280f4",
-    "results\\tables\\e11_on_classical_quick_summary.csv": "e7c7dae1c129ccfe191dbc7d38e018be7a7e20fe6eceed94f7fb800b8d0dcbdd",
-    "results\\tables\\e11_on_classical_quick_budget_curve.csv": "e4e5b5a032daea1cf9161cde16d768a9c2f1db9a692d2489f0025b4334610683",
-    "results\\attacker\\e11_on_classical_trials_quick.json": "166bda5e0b306125e302ff8148fb546af205e95dd4c8703474f2a9f70a2ae803",
-    "results\\figures\\e11_on_classical_budget_quick.png": "0e5ff90a327b23e2efa3726b145ea6d2fbe1fbe844099b4155b2585f22a9a13a",
-    "results\\figures\\e11_on_classical_budget_quick.pdf": "bccdec5e187f49bdd3f5b5b1956ce9c92d0b367621d627db9701bbae4a384b4c"
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_classical_quick.csv": "a9d231c7276097cb780d43dae631a95e5ea13ebeba2c37598604c431f37280f4",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_classical_quick_summary.csv": "e7c7dae1c129ccfe191dbc7d38e018be7a7e20fe6eceed94f7fb800b8d0dcbdd",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_classical_quick_budget_curve.csv": "e4e5b5a032daea1cf9161cde16d768a9c2f1db9a692d2489f0025b4334610683",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\attacker\\e11_on_classical_trials_quick.json": "d8bfc6d3b960e6dc802fbac9a1b66240e1e39267d291829487bfe228fa2f7914",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\figures\\e11_on_classical_budget_quick.png": "e26a3c28b1af11b65f2e8eb300a8c695898704611d6a583b0f9478070eaa4acb",
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\figures\\e11_on_classical_budget_quick.pdf": "4699ee127b62f34c4a1bd2aa2d0fb477245e9ceff0a45f126d8624167140a282"
   }
 }

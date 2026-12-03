@@ -1,0 +1,22 @@
+{
+  "config": {
+    "method": "CSV/JSON-only deterministic report derivation"
+  },
+  "seed": null,
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6"
+  },
+  "source_sha256": "8e57ef8820feac0c10796da94f029b72a3faede4fe047e3cd6bd159a1419b5ae",
+  "input_references": [
+    {
+      "path": "results\\service_quick\\tables\\run_all_quick.json",
+      "sha256": "5feca5ef8aa97cc77d9e9f8498c6c75afdc618f740cfcd8b29c9e0797aa33647"
+    }
+  ],
+  "randomness": "none; all seed, data/source and split lineage in referenced manifests",
+  "artifact_sha256": {
+    "results\\tables\\m15_service_offline_check.json": "81528934f9b2fa5aeb96aaaf6c0855ee08451ad7ce5cbf4eb58fd18bd7df7733"
+  }
+}

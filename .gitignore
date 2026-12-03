@@ -109,6 +109,8 @@ results/e10/*
 !results/e10/*_evaluation_variants_*.json
 !results/tables/m13_*.json
 !results/tables/m14_*.json
+!results/tables/m15_*.json
+!results/tables/m15_*.csv
 !results/tables/e11_*.csv
 !results/tables/e11_*.json
 !results/figures/e11_*.png

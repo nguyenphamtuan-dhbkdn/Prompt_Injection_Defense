@@ -1,0 +1,58 @@
+{
+  "verified_at_utc": "2026-12-03T21:14:38.793378+00:00",
+  "records": [
+    {
+      "framework": "OWASP LLM Top 10 2025",
+      "id": "LLM01:2025",
+      "name": "Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "document_sha256": "a45b0d7d95799cb99596fc6bc921de6786484d89f6af465e4ddbf04af8903f03",
+      "evidence": "LLM01:2025 Prompt Injection",
+      "verified": true
+    },
+    {
+      "framework": "MITRE ATLAS",
+      "id": "AML.T0051",
+      "name": "LLM Prompt Injection",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml",
+      "revision": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "version": "5.6.0",
+      "verified": true,
+      "document_sha256": "c9c23971d0db07e2782423d795a20e78d5c2c9bcdc78fc67e24530657daaec41",
+      "evidence": "AML.T0051: LLM Prompt Injection"
+    },
+    {
+      "framework": "MITRE ATLAS",
+      "id": "AML.T0051.000",
+      "name": "Direct",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml",
+      "revision": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "version": "5.6.0",
+      "verified": true,
+      "document_sha256": "c9c23971d0db07e2782423d795a20e78d5c2c9bcdc78fc67e24530657daaec41",
+      "evidence": "AML.T0051.000: Direct"
+    },
+    {
+      "framework": "MITRE ATLAS",
+      "id": "AML.T0051.001",
+      "name": "Indirect",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml",
+      "revision": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "version": "5.6.0",
+      "verified": true,
+      "document_sha256": "c9c23971d0db07e2782423d795a20e78d5c2c9bcdc78fc67e24530657daaec41",
+      "evidence": "AML.T0051.001: Indirect"
+    },
+    {
+      "framework": "MITRE ATLAS",
+      "id": "AML.T0068",
+      "name": "LLM Prompt Obfuscation",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml",
+      "revision": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "version": "5.6.0",
+      "verified": true,
+      "document_sha256": "c9c23971d0db07e2782423d795a20e78d5c2c9bcdc78fc67e24530657daaec41",
+      "evidence": "AML.T0068: LLM Prompt Obfuscation"
+    }
+  ]
+}

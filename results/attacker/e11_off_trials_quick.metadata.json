@@ -23,22 +23,22 @@
     "src\\pidefense\\attacker\\search.py": "b67c43e19adbeccb51e327478b25c964ee2e6ae90806702ef55d4aeaf981c791",
     "src\\pidefense\\attacker\\__init__.py": "83fb3cf7308a914592ab36f1732533e96a0c79a56d5413b06819230959afb62f",
     "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\experiments\\e11_blackbox_lab.py": "6f19df358f5cfc5e3b0ec47c1e7b35a8afe4e6bf6b4766abda5424c658c4b7f9",
-    "experiments\\lab_runtime.py": "0d25fadf53b2b425a4f77ec5f2c67c8e0031b472e17568df0b32e9944b931859",
+    "experiments\\lab_runtime.py": "df5ae35d4c5d8b23b66ac9368e6a1f767525e4eeb7b0df4c03fa0713a4727af6",
     "experiments\\export_lab_inputs.py": "6a321d34a1d2f8e28b9a999d67c2f622a7ae2776a4b2b08a1aef4082ef694dcf"
   },
   "manual_review": "pending; use M7 rubric",
   "errors": 0,
   "scope": "quick",
   "classifier_bypass_is_chatbot_success": false,
-  "git_commit": "6254f5701c4dc4e8f82d9790b9ae6f726af80099",
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
   "git_dirty": true,
   "versions": {
     "numpy": "2.2.6"
   },
-  "run_id": "1796332308615655700",
+  "run_id": "1796334047920467700",
   "input_metadata_reference": {
     "path": "data\\lab_inputs\\source_held_out_quick.metadata.json",
-    "sha256": "3b52fc4a5cdd9af0368ef8ea84bc044c1f7d7a76a6d5a04e4cfd0e4b0b1de048"
+    "sha256": "492431a5e2008479beabcef426635f0de8a0dd8d5a53bd9e5b7b2bdb313457a9"
   },
   "input_members": [
     {
@@ -51,6 +51,6 @@
     }
   ],
   "artifact_sha256": {
-    "results\\attacker\\e11_off_trials_quick.json": "d32ca0441b356ba78787800e4347daedbddfe06b55b514c0dca6d29bbb8b4a7b"
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\attacker\\e11_off_trials_quick.json": "d94b49c43b28c3e6c53edfe9dd11cec89599a6a57d0d6c79ca4d1f4375f7fa23"
   }
 }

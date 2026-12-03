@@ -1,0 +1,42 @@
+{
+  "config": {
+    "method": "CSV/JSON-only deterministic report derivation"
+  },
+  "seed": null,
+  "git_commit": "37d07b17b8a45e659fb54f10db11464293022fcd",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6"
+  },
+  "source_sha256": "8e57ef8820feac0c10796da94f029b72a3faede4fe047e3cd6bd159a1419b5ae",
+  "input_references": [
+    {
+      "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_off_quick.csv",
+      "sha256": "e0ee52c17ea2acb1a534d15ba4ee46a89b1e2acf3c6e80b07cc152a2f9d4752d"
+    },
+    {
+      "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_off_quick.metadata.json",
+      "sha256": "2a9aab0d47dfcb0d0e744fa05149f462992c3c55beb128761ad6dc463bbf62c4"
+    },
+    {
+      "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_classical_quick.csv",
+      "sha256": "a9d231c7276097cb780d43dae631a95e5ea13ebeba2c37598604c431f37280f4"
+    },
+    {
+      "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_classical_quick.metadata.json",
+      "sha256": "6067d831985efb0e817921ce4c6172c47e31398a3e3ef338ebda20338153dd13"
+    },
+    {
+      "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_rate_quick.csv",
+      "sha256": "2084f17bd9187b4fc264476c5e6221acd5f184fe18b8436ab4e11391734a17b3"
+    },
+    {
+      "path": "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\e11_on_rate_quick.metadata.json",
+      "sha256": "f3c66adb12b16373274ca59cf8e8f89aa7645b3c620baffa0c32226a6c1dc832"
+    }
+  ],
+  "randomness": "none; all seed, data/source and split lineage in referenced manifests",
+  "artifact_sha256": {
+    "C:\\Users\\Tuan\\learn\\Prompt_Injection_Defense\\results\\tables\\m15_findings.json": "adefc0ae8cf17c0ad1af6ca9ae99fe42f3f20f96a0f8387fca17dbc0cbb08814"
+  }
+}

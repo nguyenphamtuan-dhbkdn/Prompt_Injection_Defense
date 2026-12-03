@@ -326,6 +326,26 @@ hai VM chưa chạy ghi rõ lý do/lệnh thủ công; không tấn công dịch
 
 ---
 
+### M15 — Báo cáo tổng hợp và tái lập end-to-end
+
+**Mục tiêu:** báo cáo tiếng Việt tự lắp từ CSV/JSON M9–E11, trung thực về
+ngân sách, fixture và phần thiếu; giữ E01–E06 tương thích.
+**Việc cần làm:** mở rộng report.py/run_all.py; quick offline không bắt buộc
+torch/service; thống kê dữ liệu, loss/learning curves, so sánh hai protocol,
+length/source diagnostics, E10/E11. Findings chỉ ID/hash, tiêu chí severity,
+điều kiện tái hiện và khuyến nghị; heuristic luôn chờ review. Ánh xạ từng họ
+kỹ thuật tới OWASP LLM Top 10/MITRE ATLAS chỉ từ nguồn chính thức đã xác minh,
+không xác minh được thì cần kiểm tra. README sơ đồ/lệnh PowerShell/danh mục
+experiment. Báo cáo giới hạn về nguồn/nhãn, compute budget, phi3:mini,
+classifier flip khác chatbot success, topology và rủi ro còn lại.
+**Test:** report chỉ đọc CSV/JSON đã lưu, phát hiện hash sai; không metric
+hard-code; quick không kết nối mạng; ID khung có chứng cứ chính thức hoặc trống.
+**Acceptance:** ba gate pass và coverage tổng đạt yêu cầu, commit riêng;
+docs/bao_cao.md sinh từ code; docs/OVERNIGHT_REPORT.md tổng hợp gate JSON,
+commit, ngân sách thực, phần chưa chạy và lệnh thủ công, có commit riêng.
+
+---
+
 ## 6. Key interfaces (guidance; keep names stable)
 
 ```python

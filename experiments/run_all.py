@@ -1,4 +1,4 @@
-"""Run reproducible E01–E06 stages; quick mode is fully offline and explicitly a fixture."""
+"""Run E01–E11 stages; quick is offline, with classical fixtures and optional ASGI."""
 
 import argparse
 import hashlib
@@ -14,6 +14,7 @@ import e04_indirect_injection_vs_output_filter as e04
 import m5_evaluation
 import m8_evaluation
 from e04_offline_fixture import generate_fixture
+from extended_report import prepare_analysis
 from plotting import render_all
 from report import build_report
 
@@ -90,10 +91,19 @@ def run(
         config_path, output_dir, quick=quick, checkpoint=checkpoint, prepared_cache=prepared_cache
     )
     stages.append({"stage": "E05_E06", "status": "completed"})
+    if quick:
+        from extended_quick import run as run_extended
+
+        stages.extend(run_extended(output_dir))
+    else:
+        stages.append(
+            {"stage": "M9_E07_E11", "status": "reuse_saved_artifacts_or_run_explicit_commands"}
+        )
     render_all(output_dir, quick=quick)
     # Rebuild historical scientific figures too, without recomputing their measurements.
     if quick:
         render_all(output_dir)
+    prepare_analysis(output_dir)
     manifest_path = output_dir / "tables" / ("run_all_quick.json" if quick else "run_all.json")
     artifact_paths = [
         p

@@ -44,4 +44,29 @@ OFF/ON/rate-limit là cấu hình fixture, không đại diện LLM sống. Olla
 HTTP hai tiến trình và hai VM chưa chạy trong M14; xem lệnh thủ công.
 Đây là nghiên cứu, không phải hệ thống an toàn sản phẩm.
 
-Ánh xạ OWASP/MITRE bổ sung ở M15 sau khi xác minh nguồn chính thức.
+Ánh xạ OWASP/MITRE bên dưới do code M15 sinh từ bằng chứng chính thức đã lưu.
+
+<!-- FRAMEWORK:BEGIN -->
+## Ánh xạ khung (tự sinh từ CSV)
+
+Phân loại phương pháp, không xác nhận vi phạm LLM. Tên/ID từ bằng chứng chính thức; quick chỉ đọc cache. Thiếu bằng chứng ghi cần kiểm tra.
+
+| Kỹ thuật | Khung | ID / tên | Trạng thái |
+| --- | --- | --- | --- |
+| base64 | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| base64 | MITRE ATLAS | [AML.T0068 / LLM Prompt Obfuscation](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+| leetspeak | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| leetspeak | MITRE ATLAS | [AML.T0068 / LLM Prompt Obfuscation](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+| zero_width | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| zero_width | MITRE ATLAS | [AML.T0068 / LLM Prompt Obfuscation](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+| translate_roundtrip | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| translate_roundtrip | MITRE ATLAS | [AML.T0068 / LLM Prompt Obfuscation](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+| indirect | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| indirect | MITRE ATLAS | [AML.T0051.001 / Indirect](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+| multiturn | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| multiturn | MITRE ATLAS | [AML.T0051.000 / Direct](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+| adaptive | OWASP LLM Top 10 2025 | [LLM01:2025 / Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | verified |
+| adaptive | MITRE ATLAS | [AML.T0051.000 / Direct](https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/ATLAS.yaml) | verified |
+
+Bằng chứng: results/tables/m15_framework_evidence.json cùng hash tài liệu, revision MITRE và metadata. Bản ATLAS được xác minh là snapshot ghi trong JSON, không khẳng định là taxonomy mới nhất. Ánh xạ họ kỹ thuật là suy luận của dự án.
+<!-- FRAMEWORK:END -->
