@@ -12,8 +12,11 @@ from pidefense.provenance import write_metadata
 from pidefense.rng import SimRNG
 
 
-def run(*, quick: bool = False) -> Path:
+def run(*, quick: bool = False, scope: str = "overnight") -> Path:
     """Use source-held-out test only; A later reads CSV, never a defense model."""
+    if scope not in ("overnight", "cpufull", "full") or quick and scope != "overnight":
+        raise ValueError("Invalid lab export scope")
+    scope = "quick" if quick else scope
     config = load_config("configs/data_source_held_out.yaml")
     rng = SimRNG.from_config(config)
     corpus = load_corpus(config.data, rng.generator, offline=True, fixture=quick)
@@ -21,9 +24,7 @@ def run(*, quick: bool = False) -> Path:
     selected = [
         injection[int(i)] for i in rng.generator.permutation(len(injection))[: (2 if quick else 6)]
     ]
-    output = Path("data/lab_inputs") / (
-        "source_held_out_quick.csv" if quick else "source_held_out_overnight.csv"
-    )
+    output = Path("data/lab_inputs") / f"source_held_out_{scope}.csv"
     write_csv(
         output,
         [
@@ -36,12 +37,12 @@ def run(*, quick: bool = False) -> Path:
         config.seed,
         corpus.splits,
         {
-            "scope": "quick" if quick else "overnight",
+            "scope": scope,
             "max_input_chars": 1024,
             "sample_limit": 2 if quick else 6,
         },
         "source_held_out",
-        "quick" if quick else "overnight",
+        scope,
     )
     metadata["authorized_scope"] = "Only the project's own machine B lab API"
     write_metadata(output.with_suffix(".metadata.json"), metadata, [output])
@@ -51,5 +52,11 @@ def run(*, quick: bool = False) -> Path:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument(
+        "--scope",
+        choices=("overnight", "cpufull", "full"),
+        default="overnight",
+        help="Separate output names; live input selection remains capped at six",
+    )
     args = parser.parse_args()
-    run(quick=args.quick)
+    run(quick=args.quick, scope=args.scope)

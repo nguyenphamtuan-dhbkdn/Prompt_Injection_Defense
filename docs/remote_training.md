@@ -1,5 +1,9 @@
 # Huấn luyện trên Colab/Kaggle
 
+Với máy Windows CPU 8 GB, dùng [sổ tay B1–B7](RUNBOOK.md) và notebook
+[Colab](../notebooks/colab_train_transformers.ipynb). Sổ tay có các bước chuyển
+ZIP, đối chiếu metadata và đánh giá bằng checkpoint đã xác minh.
+
 Lượt overnight trên máy hiện tại dùng PyTorch CPU và budget trong
 `configs/compute_overnight.yaml`; không gọi đó là full training. Xem metadata
 checkpoint để biết tập train/validation thực dùng. Số liệu test chỉ sinh bởi E09.
@@ -25,7 +29,8 @@ uv run --extra transformer python experiments/train_remote.py --models textcnn d
 
 `--full` bỏ giới hạn số hàng train/val; epoch/token/batch lấy từ cấu hình model.
 Sửa YAML để nghiên cứu hyperparameter, chọn trên validation và giữ nguyên test.
-CUDA/AMP chỉ dùng khi có backend phù hợp; mixed precision là opt-in qua YAML.
+CUDA/AMP chỉ dùng khi có backend phù hợp; runner hiện bật mixed precision cho
+encoder trong scope full/pilot và ghi trạng thái thực dùng trong compute_budget.
 Không cam kết bitwise giữa GPU/phần mềm khác nhau. Không chỉnh theo kết quả test.
 
 Chép nguyên `results/models/<protocol>/full/<model>/` về máy local, gồm model,

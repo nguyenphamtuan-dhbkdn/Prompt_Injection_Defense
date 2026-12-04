@@ -714,3 +714,11 @@
 - M10 dùng `cpufull` cho CPU, `pilot` cho đo thử GPU và `full` cho bốn cặp encoder–split. Hậu tố nằm trong tên bảng/hình; checkpoint tách theo thư mục scope. ZIP mã dùng commit ở comment của git archive. Trạng thái dirty sau giải nén là unknown; metadata lưu thêm hash mã chạy thực tế.
 - E07 dùng log CPUFULL/FULL, E08/E10 dùng giao thức tự fit FULL. E09 CPUFULL yêu cầu cả hai checkpoint encoder FULL đúng split cùng các họ CPUFULL; ngưỡng từ validation, test đầy đủ, bootstrap phân tầng percentile 95%. `--checkpoint` được lặp trên cùng một invocation để giữ đối chứng paired. Report CPUFULL đặt tên riêng cho cả Markdown và các bảng tổng hợp dẫn xuất.
 - Checklist dùng thành viên M9 local và verifier của E09, so lại cả config model, ngân sách, hash file và liên kết log–checkpoint. Kiểm Ollama chỉ đọc version trên địa chỉ loopback cố định. Evidence E11 có fixture flag, hash và số completed; topology/backend thật và verdict cần đối chiếu riêng.
+
+
+## Hoàn thiện hướng dẫn vận hành lab sau Colab
+
+- B4 dùng API của chính dự án, Ollama loopback, bốn cấu hình khởi động độc lập và cùng bộ đầu vào/query budget. ON-neural mặc định chọn TextCNN để giảm RAM trên máy CPU; encoder có thể chọn qua checkpoint đã xác minh.
+- Export lab và E11 thêm --scope cpufull|full|overnight để đặt tên đầu ra riêng. Phạm vi chọn mẫu lab vẫn bị chặn ở số mẫu/ký tự hiện có, metadata giữ số mẫu thực và query budget. cpufull xác định lượt chạy/checkpoint, không tuyên bố lab bao phủ toàn bộ corpus.
+- Mỗi lượt lab dùng tag thời gian, metadata bổ sung digest backend và hash YAML dịch vụ. Các override CLI được ghi qua cấu hình target. B4 trước đây chỉ mô tả health check; nay bổ sung các lệnh E11 cùng cách kết thúc B trước lượt tiếp theo.
+- B2 đã được kiểm tra riêng từ bốn ZIP Colab và SHA do người vận hành cung cấp. ZIP vẫn chưa nhập vào thư mục checkpoint chuẩn, trạng thái B1/E07–E11 cần đọc bằng checklist khi người vận hành báo hoàn thành.

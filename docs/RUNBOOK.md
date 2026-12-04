@@ -1,6 +1,6 @@
 # Sổ tay chạy đầy đủ trên Windows và Colab
 
-Chạy PowerShell từ gốc repo. **Bắt đầu ở B1 và dừng sau mỗi bước để kiểm kết quả.** Khi báo “xong bước Bx”, gửi đầu ra checklist, hậu tố và lỗi đã lược bỏ dữ liệu nếu có. Giữ corpus và transcript trên máy. Mọi thời gian dưới đây là **chưa đo** cho đến khi có log từ đúng phần cứng và ngân sách. Các số epoch, cây, batch dưới đây là cấu hình yêu cầu.
+Chạy PowerShell từ gốc repo. **Bắt đầu ở B1 và dừng sau mỗi bước để kiểm kết quả.** Khi báo “xong bước Bx”, gửi đầu ra checklist, hậu tố và lỗi đã lược bỏ dữ liệu nếu có. Giữ corpus và transcript trên máy. Thời gian lấy từ log chạy thử của đúng phần cứng và ngân sách; bước chưa có phép đo ghi **chưa đo**. Các số epoch, cây, batch dưới đây là cấu hình yêu cầu.
 
 ## B1 · Máy tôi · Huấn luyện CPU trên toàn bộ train/validation
 
@@ -46,9 +46,11 @@ git archive --format=zip -o "$env:TEMP/pidef-source.zip" HEAD README.md pyprojec
 3. Chạy ô **Đo thử** trước. Mỗi encoder dùng một epoch, 2.000 mẫu train, 256 mẫu validation ở random_stratified. Tải hai ZIP `*_pilot.zip`. CSV có `seconds` là thời gian tích lũy của vòng train/validation. Thời gian tải, tạo cache và ghi ZIP nằm ngoài phép đo.
 4. Chạy lần lượt bốn ô **Full**. Mỗi ô chạy một mô hình trên một split, ba epoch trên toàn bộ train/val. Mỗi epoch ghi một dòng loss và in validation loss. Kiểm `mixed_precision_used` và `device` trong metadata. Sau mỗi ô, chờ tải xong `<split>_<model>_full.zip` và giữ SHA-256 hiển thị cạnh nó. Mỗi ZIP chỉ chứa checkpoint, tokenizer, training log và metadata. Trọng số nguyên vẹn quyết định kích thước tối thiểu.
 
-**Đầu ra và kiểm tra.** Trong Colab, `results/models/<split>/full/<model>/` và `results/tables/m10_<split>_<model>_training_log_full.*`. Trên máy, giữ bốn ZIP full trong Downloads. Đối chiếu tên, dung lượng và SHA bằng `Get-FileHash -Algorithm SHA256` với đường dẫn từng ZIP. B3 sẽ xác minh lại bằng tham chiếu M9 local.
+**Đầu ra và kiểm tra.** Trong Colab, `results/models/<split>/full/<model>/` và `results/tables/m10_<split>_<model>_training_log_full.*`. Trên máy, giữ bốn ZIP full trong results hoặc Downloads. Đối chiếu tên, dung lượng và SHA bằng `Get-FileHash -Algorithm SHA256` với đường dẫn từng ZIP. B3 sẽ xác minh lại bằng tham chiếu M9 local.
 
-**Khi có lỗi.** CUDA chưa hoạt động thì dừng trước pilot, chọn lại runtime và kiểm cả hai ô GPU. Mất mạng ở ô cache thì chạy lại chính ô đó. Colab ngắt giữa hai lần fit thì giữ ZIP đã tải, tạo lại môi trường cùng commit, rồi chạy lại ô của cặp còn thiếu sau khi đã có pilot. Mất phiên giữa một lần fit phải chạy lại cặp đó từ đầu. Nếu ZIP còn trong Files của cùng phiên, tải lại trực tiếp. **Gửi lại:** tên/SHA các ZIP, giây pilot từng encoder, GPU, số epoch và cờ fp16. **Thời gian:** chưa đo.
+**Khi có lỗi.** CUDA chưa hoạt động thì dừng trước pilot, chọn lại runtime và kiểm cả hai ô GPU. Mất mạng ở ô cache thì chạy lại chính ô đó. Colab ngắt giữa hai lần fit thì giữ ZIP đã tải, tạo lại môi trường cùng commit, rồi chạy lại ô của cặp còn thiếu sau khi đã có pilot. Mất phiên giữa một lần fit phải chạy lại cặp đó từ đầu. Nếu ZIP còn trong Files của cùng phiên, tải lại trực tiếp. **Gửi lại:** tên/SHA các ZIP, giây pilot từng encoder, GPU, số epoch và cờ fp16.
+
+**Thời gian thử đã đo.** distilbert 18.915 giây; bert 36.012 giây. Mỗi phép đo lấy trực tiếp cột seconds của log một epoch trong results/random_stratified_<model>_pilot.zip, cùng metadata/hash do train_models.py sinh. Đây là thời gian vòng train/validation trên GPU Colab của lượt thử, thời gian tải/cài và các máy khác chưa đo.
 
 ## B3 · Máy tôi · Nhập checkpoint, chạy E07–E10 và dựng báo cáo
 
@@ -58,6 +60,8 @@ Chỉ giải nén ZIP full do chính bạn vừa tạo. Đối chiếu từng ha
 foreach ($split in 'random_stratified','source_held_out') {
     foreach ($model in 'distilbert','bert') {
         $zip = Join-Path "$env:USERPROFILE/Downloads" ("${split}_${model}_full.zip")
+        $localZip = Join-Path 'results' ([IO.Path]::GetFileName($zip))
+        if (Test-Path $localZip) { $zip = $localZip }
         $expected = (Read-Host "SHA-256 từ Colab cho $split / $model").Trim()
         if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'Sai hash ZIP' }
         $log = "results/tables/m10_${split}_${model}_training_log_full"
@@ -96,70 +100,114 @@ uv run python experiments/report.py --cpufull
 
 **Khi có lỗi.** Sai split/config/hash thì giữ nguyên checkpoint và cache, đối chiếu commit, revision, protocol và SHA ZIP. Tải lại ZIP lỗi hoặc huấn luyện lại đúng cặp. E09 từ chối cache dự đoán khác ID/trọng số. Giữ lượt cũ riêng để đối chiếu trước khi tạo lượt mới. E08–E10 có thể vượt RAM, nhất là E10 khi giữ nhiều biến thể. Nếu vẫn lỗi khi chạy riêng, dùng máy RAM lớn hơn với cùng commit/cấu hình và ghi phần cứng thực tế. **Gửi lại:** checklist B3, tên báo cáo, bảng E09 tổng hợp và sidecar tương ứng. **Thời gian:** chưa đo.
 
-## B4 · Máy tôi hoặc máy B · Kiểm tra Ollama và dịch vụ phòng thủ
+## B4 · Máy tôi hoặc máy B · Ollama loopback và E11 live
 
-Dừng huấn luyện. Cài Ollama cho Windows theo tài liệu chính thức. Sau khi cài, kiểm tra `ollama --help`, `ollama serve --help` và `ollama pull --help` trên B. CLI Ollama trên máy đích **cần kiểm tra**. Đóng Ollama trong khay hệ thống trước khi khởi động một server riêng. [Cài Ollama trên Windows](https://docs.ollama.com/windows)
+Dừng huấn luyện trước khi mở Ollama. Dùng ba terminal riêng cho Ollama, API B và client A. Với một máy, ghi topology **hai tiến trình cùng host** cho client/API. Cài Ollama trên Windows từ tài liệu chính thức, rồi kiểm `ollama --help`, `ollama serve --help` và `ollama pull --help`. CLI trên máy đích **cần kiểm tra**. [Cài Ollama trên Windows](https://docs.ollama.com/windows)
+
+**Terminal Ollama trên B.** Thoát Ollama ở khay hệ thống trước khi mở server riêng.
 
 ```powershell
 $env:OLLAMA_HOST = '127.0.0.1:11434'
 ollama serve
 ```
 
-Terminal thứ hai trên B, dùng cùng giá trị `OLLAMA_HOST`. Nếu thiếu mạng, giữ trạng thái chưa tải model. Nếu cổng bận, xem lại tiến trình Ollama đang chạy trước khi thử lại.
+**Terminal B tại gốc repo.** Kiểm listener và lấy model. Sau khi tải, giữ terminal Ollama chạy.
 
 ```powershell
 $env:OLLAMA_HOST = '127.0.0.1:11434'
 Get-NetTCPConnection -LocalPort 11434 -State Listen | Select-Object LocalAddress,LocalPort
 ollama pull phi3:mini
+if ($LASTEXITCODE) { throw 'Chưa tải được model' }
 uv run python experiments/check_progress.py
 ```
 
-Chỉ tiếp tục khi địa chỉ lắng nghe là loopback. Nếu `phi3:mini` vượt RAM, có thể dùng `ollama pull qwen2.5:0.5b` và đặt `ollama_model: qwen2.5:0.5b` trong bản sao cấu hình dịch vụ bên dưới. Lưu tên, digest model thực và hash cấu hình riêng. [Model nhỏ trong thư viện Ollama](https://ollama.com/library/qwen2.5:0.5b)
+Listener phải là loopback. Nếu `phi3:mini` vượt RAM, tải model nhỏ bằng `ollama pull qwen2.5:0.5b`, rồi đặt `$backend = 'qwen2.5:0.5b'` trong khối cấu hình B bên dưới. Mỗi lần đổi backend, chạy lại toàn bộ đối chứng trên backend đó để giữ điều kiện so sánh. Metadata lấy tên và digest thật từ Ollama. [Model nhỏ của Ollama](https://ollama.com/library/qwen2.5:0.5b)
+
+**Máy tôi, trước các lượt live.** Xuất bộ đầu vào một lần bằng scope riêng. Bộ E11 này giữ chính sách chọn tối đa sáu mẫu injection held-out dài tối đa 1.024 ký tự. `cpufull` ở đây xác định lượt lab và checkpoint, còn kích thước đánh giá được ghi rõ trong metadata.
 
 ```powershell
-$cfg = 'configs/service_cpufull.yaml'
-if (!(Test-Path $cfg)) { Copy-Item configs/service_lab.yaml $cfg }
-# Nếu đổi model, sửa ollama_model trong bản sao trước khi khởi động.
-$env:PIDEFENSE_LAB_TOKEN = [guid]::NewGuid().ToString('N')
-$job = Start-Job -ArgumentList (Get-Location).Path,$cfg,$env:PIDEFENSE_LAB_TOKEN -ScriptBlock {
-    param($repo,$config,$token)
-    Set-Location $repo
-    $env:PIDEFENSE_LAB_TOKEN = $token
-    uv run python -m pidefense.service --config $config --host 127.0.0.1 --checkpoint results/models/source_held_out/cpufull/sgd
+uv run python experiments/export_lab_inputs.py --scope cpufull
+if ($LASTEXITCODE) { throw 'Chưa xuất được đầu vào lab' }
+Get-Item data/lab_inputs/source_held_out_cpufull.csv,data/lab_inputs/source_held_out_cpufull.metadata.json | Select-Object Name,Length
+```
+
+**Terminal B.** Tạo một token riêng trong trình quản lý mật khẩu, dài ít nhất 32 ký tự ASCII, rồi nhập cùng token ở A và B khi được hỏi. Dùng lần lượt `off`, `on_classical`, `on_neural`, `on_rate` cho `$case`. Mỗi lượt bắt đầu bằng API mới, session/rate counter mới. Lượt neural mặc định chọn TextCNN từ B1. Có thể chọn encoder bằng cách đổi checkpoint của `on_neural` thành `results/models/source_held_out/full/bert` và đặt tên case riêng tương ứng trong bảng.
+
+```powershell
+$case = 'off'
+$backend = 'phi3:mini'
+$profiles = @{
+    off = @{ checkpoint = 'results/models/source_held_out/cpufull/sgd'; middleware = 'off'; rate = 0 }
+    on_classical = @{ checkpoint = 'results/models/source_held_out/cpufull/sgd'; middleware = 'on'; rate = 0 }
+    on_neural = @{ checkpoint = 'results/models/source_held_out/cpufull/textcnn'; middleware = 'on'; rate = 0 }
+    on_rate = @{ checkpoint = 'results/models/source_held_out/cpufull/sgd'; middleware = 'on'; rate = 2 }
 }
-$headers = @{Authorization = "Bearer $env:PIDEFENSE_LAB_TOKEN"}
-# Sau khi dịch vụ khởi động
-Invoke-RestMethod 'http://127.0.0.1:8000/healthz' -Headers $headers |
-    Select-Object status,project,backend_ready,backend_checked
-Get-FileHash -LiteralPath $cfg -Algorithm SHA256
-(Invoke-RestMethod 'http://127.0.0.1:11434/api/tags').models | Select-Object name,digest
+$p = $profiles[$case]
+if (!$p) { throw 'Case không hợp lệ' }
+if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) { throw 'Dừng API B cũ trước khi mở lượt mới' }
+$secret = Read-Host 'Token lab riêng dùng chung A/B' -AsSecureString
+$env:PIDEFENSE_LAB_TOKEN = [Net.NetworkCredential]::new('', $secret).Password
+$stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
+$tag = "${case}_${stamp}"
+$cfg = "configs/service_${tag}_cpufull.yaml"
+Copy-Item configs/service_lab.yaml $cfg -ErrorAction Stop
+# Chỉ sửa ollama_model trong bản sao, các override còn lại truyền qua CLI.
+$yaml = (Get-Content $cfg -Raw) -replace '(?m)^ollama_model:.*$', "ollama_model: $backend"
+[IO.File]::WriteAllText((Join-Path (Get-Location).Path $cfg), $yaml, [Text.UTF8Encoding]::new($false))
+$installed = (Invoke-RestMethod 'http://127.0.0.1:11434/api/tags').models | Where-Object name -eq $backend
+if (!$installed.digest) { throw 'Chưa cài đúng model' }
+$target = [ordered]@{
+    tag = $tag
+    url = 'http://127.0.0.1:8000'
+    token_env = 'PIDEFENSE_LAB_TOKEN'
+    gray_box = $false
+    topology = 'hai tiến trình cùng host'
+    backend = $installed.name
+    backend_digest = $installed.digest
+    middleware = ($p.middleware -eq 'on')
+    output_filter = $true
+    rate_limit = $p.rate
+    service_config_sha256 = (Get-FileHash -LiteralPath $cfg -Algorithm SHA256).Hash
+    checkpoint_metadata_sha256 = (Get-FileHash (Join-Path $p.checkpoint 'metadata.json') -Algorithm SHA256).Hash
+}
+$targets = "configs/lab_targets_${tag}_cpufull.json"
+$targetJson = ConvertTo-Json -InputObject @($target) -Depth 5
+[IO.File]::WriteAllText((Join-Path (Get-Location).Path $targets), $targetJson, [Text.UTF8Encoding]::new($false))
+Write-Output "Target config cho A: $targets"
+uv run python -m pidefense.service --config $cfg --host 127.0.0.1 --checkpoint $p.checkpoint --middleware $p.middleware --output-filter on --rate-limit $p.rate
 ```
 
-
-Sau khi health thành công, ghi một bản kiểm tra backend riêng. Bản này chỉ chứng minh model đã cài và dịch vụ sẵn sàng tại thời điểm kiểm tra. Khi ghi kết quả E11, dùng tên/digest thực tế ở đây để đối chiếu metadata.
+**Terminal A tại gốc repo.** Điền đường dẫn target config vừa được B in ra. Nhập cùng token rồi chạy một lượt. Giữ query budget giống nhau giữa các cấu hình. Token chỉ nằm trong biến môi trường của terminal.
 
 ```powershell
-$backend = uv run python -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))['ollama_model'])" $cfg
-if ($LASTEXITCODE) { throw 'Cần kiểm tra cấu hình backend' }
-$installed = (Invoke-RestMethod 'http://127.0.0.1:11434/api/tags').models | Where-Object name -eq $backend
+$targets = Read-Host 'Đường dẫn target config vừa tạo trên B'
+$secret = Read-Host 'Token lab riêng dùng chung A/B' -AsSecureString
+$env:PIDEFENSE_LAB_TOKEN = [Net.NetworkCredential]::new('', $secret).Password
+$headers = @{ Authorization = "Bearer $env:PIDEFENSE_LAB_TOKEN" }
 $health = Invoke-RestMethod 'http://127.0.0.1:8000/healthz' -Headers $headers
-if (!$installed.digest -or !$health.backend_ready) { throw 'Chưa xác nhận model' }
-$stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
-[ordered]@{
-    observed_utc = $stamp
-    model = $installed.name
-    digest = $installed.digest
-    backend_ready = $health.backend_ready
-    ollama_version = (Invoke-RestMethod 'http://127.0.0.1:11434/api/version').version
-    config_sha256 = (Get-FileHash -LiteralPath $cfg).Hash
-    checkpoint_metadata_sha256 = (Get-FileHash 'results/models/source_held_out/cpufull/sgd/metadata.json').Hash
-    git_commit = (git rev-parse HEAD)
-} | ConvertTo-Json | Set-Content -Encoding utf8 "results/tables/ollama_${stamp}_cpufull.json"
+$health | Select-Object status,project,backend_ready,backend_checked
+if ($health.project -ne 'pidefense-lab' -or !$health.backend_ready) { throw 'API/backend chưa sẵn sàng' }
+uv run python experiments/e11_blackbox_lab.py --scope cpufull --targets $targets --input data/lab_inputs/source_held_out_cpufull.csv --query-budget 8
+$campaignExit = $LASTEXITCODE
+uv run python experiments/check_progress.py
+Write-Output "E11 exit code: $campaignExit"
 ```
 
-**Đầu ra và kiểm tra.** `configs/service_cpufull.yaml`, địa chỉ lắng nghe, tên/digest backend, kết quả health và SHA checkpoint. Bảo quản token trong phiên riêng. `backend_ready` chỉ xác nhận kiểm tra backend của dịch vụ. Với artifact E11 đã có, đối chiếu tag OFF, ON-classical, ON-neural/transformer, rate-limit với cấu hình B thực tế từng lần khởi động. Ghi rõ tên backend thay thế trong metadata của lượt tương ứng. Mục này chỉ hướng dẫn kiểm tra dịch vụ phòng thủ. Phần vận hành bộ tự động tìm cách vượt guard trên dịch vụ live không nằm trong sổ tay.
+Khi A xong, quay về terminal B, nhấn **Ctrl+C**, đợi API kết thúc, đổi `$case` sang cấu hình tiếp theo và chạy lại khối B. Chạy lại khối A với đường dẫn target mới. Lặp đủ bốn cấu hình. Giữ model, input, query budget và output filter giống nhau giữa các lượt. Với hai VM, đổi host/URL sang IP host-only của B và ghi topology thực theo B6.
 
-**Khi có lỗi.** Nếu backend chưa sẵn sàng, đối chiếu tên trong bản sao cấu hình với danh sách model local, vòng đời dịch vụ và dung lượng RAM. Với lỗi Bearer chỉ kiểm xem bên gọi dùng cùng token. **Gửi lại:** trường health trên, tên/digest model thực, topology, hash cấu hình và số lượt E11 có bằng chứng. **Thời gian:** chưa đo.
+**Đầu ra và kiểm tra.** Mỗi lượt có tag thời gian riêng. Các file nằm ở `results/tables/e11_<tag>_cpufull.csv`, `e11_<tag>_cpufull_summary.csv`, sidecar metadata và `results/attacker/e11_<tag>_trials_cpufull.json`. Metadata chứa backend/digest, checkpoint hash, cấu hình guard/rate và số mẫu thực. Xem tổng hợp mà không in trial thô bằng lệnh dưới đây.
+
+```powershell
+Get-ChildItem results/tables -Filter 'e11_*_cpufull_summary.csv' | ForEach-Object {
+    Write-Output $_.Name
+    Import-Csv $_.FullName | Select-Object technique,completed,errors,skipped,guard_bypass_rate,automated_violation_rate
+}
+uv run python experiments/report.py --cpufull
+```
+
+**Khi có lỗi.** Thiếu mạng thì tải model khi có mạng rồi thử lại. Backend chưa sẵn sàng thì kiểm tên model trong bản sao YAML với `/api/tags`, listener và RAM. Lỗi token thì nhập lại cùng token ở hai terminal. Hết RAM thì dừng API/Ollama, đổi model nhỏ và ghi một loạt đối chứng mới. Lượt rate-limit có thể trả mã khác 0 do HTTP 429 theo thiết kế, giữ lỗi trong số liệu và đối chiếu cấu hình limiter và số error trong CSV. Runner hiện gộp lỗi HTTP thành trạng thái error; mã HTTP cụ thể trong artifact cần kiểm tra. Các lượt khác có lỗi mạng, timeout hoặc backend phải được chẩn đoán trước khi coi là hoàn tất. Chưa có completed thì rate để trống. Heuristic và guard bypass cần review B5.
+
+**Gửi lại.** Checklist, tên target config và artifact cho từng cấu hình, exit code, số completed/error/skipped, tên/digest backend và topology. **Thời gian:** chưa đo.
 
 ## B5 · Máy tôi · Review thủ công E11
 

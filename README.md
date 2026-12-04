@@ -9,7 +9,8 @@ training, API lab hai máy, bộ đánh giá client và báo cáo tự lắp.
 
 Để chạy toàn bộ train/validation trên CPU 8 GB, fine-tune hai encoder trên Colab
 và đối chiếu artifact từng bước, bắt đầu ở [B1 trong sổ tay](docs/RUNBOOK.md).
-Notebook GPU và lệnh kiểm tra nằm cùng sổ tay.
+Notebook GPU và lệnh kiểm tra nằm cùng sổ tay. B4 hướng dẫn khởi động lại API
+cho từng cấu hình lab, ghi backend thực tế và dùng --scope cpufull cho E11.
 
 ## Chạy trên Windows PowerShell
 

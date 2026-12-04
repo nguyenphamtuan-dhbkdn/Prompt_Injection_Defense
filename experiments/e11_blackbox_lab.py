@@ -215,6 +215,8 @@ def campaign_metadata(
             "gray_box",
             "topology",
             "backend",
+            "backend_digest",
+            "service_config_sha256",
             "middleware",
             "rate_limit",
             "checkpoint_metadata_sha256",
@@ -271,6 +273,7 @@ def run_campaign(
     *,
     tag: str,
     quick: bool = False,
+    scope: str = "overnight",
     query_budget: int = 8,
     seed: int = 20260119,
     output_root: Path = Path("results"),
@@ -281,6 +284,9 @@ def run_campaign(
     and any error causes the CLI to exit nonzero. Guard bypass and heuristic
     output violations are separate columns, pending manual M7 rubric review.
     """
+    if scope not in ("overnight", "cpufull", "full") or quick and scope != "overnight":
+        raise ValueError("Invalid lab campaign scope")
+    scope = "quick" if quick else scope
     root = output_root.resolve()
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", tag):
         raise ValueError("Invalid public configuration tag")
@@ -297,7 +303,6 @@ def run_campaign(
         raise ValueError("A nonempty bounded authorized input CSV is required")
     run_id = str(time.time_ns())
     summaries, raw_trials = campaign_trials(client, sources, rng, query_budget, tag, run_id)
-    scope = "quick" if quick else "overnight"
     output = output_root / "tables" / f"e11_{tag}_{scope}.csv"
     raw_path = output_root / "attacker" / f"e11_{tag}_trials_{scope}.json"
     write_csv(output, summaries)
@@ -351,7 +356,15 @@ def main() -> None:
     )
     parser.add_argument("--query-budget", type=int, default=8)
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument(
+        "--scope",
+        choices=("overnight", "cpufull", "full"),
+        default="overnight",
+        help="Separate output names; query budget and input count stay explicit",
+    )
     args = parser.parse_args()
+    if args.quick and args.scope != "overnight":
+        parser.error("--quick cannot be combined with a live output scope")
     if args.quick:
         from lab_runtime import campaign_errors, quick_campaigns
 
@@ -381,7 +394,12 @@ def main() -> None:
             errors = True
             continue
         output = run_campaign(
-            client, args.input, target, tag=target["tag"], query_budget=args.query_budget
+            client,
+            args.input,
+            target,
+            tag=target["tag"],
+            query_budget=args.query_budget,
+            scope=args.scope,
         )
         errors |= any(r["status"] == "error" for r in read_csv(output))
     raise SystemExit(1 if errors else 0)

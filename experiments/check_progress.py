@@ -205,7 +205,8 @@ def ollama() -> bool:
 
 def live() -> str:
     """Count verified non-fixture artifacts and completed rows."""
-    runs = done = 0
+    runs = done = errors = 0
+    scopes: Counter[str] = Counter()
     for path in (ROOT / "tables").glob("e11_*.metadata.json"):
         meta = read(path)
         if (
@@ -220,7 +221,12 @@ def live() -> str:
             counts = Counter(r["status"] for r in csv.DictReader(handle))
         runs += 1
         done += counts["completed"]
-    return f"artifact={runs} completed={done}" if runs else "chưa có artifact live"
+        errors += counts["error"]
+        scope = meta.get("scope")
+        scopes[scope if scope in ("overnight", "cpufull", "full") else "unknown"] += 1
+    if not runs:
+        return "chưa có artifact live"
+    return f"artifact={runs} completed={done} error={errors} scopes={dict(scopes)}"
 
 
 def main() -> None:

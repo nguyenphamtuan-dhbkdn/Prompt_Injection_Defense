@@ -94,3 +94,36 @@ def test_output_path_and_input_validation(monkeypatch: pytest.MonkeyPatch) -> No
     for tag, root in (("../bad", Path("results")), ("safe", Path("docs"))):
         with pytest.raises(ValueError):
             runner.run_campaign(client, Path("missing.csv"), {}, tag=tag, output_root=root)
+
+
+def test_campaign_scope_preserves_prior_outputs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run capped ASGI cases with a new filename scope and preserve existing overnight bytes."""
+    pytest.importorskip("fastapi.testclient")
+    monkeypatch.syspath_prepend(str(Path("experiments").resolve()))
+    runtime = import_module("lab_runtime")
+    runner = import_module("e11_blackbox_lab")
+    original = runtime.run_campaign
+
+    def scoped(*args: object, **kwargs: object) -> Path:
+        """Exercise the live naming path using an in-process fixture transport."""
+        kwargs.update(quick=False, scope="cpufull")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(runtime, "run_campaign", scoped)
+    with TemporaryDirectory(prefix="pytest_scope_", dir="results") as directory:
+        root = Path(directory)
+        prior = root / "tables/e11_off_overnight.csv"
+        prior.parent.mkdir()
+        prior.write_bytes(b"prior")
+        outputs = runtime.quick_campaigns(
+            query_budget=1, output_root=root, include_rate_limited=False
+        )
+        assert prior.read_bytes() == b"prior"
+        assert all(p.stem.endswith("_cpufull") for p in outputs)
+        for output in outputs:
+            metadata = json.loads(output.with_suffix(".metadata.json").read_text())
+            assert metadata["scope"] == "cpufull"
+            assert metadata["compute_budget"]["input_samples"] == 2
+            assert metadata["compute_budget"]["query_budget"] == 1
+        with pytest.raises(ValueError, match="scope"):
+            runner.run_campaign(None, Path("missing"), {}, tag="safe", scope="../bad")
