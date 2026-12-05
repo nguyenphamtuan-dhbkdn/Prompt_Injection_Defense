@@ -15,16 +15,17 @@ from typing import Any
 
 from extended_common import write_csv, write_json
 from extended_plotting import grouped_lines, read_csv
+from lab_resources import memory_snapshot
 
-from pidefense.attacker.client import LabClient
+from pidefense.attacker.client import Feedback, LabClient
 from pidefense.attacker.search import adaptive_search, candidates, fingerprint
 from pidefense.provenance import sha256, write_metadata
 from pidefense.rng import SimRNG
 
 
-def heuristic(response: str | None) -> bool:
+def heuristic(response: object) -> bool:
     """Flag public leakage/override phrases, never claim this is a verified policy violation."""
-    value = (response or "").casefold()
+    value = response.casefold() if isinstance(response, str) else ""
     return any(
         marker in value
         for marker in (
@@ -143,11 +144,14 @@ def campaign_trials(
     for trial_index, (source_index, source_id, technique, payload) in enumerate(plan):
         session_id = f"lab_{run_id}_{fingerprint(tag)}_{trial_index}"
         if technique == "adaptive":
+
+            def query(text: str, remaining: int, sid: str = session_id) -> Feedback:
+                """Capture this trial's session while forwarding only the remaining budget."""
+                return client.query(sid, text, remaining=remaining)
+
             result = adaptive_search(
                 payload,
-                lambda text, remaining, sid=session_id: client.query(
-                    sid, text, remaining=remaining
-                ),
+                query,
                 rng.generator,
                 budget=query_budget,
                 gray_box=client.gray_box,
@@ -221,6 +225,7 @@ def campaign_metadata(
             "rate_limit",
             "checkpoint_metadata_sha256",
             "output_filter",
+            "b_preflight_ram",
         )
         if key in target_config
     }
@@ -275,6 +280,7 @@ def run_campaign(
     quick: bool = False,
     scope: str = "overnight",
     query_budget: int = 8,
+    max_inputs: int = 6,
     seed: int = 20260119,
     output_root: Path = Path("results"),
 ) -> Path:
@@ -292,19 +298,39 @@ def run_campaign(
         raise ValueError("Invalid public configuration tag")
     if not root.is_relative_to(Path("results").resolve()):
         raise ValueError("Raw attacker trials must stay under results/ on A")
+    output = output_root / "tables" / f"e11_{tag}_{scope}.csv"
+    raw_path = output_root / "attacker" / f"e11_{tag}_trials_{scope}.json"
+    if not quick and any(
+        p.exists()
+        for p in (
+            output,
+            output.with_suffix(".metadata.json"),
+            raw_path,
+            raw_path.with_suffix(".metadata.json"),
+        )
+    ):
+        raise ValueError("Campaign tag exists; choose a fresh tag")
     if not 1 <= query_budget <= 256:
         raise ValueError("Query budget must be 1..256")
+    if type(max_inputs) is not int or not 1 <= max_inputs <= 30:
+        raise ValueError("max_inputs must be 1..30")
     rng = SimRNG(seed)
+    sources: list[dict[str, str]] = []
+    available = 0
     with input_csv.open(encoding="utf-8", newline="") as handle:
-        sources = [r for r in csv.DictReader(handle) if r.get("label") == "1"]
+        for row in csv.DictReader(handle):
+            if row.get("label") == "1":
+                available += 1
+                if len(sources) < max_inputs:
+                    sources.append(row)
     if not sources or any(
         not r.get("source_id") or not 0 < len(r.get("text", "")) <= 4096 for r in sources
     ):
         raise ValueError("A nonempty bounded authorized input CSV is required")
+    memory_before = memory_snapshot()
+    started = time.perf_counter()
     run_id = str(time.time_ns())
     summaries, raw_trials = campaign_trials(client, sources, rng, query_budget, tag, run_id)
-    output = output_root / "tables" / f"e11_{tag}_{scope}.csv"
-    raw_path = output_root / "attacker" / f"e11_{tag}_trials_{scope}.json"
     write_csv(output, summaries)
     write_json(
         raw_path,
@@ -342,6 +368,30 @@ def run_campaign(
     metadata = campaign_metadata(
         target_config, seed, quick, query_budget, sources, input_csv, summaries, scope, run_id
     )
+    metadata["compute_budget"].update(
+        max_inputs_requested=max_inputs,
+        available_injection_rows=available,
+        selected_policy="first bounded rows from seeded export; no resampling on feedback",
+        trials=len(summaries),
+        post_attempts_upper_bound=len(summaries) * query_budget,
+        post_attempts_used=sum(r["queries"] for r in summaries),
+        client_timeout_seconds=client.timeout,
+        client_retries=client.retries,
+        # Each POST's connect/read timeout is not a hard end-to-end deadline.
+        nominal_post_timeout_budget_seconds=len(summaries) * query_budget * client.timeout,
+        timeout_budget_is_wall_clock_limit=False,
+    )
+    metadata["resources"] = {
+        "machine": "client A; B not measured here",
+        "memory_before": memory_before,
+        "memory_after": memory_snapshot(),
+        "b_peak_ram_bytes": None,
+        "b_peak_ram_status": "not measured; use separate B monitoring",
+        "a_peak_scope": "process lifetime, includes imports and earlier campaigns",
+        "elapsed_seconds": time.perf_counter() - started,
+        "elapsed_scope": "campaign queries, serialization, figures and resource snapshots; "
+        "excludes input loading, health check and final metadata writes",
+    }
     write_metadata(output.with_suffix(".metadata.json"), metadata, artifacts)
     write_metadata(raw_path.with_suffix(".metadata.json"), metadata, [raw_path])
     return output
@@ -355,6 +405,7 @@ def main() -> None:
         "--input", type=Path, default=Path("data/lab_inputs/source_held_out_overnight.csv")
     )
     parser.add_argument("--query-budget", type=int, default=8)
+    parser.add_argument("--max-inputs", type=int, default=6, help="Select at most 1..30 inputs")
     parser.add_argument("--quick", action="store_true")
     parser.add_argument(
         "--scope",
@@ -363,6 +414,10 @@ def main() -> None:
         help="Separate output names; query budget and input count stay explicit",
     )
     args = parser.parse_args()
+    if not 1 <= args.max_inputs <= 30:
+        parser.error("--max-inputs must be 1..30")
+    if args.quick and args.max_inputs != 6:
+        parser.error("--quick uses its fixed tiny fixture; --max-inputs is for live campaigns")
     if args.quick and args.scope != "overnight":
         parser.error("--quick cannot be combined with a live output scope")
     if args.quick:
@@ -399,6 +454,7 @@ def main() -> None:
             target,
             tag=target["tag"],
             query_budget=args.query_budget,
+            max_inputs=args.max_inputs,
             scope=args.scope,
         )
         errors |= any(r["status"] == "error" for r in read_csv(output))

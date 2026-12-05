@@ -112,6 +112,7 @@ results/e10/*
 !results/tables/m15_*.json
 !results/tables/m15_*.csv
 !results/tables/analysis_cpufull.json
+!results/tables/b4_plan_cpufull.json
 !results/tables/e11_*.csv
 !results/tables/e11_*.json
 !results/figures/e11_*.png

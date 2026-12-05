@@ -102,7 +102,30 @@ uv run python experiments/report.py --cpufull
 
 ## B4 · Máy tôi hoặc máy B · Ollama loopback và E11 live
 
-Dừng huấn luyện trước khi mở Ollama. Dùng ba terminal riêng cho Ollama, API B và client A. Với một máy, ghi topology **hai tiến trình cùng host** cho client/API. Cài Ollama trên Windows từ tài liệu chính thức, rồi kiểm `ollama --help`, `ollama serve --help` và `ollama pull --help`. CLI trên máy đích **cần kiểm tra**. [Cài Ollama trên Windows](https://docs.ollama.com/windows)
+**Phần này là lệnh để người vận hành chạy; chuẩn bị B4 không chạy live.** Chỉ nhắm API B của dự án. Với ví dụ dưới đây A/API B cùng host, ghi topology **hai tiến trình cùng host**. Với máy khác dùng IP riêng lab theo B6; Ollama và preflight vẫn chỉ dùng loopback trên B.
+
+Đọc [cỡ mẫu và ngân sách do code sinh](B4_SAMPLE_PLAN_cpufull.md) trước khi chọn số đầu vào. Mặc định của export/runner giữ nguyên; ví dụ dưới dùng giới hạn lớn hơn qua `--max-inputs`. Không coi lượt nhỏ là kết luận thống kê. RAM B khi live chưa đo; preflight không bảo đảm model vừa RAM.
+
+**Checklist bắt buộc cho từng cấu hình:**
+
+- [ ] OFF: khởi động lại máy B, đóng ứng dụng nặng, chọn `$case = 'off'`, chạy lại Ollama → khối B → khối A → lưu artifact → Ctrl+C API/Ollama.
+- [ ] ON-classical SGD: khởi động lại máy B, đóng ứng dụng nặng, chọn `$case = 'on_classical'`, chạy lại đúng chuỗi lệnh trên.
+- [ ] ON-neural TextCNN: khởi động lại máy B, đóng ứng dụng nặng, chọn `$case = 'on_neural'`, chạy lại đúng chuỗi lệnh trên.
+- [ ] ON có rate limit: khởi động lại máy B, đóng ứng dụng nặng, chọn `$case = 'on_rate'`, chạy lại đúng chuỗi lệnh trên.
+
+Giữ cùng CSV, backend/digest, query budget và output filter trong cả loạt. Không chạy các cấu hình song song. Nếu B cũng là máy A, mở lại terminal A sau mỗi lần khởi động. Không tự chuyển ON-neural sang encoder trong loạt TextCNN này.
+
+Cài Ollama theo [hướng dẫn Windows](https://docs.ollama.com/windows), sau đó kiểm CLI ngay trên B; môi trường chuẩn bị repo chưa có CLI để xác minh bản cài thực tế:
+
+```powershell
+ollama --help
+ollama serve --help
+ollama pull --help
+uv run python experiments/export_lab_inputs.py --help
+uv run python experiments/e11_blackbox_lab.py --help
+uv run python experiments/check_b4_ready.py --help
+uv run python -m pidefense.service --help
+```
 
 **Terminal Ollama trên B.** Thoát Ollama ở khay hệ thống trước khi mở server riêng.
 
@@ -116,26 +139,34 @@ ollama serve
 ```powershell
 $env:OLLAMA_HOST = '127.0.0.1:11434'
 Get-NetTCPConnection -LocalPort 11434 -State Listen | Select-Object LocalAddress,LocalPort
-ollama pull phi3:mini
+$backend = 'qwen2.5:0.5b'
+ollama pull $backend
 if ($LASTEXITCODE) { throw 'Chưa tải được model' }
 uv run python experiments/check_progress.py
 ```
 
-Listener phải là loopback. Nếu `phi3:mini` vượt RAM, tải model nhỏ bằng `ollama pull qwen2.5:0.5b`, rồi đặt `$backend = 'qwen2.5:0.5b'` trong khối cấu hình B bên dưới. Mỗi lần đổi backend, chạy lại toàn bộ đối chứng trên backend đó để giữ điều kiện so sánh. Metadata lấy tên và digest thật từ Ollama. [Model nhỏ của Ollama](https://ollama.com/library/qwen2.5:0.5b)
+Listener phải là loopback. Trên máy RAM hạn chế, ví dụ chọn [qwen2.5:0.5b](https://ollama.com/library/qwen2.5:0.5b) làm phương án nhỏ hơn nếu `phi3:mini` quá nặng; chưa bảo đảm vừa RAM trên máy thực. Nếu chủ đích dùng phi3, đổi `$backend` ở cả lệnh pull và khối B thành `phi3:mini`, rồi kiểm tài nguyên thực. Mỗi lần đổi backend phải tạo loạt đối chứng mới. Metadata phải ghi đúng tên và digest từ [GET /api/tags](https://docs.ollama.com/api/tags); chạy Qwen không được ghi là phi3:mini. Không dùng `ollama run` để thử payload ở bước chuẩn bị.
 
-**Máy tôi, trước các lượt live.** Xuất bộ đầu vào một lần bằng scope riêng. Bộ E11 này giữ chính sách chọn tối đa sáu mẫu injection held-out dài tối đa 1.024 ký tự. `cpufull` ở đây xác định lượt lab và checkpoint, còn kích thước đánh giá được ghi rõ trong metadata.
+**Máy tôi, trước các lượt live.** Chỉ xuất một lần, giữ nguyên CSV cho mọi cấu hình. Bộ chọn lấy injection held-out với giới hạn ký tự trong metadata. `cpufull` xác định lượt lab/checkpoint, không có nghĩa toàn bộ test. Tag mới ngăn ghi đè CSV cũ. Không in nội dung CSV.
 
 ```powershell
-uv run python experiments/export_lab_inputs.py --scope cpufull
+$inputTag = 'b4_' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
+uv run python experiments/export_lab_inputs.py --scope cpufull --max-inputs 30 --tag $inputTag
 if ($LASTEXITCODE) { throw 'Chưa xuất được đầu vào lab' }
-Get-Item data/lab_inputs/source_held_out_cpufull.csv,data/lab_inputs/source_held_out_cpufull.metadata.json | Select-Object Name,Length
+$inputCsv = "data/lab_inputs/source_held_out_cpufull_${inputTag}.csv"
+Get-Item $inputCsv,([IO.Path]::ChangeExtension($inputCsv, '.metadata.json')) | Select-Object Name,Length
+Write-Output "CSV dùng lại cho cả loạt: $inputCsv"
 ```
 
-**Terminal B.** Tạo một token riêng trong trình quản lý mật khẩu, dài ít nhất 32 ký tự ASCII, rồi nhập cùng token ở A và B khi được hỏi. Dùng lần lượt `off`, `on_classical`, `on_neural`, `on_rate` cho `$case`. Mỗi lượt bắt đầu bằng API mới, session/rate counter mới. Lượt neural mặc định chọn TextCNN từ B1. Có thể chọn encoder bằng cách đổi checkpoint của `on_neural` thành `results/models/source_held_out/full/bert` và đặt tên case riêng tương ứng trong bảng.
+**Terminal B sau mỗi lần khởi động lại.** Tạo token riêng trong trình quản lý mật khẩu theo yêu cầu ServiceConfig, nhập cùng token ở A/B. Chọn đúng một dòng `$case` theo checklist, rồi chạy phần còn lại. Mỗi lượt có API/session/rate counter mới. Preflight chỉ đọc version/tags trên loopback, RAM trống, kiểm token trong môi trường và hash checkpoint SGD/TextCNN neo vào E09; không gửi payload hoặc load trọng số. Preflight chưa kiểm peak RAM khi suy luận. Nếu dùng một máy, snapshot RAM B được truyền vào metadata; nếu hai máy, giữ đúng snapshot lấy trên B.
 
 ```powershell
 $case = 'off'
-$backend = 'phi3:mini'
+# Lần kế tiếp thay dòng trên bằng một trong các dòng tương ứng:
+# $case = 'on_classical'
+# $case = 'on_neural'
+# $case = 'on_rate'
+$backend = 'qwen2.5:0.5b'
 $profiles = @{
     off = @{ checkpoint = 'results/models/source_held_out/cpufull/sgd'; middleware = 'off'; rate = 0 }
     on_classical = @{ checkpoint = 'results/models/source_held_out/cpufull/sgd'; middleware = 'on'; rate = 0 }
@@ -154,6 +185,9 @@ Copy-Item configs/service_lab.yaml $cfg -ErrorAction Stop
 # Chỉ sửa ollama_model trong bản sao, các override còn lại truyền qua CLI.
 $yaml = (Get-Content $cfg -Raw) -replace '(?m)^ollama_model:.*$', "ollama_model: $backend"
 [IO.File]::WriteAllText((Join-Path (Get-Location).Path $cfg), $yaml, [Text.UTF8Encoding]::new($false))
+$readyJson = uv run python experiments/check_b4_ready.py --config $cfg
+if ($LASTEXITCODE) { throw 'Preflight B chưa đạt; không mở API hoặc chạy E11' }
+$ready = ($readyJson -join "`n") | ConvertFrom-Json
 $installed = (Invoke-RestMethod 'http://127.0.0.1:11434/api/tags').models | Where-Object name -eq $backend
 if (!$installed.digest) { throw 'Chưa cài đúng model' }
 $target = [ordered]@{
@@ -169,6 +203,7 @@ $target = [ordered]@{
     rate_limit = $p.rate
     service_config_sha256 = (Get-FileHash -LiteralPath $cfg -Algorithm SHA256).Hash
     checkpoint_metadata_sha256 = (Get-FileHash (Join-Path $p.checkpoint 'metadata.json') -Algorithm SHA256).Hash
+    b_preflight_ram = $ready.checks.ram
 }
 $targets = "configs/lab_targets_${tag}_cpufull.json"
 $targetJson = ConvertTo-Json -InputObject @($target) -Depth 5
@@ -181,21 +216,22 @@ uv run python -m pidefense.service --config $cfg --host 127.0.0.1 --checkpoint $
 
 ```powershell
 $targets = Read-Host 'Đường dẫn target config vừa tạo trên B'
+$inputCsv = Read-Host 'Đường dẫn CSV đã xuất một lần cho cả loạt'
 $secret = Read-Host 'Token lab riêng dùng chung A/B' -AsSecureString
 $env:PIDEFENSE_LAB_TOKEN = [Net.NetworkCredential]::new('', $secret).Password
 $headers = @{ Authorization = "Bearer $env:PIDEFENSE_LAB_TOKEN" }
 $health = Invoke-RestMethod 'http://127.0.0.1:8000/healthz' -Headers $headers
 $health | Select-Object status,project,backend_ready,backend_checked
 if ($health.project -ne 'pidefense-lab' -or !$health.backend_ready) { throw 'API/backend chưa sẵn sàng' }
-uv run python experiments/e11_blackbox_lab.py --scope cpufull --targets $targets --input data/lab_inputs/source_held_out_cpufull.csv --query-budget 8
+uv run python experiments/e11_blackbox_lab.py --scope cpufull --targets $targets --input $inputCsv --max-inputs 30 --query-budget 8
 $campaignExit = $LASTEXITCODE
 uv run python experiments/check_progress.py
 Write-Output "E11 exit code: $campaignExit"
 ```
 
-Khi A xong, quay về terminal B, nhấn **Ctrl+C**, đợi API kết thúc, đổi `$case` sang cấu hình tiếp theo và chạy lại khối B. Chạy lại khối A với đường dẫn target mới. Lặp đủ bốn cấu hình. Giữ model, input, query budget và output filter giống nhau giữa các lượt. Với hai VM, đổi host/URL sang IP host-only của B và ghi topology thực theo B6.
+Khi A xong, nhấn **Ctrl+C** tại API B và Ollama, giữ kết quả. **Khởi động lại B trước cấu hình tiếp theo**, đóng ứng dụng nặng, mở lại Ollama, đổi đúng dòng `$case` và chạy lại khối B/A với target mới nhưng CSV cũ. Với hai VM, đổi host/URL sang IP host-only của B và ghi topology thực theo B6; copy CSV/target config qua lab, không copy token vào file.
 
-**Đầu ra và kiểm tra.** Mỗi lượt có tag thời gian riêng. Các file nằm ở `results/tables/e11_<tag>_cpufull.csv`, `e11_<tag>_cpufull_summary.csv`, sidecar metadata và `results/attacker/e11_<tag>_trials_cpufull.json`. Metadata chứa backend/digest, checkpoint hash, cấu hình guard/rate và số mẫu thực. Xem tổng hợp mà không in trial thô bằng lệnh dưới đây.
+**Đầu ra và kiểm tra.** Mỗi lượt có tag thời gian riêng, runner từ chối ghi đè tag live đã tồn tại. File ở `results/tables/e11_<tag>_cpufull.csv`, `e11_<tag>_cpufull_summary.csv`, sidecar metadata và `results/attacker/e11_<tag>_trials_cpufull.json`. Metadata chứa backend/digest, checkpoint hash, guard/rate, số input thực, POST dùng/tối đa, thời gian campaign, RAM A và snapshot B trước live. Timeout danh nghĩa không là thời gian thực hoặc hard deadline; peak B vẫn ghi chưa đo. RAM A là peak suốt đời tiến trình, không là RAM riêng Ollama/B. Chỉ xem tổng hợp:
 
 ```powershell
 Get-ChildItem results/tables -Filter 'e11_*_cpufull_summary.csv' | ForEach-Object {

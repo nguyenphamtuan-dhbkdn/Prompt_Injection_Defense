@@ -1,9 +1,10 @@
 """Offline M14 ASGI plumbing with a real fixture detector and a canned backend."""
 
 import io
+from email.message import Message
 from importlib import import_module
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request
@@ -49,7 +50,9 @@ class ASGIOpener:
             follow_redirects=False,
         )
         if response.status_code >= 300:
-            raise HTTPError(request.full_url, response.status_code, "fixture HTTP error", {}, None)
+            raise HTTPError(
+                request.full_url, response.status_code, "fixture HTTP error", Message(), None
+            )
         return LocalResponse(response.content)
 
 
@@ -86,7 +89,7 @@ def quick_campaigns(
         )
         with TestClient(app) as transport:
             client = LabClient("http://127.0.0.1:8000", TOKEN)
-            client._opener = ASGIOpener(transport)
+            client._opener = cast(Any, ASGIOpener(transport))
             output = run_campaign(
                 client,
                 input_csv,

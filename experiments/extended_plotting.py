@@ -10,6 +10,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 
 from pidefense.provenance import sha256
 
@@ -20,7 +21,7 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def save(fig: plt.Figure, path: Path) -> list[Path]:
+def save(fig: Figure, path: Path) -> list[Path]:
     """Export common DejaVu Sans style, PNG/PDF at 300 dpi, without PDF timestamps."""
     path.parent.mkdir(parents=True, exist_ok=True)
     paths = []

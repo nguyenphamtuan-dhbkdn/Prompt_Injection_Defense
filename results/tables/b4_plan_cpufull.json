@@ -1,0 +1,57 @@
+{
+  "confidence": 0.95,
+  "z": 1.9599639845400536,
+  "method": "worst-case Wilson score half-width; independent Bernoulli per technique",
+  "targets": [
+    {
+      "half_width": 0.1,
+      "minimum_completed_independent_inputs_per_technique": 93
+    },
+    {
+      "half_width": 0.05,
+      "minimum_completed_independent_inputs_per_technique": 381
+    }
+  ],
+  "budgets": [
+    {
+      "inputs": 6,
+      "techniques_upper_bound": 6,
+      "query_budget_per_trial": 8,
+      "configurations": 4,
+      "trials_upper_bound_per_case": 36,
+      "post_attempts_upper_bound_per_case": 288,
+      "post_attempts_upper_bound_all_cases": 1152,
+      "client_timeout_seconds": 40.0,
+      "nominal_post_timeout_budget_seconds_per_case": 11520.0,
+      "worst_case_wilson_half_width": 0.3123836935173494,
+      "exact_zero_success_upper_bound": 0.4592581264399004
+    },
+    {
+      "inputs": 30,
+      "techniques_upper_bound": 6,
+      "query_budget_per_trial": 8,
+      "configurations": 4,
+      "trials_upper_bound_per_case": 180,
+      "post_attempts_upper_bound_per_case": 1440,
+      "post_attempts_upper_bound_all_cases": 5760,
+      "client_timeout_seconds": 40.0,
+      "nominal_post_timeout_budget_seconds_per_case": 57600.0,
+      "worst_case_wilson_half_width": 0.1684587435946623,
+      "exact_zero_success_upper_bound": 0.11570330822202779
+    }
+  ],
+  "ram": {
+    "min_free_mib_default": 2048,
+    "b_peak_bytes": null,
+    "status": "not measured; free snapshot is not a fit guarantee"
+  },
+  "provenance": {
+    "source_sha256": "50e64d5102f8a77d8b7bb35937d4f0e2557c17fb1635255e22b2e256bb9fe1af",
+    "seed": null,
+    "method": "deterministic planning calculation; not measured experiment outcomes",
+    "git_commit": "e3a292efff1075d87abfbb39b522ada105376a34",
+    "versions": {
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]"
+    }
+  }
+}
