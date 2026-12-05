@@ -105,6 +105,8 @@ def adaptive_search(
                 "payload": text,
                 "response": feedback.response,
                 "status": feedback.status,
+                "http_status": feedback.http_status,
+                "error": feedback.error,
                 "score": feedback.score if gray_box else None,
                 "fingerprint": fingerprint(text),
                 "length": len(text),

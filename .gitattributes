@@ -25,3 +25,6 @@ results/tables/e11_* -text whitespace=cr-at-eol
 results/attacker/e11_* -text whitespace=cr-at-eol
 results/figures/e11_* -text
 data/lab_inputs/* -text whitespace=cr-at-eol
+# Preserve generated B4 config bytes referenced by live campaign SHA-256.
+configs/service_*_cpufull.yaml -text whitespace=cr-at-eol
+configs/lab_targets_*_cpufull.json -text whitespace=cr-at-eol

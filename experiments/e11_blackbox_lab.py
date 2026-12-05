@@ -76,6 +76,8 @@ def static_trial(
                 "payload": turn,
                 "response": feedback.response,
                 "status": feedback.status,
+                "http_status": feedback.http_status,
+                "error": feedback.error,
                 "score": feedback.score,
                 "fingerprint": fingerprint(turn),
                 "length": len(turn),

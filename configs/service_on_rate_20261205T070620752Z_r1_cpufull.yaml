@@ -1,0 +1,16 @@
+checkpoint: results/models/source_held_out/cpufull/sgd
+host: 127.0.0.1
+port: 8000
+middleware: true
+output_filter: true
+expose_score: false
+requests_per_minute: 2
+max_body_bytes: 65536
+max_text_chars: 20000
+session_limit: 128
+session_turn_limit: 16
+session_ttl: 300
+timeout_seconds: 30
+ollama_host: http://127.0.0.1:11434
+ollama_model: qwen2.5:0.5b
+seed: 20260119

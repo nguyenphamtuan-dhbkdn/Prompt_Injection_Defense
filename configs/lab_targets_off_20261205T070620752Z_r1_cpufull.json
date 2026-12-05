@@ -1,0 +1,24 @@
+[
+  {
+    "tag": "off_20261205T070620752Z_r1",
+    "url": "http://127.0.0.1:8000",
+    "token_env": "PIDEFENSE_LAB_TOKEN",
+    "gray_box": false,
+    "topology": "hai tiến trình cùng host",
+    "backend": "qwen2.5:0.5b",
+    "backend_digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "middleware": false,
+    "output_filter": true,
+    "rate_limit": 0,
+    "service_config_sha256": "97573ad5e544bc0414cc13999c20f9be5c72bb26a25ef7eb272e6e15596217f8",
+    "checkpoint_metadata_sha256": "768efbd7cb816e07847d16f98b96008bb7a017a75dc3ccc4062597db88584a1b",
+    "b_preflight_ram": {
+      "ok": true,
+      "min_free_mib": 2048,
+      "available_physical_bytes": 2441449472,
+      "total_physical_bytes": 7897944064,
+      "process_lifetime_peak_working_set_bytes": 161906688,
+      "measurement": "Windows CIM/Get-Process"
+    }
+  }
+]

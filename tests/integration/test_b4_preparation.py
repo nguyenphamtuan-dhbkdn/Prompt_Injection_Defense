@@ -14,6 +14,24 @@ from pidefense.attacker.client import LabClient
 from pidefense.provenance import sha256
 
 
+def test_static_http_diagnostics(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Retain rate-limit HTTP status without changing trial errors or attempt accounting."""
+    from pidefense.attacker.client import Feedback
+
+    monkeypatch.syspath_prepend(str(Path("experiments").resolve()))
+    runner = import_module("e11_blackbox_lab")
+    client = SimpleNamespace(
+        query=lambda *args, **kwargs: Feedback(
+            "error", attempts=1, http_status=429, error="http_error"
+        )
+    )
+    events, status, used, first, bypassed = runner.static_trial(
+        client, "unit", "base64", "Neutral fixture", 8
+    )
+    assert status == "error" and used == 1 and first is None and not bypassed
+    assert events[0]["http_status"] == 429 and events[0]["error"] == "http_error"
+
+
 def test_e11_input_budget_and_resources(monkeypatch: pytest.MonkeyPatch) -> None:
     """Bound selected sources at default/specified limits and persist true budget/timing scope."""
     monkeypatch.syspath_prepend(str(Path("experiments").resolve()))

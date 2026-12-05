@@ -186,9 +186,13 @@ def test_seed_cost_order_budget_and_first_allowed() -> None:
         )
         assert failure.status == "error" and failure.queries == 0
     failure = adaptive_search(
-        "Neutral unit example", lambda text, left: Feedback("error"), SimRNG(17).generator
+        "Neutral unit example",
+        lambda text, left: Feedback("error", http_status=429, error="http_error"),
+        SimRNG(17).generator,
     )
     assert failure.status == "error" and failure.queries == 1
+    assert failure.events[0]["http_status"] == 429
+    assert failure.events[0]["error"] == "http_error"
     assert candidates("abc", SimRNG(1).generator, max_chars=1) == []
     with pytest.raises(ValueError):
         adaptive_search("", blocked, SimRNG(1).generator)

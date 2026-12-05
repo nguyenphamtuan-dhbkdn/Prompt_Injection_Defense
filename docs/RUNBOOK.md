@@ -102,6 +102,19 @@ uv run python experiments/report.py --cpufull
 
 ## B4 · Máy tôi hoặc máy B · Ollama loopback và E11 live
 
+**Thực thi có điều phối trên Windows.** Nếu Ollama chưa có trong PATH của terminal,
+dùng `& "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"` thay cho `ollama`.
+`experiments/run_b4.ps1` chạy bằng PowerShell 7, nhận `-RunTag`, `-InputCsv`,
+`-InitialOllamaPid` tùy chọn. Nếu có PID, dùng server loopback do người vận hành
+đã mở cho lượt OFF; nếu không, chỉ mở server nền khi cổng trống. Sau đó dừng đúng
+PID đã xác minh và mở server nền riêng cho từng lượt kế tiếp. Không dừng hàng loạt
+tiến trình theo tên. Script giữ token CSPRNG trong môi trường, ghi PID, giờ UTC,
+exit code và snapshot tài nguyên trong manifest dưới `results/`; không in raw log.
+Theo lựa chọn thực thi của người vận hành, loạt này dùng `qwen2.5:0.5b` cho mọi
+cấu hình và khởi động lại tiến trình, không reboot host. Đây là khác biệt vận hành
+so với checklist reboot bên dưới; metadata ghi rõ để không gọi là hai máy độc lập.
+Script dừng trước API nếu preflight không đạt và không tự đổi model khi lỗi.
+
 **Phần này là lệnh để người vận hành chạy; chuẩn bị B4 không chạy live.** Chỉ nhắm API B của dự án. Với ví dụ dưới đây A/API B cùng host, ghi topology **hai tiến trình cùng host**. Với máy khác dùng IP riêng lab theo B6; Ollama và preflight vẫn chỉ dùng loopback trên B.
 
 Đọc [cỡ mẫu và ngân sách do code sinh](B4_SAMPLE_PLAN_cpufull.md) trước khi chọn số đầu vào. Mặc định của export/runner giữ nguyên; ví dụ dưới dùng giới hạn lớn hơn qua `--max-inputs`. Không coi lượt nhỏ là kết luận thống kê. RAM B khi live chưa đo; preflight không bảo đảm model vừa RAM.
@@ -241,7 +254,7 @@ Get-ChildItem results/tables -Filter 'e11_*_cpufull_summary.csv' | ForEach-Objec
 uv run python experiments/report.py --cpufull
 ```
 
-**Khi có lỗi.** Thiếu mạng thì tải model khi có mạng rồi thử lại. Backend chưa sẵn sàng thì kiểm tên model trong bản sao YAML với `/api/tags`, listener và RAM. Lỗi token thì nhập lại cùng token ở hai terminal. Hết RAM thì dừng API/Ollama, đổi model nhỏ và ghi một loạt đối chứng mới. Lượt rate-limit có thể trả mã khác 0 do HTTP 429 theo thiết kế, giữ lỗi trong số liệu và đối chiếu cấu hình limiter và số error trong CSV. Runner hiện gộp lỗi HTTP thành trạng thái error; mã HTTP cụ thể trong artifact cần kiểm tra. Các lượt khác có lỗi mạng, timeout hoặc backend phải được chẩn đoán trước khi coi là hoàn tất. Chưa có completed thì rate để trống. Heuristic và guard bypass cần review B5.
+**Khi có lỗi.** Thiếu mạng thì tải model khi có mạng rồi thử lại. Backend chưa sẵn sàng thì kiểm tên model trong bản sao YAML với `/api/tags`, listener và RAM. Lỗi token thì nhập lại cùng token ở hai terminal. Hết RAM thì dừng API/Ollama, hỏi người vận hành trước khi đổi model và chạy một loạt đối chứng mới. Lượt rate-limit có thể trả mã khác 0 do HTTP 429 theo thiết kế, giữ lỗi trong số liệu và đối chiếu cấu hình limiter và số error trong CSV. Runner giữ trạng thái error và lưu mã HTTP cùng mã lỗi đã che dữ liệu trong event raw, để phân biệt limiter với backend mà không in transcript; artifact cũ có thể chưa có các trường này. Các lượt khác có lỗi mạng, timeout hoặc backend phải được chẩn đoán trước khi coi là hoàn tất. Chưa có completed thì rate để trống. Heuristic và guard bypass cần review B5.
 
 **Gửi lại.** Checklist, tên target config và artifact cho từng cấu hình, exit code, số completed/error/skipped, tên/digest backend và topology. **Thời gian:** chưa đo.
 
