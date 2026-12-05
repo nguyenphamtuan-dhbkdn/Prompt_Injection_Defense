@@ -722,3 +722,9 @@
 - Export lab và E11 thêm --scope cpufull|full|overnight để đặt tên đầu ra riêng. Phạm vi chọn mẫu lab vẫn bị chặn ở số mẫu/ký tự hiện có, metadata giữ số mẫu thực và query budget. cpufull xác định lượt chạy/checkpoint, không tuyên bố lab bao phủ toàn bộ corpus.
 - Mỗi lượt lab dùng tag thời gian, metadata bổ sung digest backend và hash YAML dịch vụ. Các override CLI được ghi qua cấu hình target. B4 trước đây chỉ mô tả health check; nay bổ sung các lệnh E11 cùng cách kết thúc B trước lượt tiếp theo.
 - B2 đã được kiểm tra riêng từ bốn ZIP Colab và SHA do người vận hành cung cấp. ZIP vẫn chưa nhập vào thư mục checkpoint chuẩn, trạng thái B1/E07–E11 cần đọc bằng checklist khi người vận hành báo hoàn thành.
+
+## Phân tích kết quả sau cổng B3
+
+- `analysis_cpufull.py` chỉ đọc bảng tổng hợp và manifest, sinh JSON trước rồi đọc lại để dựng Markdown. Không đọc payload hoặc chạy mô hình. Ngưỡng gắn cờ được khai báo trong code và xuất vào JSON/báo cáo; cờ log ngắn vẫn phân biệt batch estimator với lịch sử epoch.
+- Delta giao thức là mô tả, không suy ra nguyên nhân. Kiểm định cặp hiện có chỉ so với LR; không tái tạo kiểm định cho cặp khác. CI chồng nhau luôn ghi không kết luận hơn/kém, không coi là chứng minh tương đương.
+- Giảm trong từng nguồn chỉ gắn cờ trên nguồn có ROC-AUC xác định; nguồn đơn nhãn vẫn hiển thị và giải thích giới hạn. E10 ghép before/after cùng mô hình và technique, giữ riêng nhóm augmentation held-out. Giữ nguyên artifact gốc và chỉ commit các file của thay đổi này.
