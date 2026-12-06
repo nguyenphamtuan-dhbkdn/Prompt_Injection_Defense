@@ -1,0 +1,2 @@
+evaluation_partition,count,accuracy,majority_accuracy,n_sources_train,status
+validation,4828,0.9562966031483016,0.6553438276719138,4,completed

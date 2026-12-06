@@ -1,0 +1,106 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "kind": "textcnn",
+      "epochs": 30,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 32,
+      "embedding_dim": 32,
+      "channels": 24,
+      "max_vocab": 12000,
+      "patience": 3,
+      "device": "cpu"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 0,
+    "neural_train": 0,
+    "validation": 0,
+    "max_length": 128,
+    "threads": 2,
+    "evaluation_limit": 0,
+    "bootstrap": 200,
+    "confidence_level": 0.95,
+    "max_features_per_branch": 12000,
+    "models": {
+      "logreg": {},
+      "svm": {},
+      "sgd": {
+        "epochs": 30,
+        "loss": "log_loss"
+      },
+      "sgd_hinge": {
+        "epochs": 30,
+        "loss": "hinge"
+      },
+      "rf": {
+        "trees": 100,
+        "n_jobs": 2,
+        "tree_step": 25
+      },
+      "textcnn": {
+        "epochs": 30,
+        "batch_size": 32,
+        "patience": 3,
+        "device": "cpu"
+      }
+    },
+    "scope": "cpufull",
+    "train_limit": 0,
+    "validation_limit": 0,
+    "train_used": 40800,
+    "val_used": 5829,
+    "full_training": true,
+    "settings": {
+      "kind": "textcnn",
+      "epochs": 30,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 32,
+      "embedding_dim": 32,
+      "channels": 24,
+      "max_vocab": 12000,
+      "patience": 3,
+      "device": "cpu"
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bcbc3dc680b6632c3434413f2d8f11b048553cb9",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_textcnn_training_log_cpufull.csv",
+  "input_sha256": "307448bc70bcbe676632bf9f3611f25d3bf3cf252c895ac7222b3618202973e5",
+  "scope": "cpufull",
+  "training_metadata": "results\\tables\\m10_source_held_out_textcnn_training_log_cpufull.metadata.json",
+  "training_metadata_sha256": "36b51604187a67c58987a4c431747ea5dcffc6ac290dee60d49d683c3cdb7e64",
+  "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_textcnn_training_log_cpufull.png": "aa5dd59ec46b4f1217bc382333fda25c84ce5c21658d269dc7ef656ee5372b36",
+    "results\\figures\\e07_source_held_out_textcnn_training_log_cpufull.pdf": "3c797a57091224fb59475eeca81df1d10c7f3035e84c5037bacdb0d057dc1847"
+  }
+}

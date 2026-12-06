@@ -1,0 +1,95 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "kind": "svm",
+      "epochs": 2,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 64,
+      "max_features": 12000
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 0,
+    "neural_train": 0,
+    "validation": 0,
+    "max_length": 128,
+    "threads": 2,
+    "evaluation_limit": 0,
+    "bootstrap": 200,
+    "confidence_level": 0.95,
+    "max_features_per_branch": 12000,
+    "models": {
+      "logreg": {},
+      "svm": {},
+      "sgd": {
+        "epochs": 30,
+        "loss": "log_loss"
+      },
+      "sgd_hinge": {
+        "epochs": 30,
+        "loss": "hinge"
+      },
+      "rf": {
+        "trees": 100,
+        "n_jobs": 2,
+        "tree_step": 25
+      },
+      "textcnn": {
+        "epochs": 30,
+        "batch_size": 32,
+        "patience": 3,
+        "device": "cpu"
+      }
+    },
+    "scope": "cpufull",
+    "train_limit": 0,
+    "validation_limit": 0,
+    "train_used": 33796,
+    "val_used": 4828,
+    "full_training": true,
+    "settings": {
+      "kind": "svm",
+      "epochs": 2,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 64,
+      "max_features": 12000
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bcbc3dc680b6632c3434413f2d8f11b048553cb9",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_svm_training_log_cpufull.csv",
+  "input_sha256": "c96a21d393cd20b08b9bea4a731c60c33e80629458da5406e0fe4441f97edad9",
+  "scope": "cpufull",
+  "training_metadata": "results\\tables\\m10_random_stratified_svm_training_log_cpufull.metadata.json",
+  "training_metadata_sha256": "1b2cb82369b43c418232198dfefc404f65f7d3ab98022ef4ec3b5b3200851c44",
+  "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_svm_training_log_cpufull.png": "4dc94ebd016500cd93ebe9d30abb49d9816e1af2dd45c1b205a0d420ac193e97",
+    "results\\figures\\e07_random_stratified_svm_training_log_cpufull.pdf": "7d40422d02b5b39e883657f70c52442f92972c2fb184838c1111c1721fb70fc3"
+  }
+}

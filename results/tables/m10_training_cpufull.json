@@ -1,0 +1,101 @@
+{
+  "runs": [
+    {
+      "model": "logreg",
+      "protocol": "random_stratified",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\cpufull\\logreg",
+      "training_log": "results\\tables\\m10_random_stratified_logreg_training_log_cpufull.csv"
+    },
+    {
+      "model": "logreg",
+      "protocol": "source_held_out",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\cpufull\\logreg",
+      "training_log": "results\\tables\\m10_source_held_out_logreg_training_log_cpufull.csv"
+    },
+    {
+      "model": "svm",
+      "protocol": "random_stratified",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\cpufull\\svm",
+      "training_log": "results\\tables\\m10_random_stratified_svm_training_log_cpufull.csv"
+    },
+    {
+      "model": "svm",
+      "protocol": "source_held_out",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\cpufull\\svm",
+      "training_log": "results\\tables\\m10_source_held_out_svm_training_log_cpufull.csv"
+    },
+    {
+      "model": "sgd",
+      "protocol": "random_stratified",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\cpufull\\sgd",
+      "training_log": "results\\tables\\m10_random_stratified_sgd_training_log_cpufull.csv"
+    },
+    {
+      "model": "sgd",
+      "protocol": "source_held_out",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\cpufull\\sgd",
+      "training_log": "results\\tables\\m10_source_held_out_sgd_training_log_cpufull.csv"
+    },
+    {
+      "model": "sgd_hinge",
+      "protocol": "random_stratified",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\cpufull\\sgd_hinge",
+      "training_log": "results\\tables\\m10_random_stratified_sgd_hinge_training_log_cpufull.csv"
+    },
+    {
+      "model": "sgd_hinge",
+      "protocol": "source_held_out",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\cpufull\\sgd_hinge",
+      "training_log": "results\\tables\\m10_source_held_out_sgd_hinge_training_log_cpufull.csv"
+    },
+    {
+      "model": "rf",
+      "protocol": "random_stratified",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\cpufull\\rf",
+      "training_log": "results\\tables\\m10_random_stratified_rf_training_log_cpufull.csv"
+    },
+    {
+      "model": "rf",
+      "protocol": "source_held_out",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\cpufull\\rf",
+      "training_log": "results\\tables\\m10_source_held_out_rf_training_log_cpufull.csv"
+    },
+    {
+      "model": "textcnn",
+      "protocol": "random_stratified",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\random_stratified\\cpufull\\textcnn",
+      "training_log": "results\\tables\\m10_random_stratified_textcnn_training_log_cpufull.csv"
+    },
+    {
+      "model": "textcnn",
+      "protocol": "source_held_out",
+      "scope": "cpufull",
+      "status": "trained",
+      "checkpoint": "results\\models\\source_held_out\\cpufull\\textcnn",
+      "training_log": "results\\tables\\m10_source_held_out_textcnn_training_log_cpufull.csv"
+    }
+  ],
+  "gpu_available": false
+}

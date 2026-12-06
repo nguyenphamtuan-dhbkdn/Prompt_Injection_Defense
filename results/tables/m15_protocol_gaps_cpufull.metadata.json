@@ -1,0 +1,42 @@
+{
+  "config": {
+    "method": "CSV/JSON-only deterministic report derivation"
+  },
+  "seed": null,
+  "git_commit": "156ef329eb679d8ba006023c6b7710490447e5e9",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6"
+  },
+  "source_sha256": "4f70f70546aeb0192cd5a2b41abb36c8daa86252977537dce248e227aa5c265f",
+  "input_references": [
+    {
+      "path": "results\\tables\\e09_random_stratified_cpufull.csv",
+      "sha256": "f3d628ef04bfb2ddfa31e8abd0f8cf865b63e02f177c53012ba341d7ceb81405"
+    },
+    {
+      "path": "results\\tables\\e09_source_held_out_cpufull.csv",
+      "sha256": "60c8b818c3e3695b728f6872cf1413bfabc15cef906d449df9556a15c70931d0"
+    },
+    {
+      "path": "results\\tables\\e09_random_stratified_overnight.csv",
+      "sha256": "80d3ce6d00aabeed34c1fc51c5f21ba5773e8ba259f87b4145aa1b4b5d436efa"
+    },
+    {
+      "path": "results\\tables\\e09_source_held_out_overnight.csv",
+      "sha256": "14af01fe7e39bd08b72cbf7d0127e01888bdea535d4bfd357f2310765f2193e3"
+    },
+    {
+      "path": "results\\tables\\e09_random_stratified_quick.csv",
+      "sha256": "6daf5099269ce8d30bd08033edf9ba699adc23b30b47762829da91f410fc2d80"
+    },
+    {
+      "path": "results\\tables\\e09_source_held_out_quick.csv",
+      "sha256": "01e150ce89b771e05bff439042aa07981df597b78d65f15c3539283da2d9fad3"
+    }
+  ],
+  "randomness": "none; all seed, data/source and split lineage in referenced manifests",
+  "artifact_sha256": {
+    "results\\tables\\m15_protocol_gaps_cpufull.csv": "3c54a8c2fc4b3d38d45eeda59921685bde1e11f4b913df25afd7939b59ff6707"
+  }
+}

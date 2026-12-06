@@ -1,0 +1,75 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data/benign_corpus/benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "kind": "bert",
+      "epochs": 3,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 16,
+      "model_id": "google-bert/bert-base-uncased",
+      "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+      "mixed_precision": true,
+      "log_epochs": true
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "threads": 2,
+    "max_length": 128,
+    "scope": "full",
+    "train_limit": 0,
+    "validation_limit": 0,
+    "train_used": 40800,
+    "val_used": 5829,
+    "full_training": true,
+    "settings": {
+      "kind": "bert",
+      "epochs": 3,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 16,
+      "model_id": "google-bert/bert-base-uncased",
+      "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+      "mixed_precision": true,
+      "log_epochs": true
+    },
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "mixed_precision_used": true
+  },
+  "git_commit": "bcbc3dc680b6632c3434413f2d8f11b048553cb9",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_bert_training_log_full.csv",
+  "input_sha256": "97f0786086bd41bb198bb77769103f1d3be885de09d2e73048b9c7f1e6428cb3",
+  "scope": "full",
+  "training_metadata": "results\\tables\\m10_source_held_out_bert_training_log_full.metadata.json",
+  "training_metadata_sha256": "86af4deb286925029e9bad89b4ade9b4564c80c349c143b502bbd45da5a565ae",
+  "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_bert_training_log_full.png": "55a42b9278b207add5269d061190ca0968e0d2c3eefab2f1011cb78367bf9125",
+    "results\\figures\\e07_source_held_out_bert_training_log_full.pdf": "b3298950de4cb7002abbec3de8dadc4762bc750ba14abb92494d9def7c47c5c5"
+  }
+}

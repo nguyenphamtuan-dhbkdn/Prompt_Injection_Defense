@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import time
 from importlib.metadata import version
 from pathlib import Path
@@ -19,7 +18,7 @@ from lab_resources import memory_snapshot
 
 from pidefense.attacker.client import Feedback, LabClient
 from pidefense.attacker.search import adaptive_search, candidates, fingerprint
-from pidefense.provenance import sha256, write_metadata
+from pidefense.provenance import git_state, sha256, write_metadata
 from pidefense.rng import SimRNG
 
 
@@ -220,6 +219,7 @@ def campaign_metadata(
             "url",
             "gray_box",
             "topology",
+            "topology_status",
             "backend",
             "backend_digest",
             "service_config_sha256",
@@ -255,8 +255,7 @@ def campaign_metadata(
     }
     parent = input_csv.with_suffix(".metadata.json")
     metadata.update(
-        git_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-        git_dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], text=True)),
+        **git_state(),
         versions={"numpy": version("numpy")},
         run_id=run_id,
         input_metadata_reference={"path": str(parent), "sha256": sha256(parent)}

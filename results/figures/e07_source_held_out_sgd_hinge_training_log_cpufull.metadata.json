@@ -1,0 +1,100 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "model": {
+      "kind": "sgd_hinge",
+      "epochs": 30,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 64,
+      "loss": "hinge",
+      "max_features": 12000
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "classical_train": 0,
+    "neural_train": 0,
+    "validation": 0,
+    "max_length": 128,
+    "threads": 2,
+    "evaluation_limit": 0,
+    "bootstrap": 200,
+    "confidence_level": 0.95,
+    "max_features_per_branch": 12000,
+    "models": {
+      "logreg": {},
+      "svm": {},
+      "sgd": {
+        "epochs": 30,
+        "loss": "log_loss"
+      },
+      "sgd_hinge": {
+        "epochs": 30,
+        "loss": "hinge"
+      },
+      "rf": {
+        "trees": 100,
+        "n_jobs": 2,
+        "tree_step": 25
+      },
+      "textcnn": {
+        "epochs": 30,
+        "batch_size": 32,
+        "patience": 3,
+        "device": "cpu"
+      }
+    },
+    "scope": "cpufull",
+    "train_limit": 0,
+    "validation_limit": 0,
+    "train_used": 40800,
+    "val_used": 5829,
+    "full_training": true,
+    "settings": {
+      "kind": "sgd_hinge",
+      "epochs": 30,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 64,
+      "loss": "hinge",
+      "max_features": 12000
+    },
+    "device": "cpu",
+    "mixed_precision_used": false
+  },
+  "git_commit": "bcbc3dc680b6632c3434413f2d8f11b048553cb9",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_source_held_out_sgd_hinge_training_log_cpufull.csv",
+  "input_sha256": "c857607042a2e38bcb8d7220cb8dd102c2d2f72fc152a9bff120b701a8561abc",
+  "scope": "cpufull",
+  "training_metadata": "results\\tables\\m10_source_held_out_sgd_hinge_training_log_cpufull.metadata.json",
+  "training_metadata_sha256": "589b482e9caa6364c89c7b7903a4577120685dbc462c76314180cab20b91e059",
+  "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_source_held_out_sgd_hinge_training_log_cpufull.png": "6232688a524d9250c613770b39773c390bf1ea1a71054ff0a18836e5e7a0f1ba",
+    "results\\figures\\e07_source_held_out_sgd_hinge_training_log_cpufull.pdf": "f9b3e31a01bc8b631ff927d45177b17e136d19fb59c2540a856c513a832423b7"
+  }
+}

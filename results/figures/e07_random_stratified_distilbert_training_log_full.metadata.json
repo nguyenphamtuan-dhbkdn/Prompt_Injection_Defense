@@ -1,0 +1,72 @@
+{
+  "config": {
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data/benign_corpus/benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "random_stratified",
+      "held_out_sources": [],
+      "max_chars": 20000
+    },
+    "model": {
+      "kind": "distilbert",
+      "epochs": 3,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 16,
+      "model_id": "distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+      "mixed_precision": true,
+      "log_epochs": true
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "threads": 2,
+    "max_length": 128,
+    "scope": "full",
+    "train_limit": 0,
+    "validation_limit": 0,
+    "train_used": 33796,
+    "val_used": 4828,
+    "full_training": true,
+    "settings": {
+      "kind": "distilbert",
+      "epochs": 3,
+      "max_length": 128,
+      "threads": 2,
+      "batch_size": 16,
+      "model_id": "distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+      "mixed_precision": true,
+      "log_epochs": true
+    },
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "mixed_precision_used": true
+  },
+  "git_commit": "bcbc3dc680b6632c3434413f2d8f11b048553cb9",
+  "git_dirty": true,
+  "versions": {
+    "matplotlib": "3.10.3"
+  },
+  "input_csv": "results\\tables\\m10_random_stratified_distilbert_training_log_full.csv",
+  "input_sha256": "c3e7562df04dd4300f25d9420f93a9a44151c21e27452e615a52d6957c1d4860",
+  "scope": "full",
+  "training_metadata": "results\\tables\\m10_random_stratified_distilbert_training_log_full.metadata.json",
+  "training_metadata_sha256": "212cd07389cae1cad70f9a75d5ad6bb9666aca82b89b70c555c7b651fabeadbc",
+  "renderer_sha256": "d7f9c8f2c6a48de39a45852ab406cd9d847716479ae12ccbcd022f214e0904b0",
+  "dpi": 300,
+  "method": "CSV-only predictive train/validation log loss",
+  "artifact_sha256": {
+    "results\\figures\\e07_random_stratified_distilbert_training_log_full.png": "01708ebc01ff2f3e6d8c8c53b9580ff86f3eb7263ec3e90e77c5a49a9c185b65",
+    "results\\figures\\e07_random_stratified_distilbert_training_log_full.pdf": "0d419b5e1dddca3146d02b2fb0864bd6da3d4fd4d66fd7db718a92f5e9a4e70c"
+  }
+}
