@@ -535,6 +535,9 @@ chứa mẫu cùng kỹ thuật vì không có annotation đầy đủ. Đây v�
 
 ## M13: API máy B
 
+Máy Windows đóng vai victim: xem [hướng dẫn khởi động đã cài](docs/VICTIM_SETUP.md)
+và script `scripts/start_victim.ps1` (SGD nhẹ, Qwen cục bộ, token nhập ẩn).
+
 ```powershell
 uv sync --locked --extra dev --extra service
 $env:PIDEFENSE_LAB_TOKEN = 'THAY_BANG_TOKEN_RIENG_CUA_LAB_IT_NHAT_32_KY_TU'

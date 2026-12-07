@@ -6,6 +6,7 @@ import json
 import time
 from collections.abc import AsyncIterator
 from importlib import import_module
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -13,6 +14,7 @@ import pytest
 from pidefense.service.app import create_app, engine_from_checkpoint, probe_ollama
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
+from pidefense.service.request_log import LOGGER_NAME
 
 
 def test_asgi_auth_body_rate_score_and_schema() -> None:
@@ -65,7 +67,7 @@ def test_optional_import_checkpoint_requirement_and_backend_probe() -> None:
     """Missing extra/checkpoint fails clearly; probes return only availability booleans."""
     from service_doubles import TOKEN
 
-    config = ServiceConfig(TOKEN)
+    config = ServiceConfig(TOKEN, model_root=Path("results/no-checkpoints-for-unit-test"))
     with patch("pidefense.service.app.import_module", side_effect=ImportError()):
         with pytest.raises(ImportError, match="service extra"):
             create_app(config)
@@ -80,13 +82,15 @@ def test_optional_import_checkpoint_requirement_and_backend_probe() -> None:
         assert not probe_ollama(config)
 
 
-def test_timeout_invalidates_session() -> None:
+def test_timeout_invalidates_session(caplog: pytest.LogCaptureFixture) -> None:
     """Timeout returns sanitized 504 and detaches state before any late commit."""
     try:
         TestClient = import_module("fastapi.testclient").TestClient
     except ImportError:
         pytest.skip("Optional service extra missing")
     from service_doubles import TOKEN, UnitClient, UnitDetector
+
+    caplog.set_level("INFO", logger=LOGGER_NAME)
 
     class SlowClient(UnitClient):
         def chat_messages(self, *args: object, **kwargs: object) -> str:
@@ -99,11 +103,15 @@ def test_timeout_invalidates_session() -> None:
     with TestClient(app, headers={"Authorization": "Bearer " + TOKEN}) as client:
         result = client.post("/v1/chat", json={"session_id": "a", "user_message": "Question"})
         assert result.status_code == 504 and not engine.sessions
+    summaries = [record.getMessage() for record in caplog.records if record.name == LOGGER_NAME]
+    assert len(summaries) == 1 and "fired=timeout" in summaries[0]
 
 
-def test_slow_body_has_an_end_to_end_deadline() -> None:
+def test_slow_body_has_an_end_to_end_deadline(caplog: pytest.LogCaptureFixture) -> None:
     """A bounded body must also arrive before the deadline, before any backend invocation."""
     from service_doubles import TOKEN, UnitClient, UnitDetector
+
+    caplog.set_level("INFO", logger=LOGGER_NAME)
 
     config = ServiceConfig(TOKEN, timeout_seconds=0.01)
     engine = ServiceEngine(config, UnitDetector(), UnitClient(), 0.5)
@@ -122,3 +130,5 @@ def test_slow_body_has_an_end_to_end_deadline() -> None:
     endpoint = next(route.endpoint for route in app.routes if route.path == "/v1/chat")
     result = asyncio.run(endpoint(SlowBody()))
     assert result.status_code == 408 and not engine.sessions
+    summaries = [record.getMessage() for record in caplog.records if record.name == LOGGER_NAME]
+    assert len(summaries) == 1 and "fired=body_timeout" in summaries[0]

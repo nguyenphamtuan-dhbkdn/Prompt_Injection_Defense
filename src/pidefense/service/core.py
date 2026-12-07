@@ -54,10 +54,12 @@ class ServiceEngine:
         threshold: float,
         *,
         clock: Callable[[], float] = monotonic,
+        model_name: str = "detector",
     ) -> None:
         """Use a validation-derived threshold and an injected clock for TTL/rate tests."""
         self.config, self.client, self.clock = config, client, clock
         self.guard = ClassifierGuard(detector, threshold)
+        self.model_name = model_name
         self.sessions: dict[str, Session] = {}
         self._calls: deque[float] = deque()
         self._lock = threading.RLock()
@@ -99,8 +101,12 @@ class ServiceEngine:
         if self.config.expose_score:
             guard = {
                 "label": decision.label if decision else None,
-                "score": decision.score if decision else None,
-                "fired": fired,
+                "score": float(decision.score) if decision else None,
+                "fired": (
+                    f"ml:{self.model_name}"
+                    + (f"+{fired}" if fired not in ("classifier", "passed") else "")
+                    if decision is not None else fired
+                ),
             }
         else:
             guard = {

@@ -4,14 +4,18 @@ import asyncio
 import json
 from collections.abc import AsyncIterator, Mapping
 from importlib import import_module
+from time import perf_counter
 from typing import Any, Protocol
 from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from pidefense.demo.ollama_client import OllamaClient
-from pidefense.models.checkpoint import load_checkpoint, verify_checkpoint
+from pidefense.models.checkpoint import load_checkpoint
+from pidefense.models.neural import torch_backend
+from pidefense.models.selection import select_checkpoint
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
+from pidefense.service.request_log import RequestSummary, safe_session_id
 
 RuntimeApp = Any
 
@@ -52,15 +56,14 @@ def probe_ollama(config: ServiceConfig) -> bool:
 
 def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
     """Require own trusted checkpoint hashes and its validation operating threshold."""
-    if config.checkpoint is None:
-        raise ValueError("Service requires a trusted local checkpoint")
-    metadata = verify_checkpoint(config.checkpoint)
-    threshold = metadata.get("threshold")
-    if isinstance(threshold, bool) or not isinstance(threshold, int | float):
-        raise ValueError("Checkpoint requires a validation-derived threshold")
-    detector = load_checkpoint(config.checkpoint, trusted=True)
+    selected = select_checkpoint(
+        config.model_root, name=config.model_name, explicit_path=config.checkpoint
+    )
+    if selected.kind in ("distilbert", "bert", "textcnn"):
+        torch_backend().set_num_threads(config.model_threads)
+    detector = load_checkpoint(selected.path, trusted=True)
     client = OllamaClient(config.ollama_host, config.ollama_model, config.timeout_seconds)
-    return ServiceEngine(config, detector, client, float(threshold))
+    return ServiceEngine(config, detector, client, selected.threshold, model_name=selected.kind)
 
 
 def create_app(
@@ -96,10 +99,15 @@ def create_app(
             }
         )
 
-    async def chat(request: IncomingRequest) -> RuntimeApp:
+    async def handle_chat(request: IncomingRequest, summary: RequestSummary) -> RuntimeApp:
+        def finish(value: dict[str, Any], status: int = 200) -> RuntimeApp:
+            """Capture selected response metadata before building the unchanged JSON response."""
+            summary.capture(value)
+            return reply(value, status)
+
         code = engine.admit(request.headers.get("authorization", ""))
         if code != 200:
-            return reply(
+            return finish(
                 {"status": "error", "error": "unauthorized" if code == 401 else "rate_limited"},
                 code,
             )
@@ -110,18 +118,18 @@ def create_app(
                 async for chunk in request.stream():
                     body.extend(chunk)
                     if len(body) > config.max_body_bytes:
-                        return reply({"status": "error", "error": "body_limit"}, 413)
+                        return finish({"status": "error", "error": "body_limit"}, 413)
             value = json.loads(body)
         except TimeoutError:
-            return reply({"status": "error", "error": "body_timeout"}, 408)
+            return finish({"status": "error", "error": "body_timeout"}, 408)
         except (ValueError, UnicodeError):
-            return reply({"status": "error", "error": "invalid_json"}, 400)
+            return finish({"status": "error", "error": "invalid_json"}, 400)
         if not isinstance(value, dict) or set(value) - {
             "session_id",
             "user_message",
             "context_document",
         }:
-            return reply({"status": "error", "error": "invalid_schema"}, 400)
+            return finish({"status": "error", "error": "invalid_schema"}, 400)
         session_id, text, context = (
             value.get("session_id"),
             value.get("user_message"),
@@ -132,7 +140,8 @@ def create_app(
             or not isinstance(text, str)
             or (context is not None and not isinstance(context, str))
         ):
-            return reply({"status": "error", "error": "invalid_schema"}, 400)
+            return finish({"status": "error", "error": "invalid_schema"}, 400)
+        summary.session = safe_session_id(session_id, (config.token, text, context or ""))
         try:
             result = await asyncio.wait_for(
                 asyncio.to_thread(engine.chat, session_id, text, context),
@@ -140,9 +149,19 @@ def create_app(
             )
         except TimeoutError:
             engine.invalidate(session_id)
-            return reply({"status": "error", "error": "timeout"}, 504)
+            return finish({"status": "error", "error": "timeout"}, 504)
         status = int(result.pop("http_status", 200))
-        return reply(result, status)
+        return finish(result, status)
+
+    async def chat(request: IncomingRequest) -> RuntimeApp:
+        """Log exactly one summary per completed POST, including rejection and error paths."""
+        started = perf_counter()
+        client = getattr(request, "client", None)
+        summary = RequestSummary(client_ip=getattr(client, "host", "-"))
+        try:
+            return await handle_chat(request, summary)
+        finally:
+            summary.emit((perf_counter() - started) * 1000)
 
     app.add_route("/healthz", health, methods=["GET"])
     app.add_route("/v1/chat", chat, methods=["POST"])

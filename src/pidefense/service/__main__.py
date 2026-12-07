@@ -11,6 +11,8 @@ import yaml
 
 from pidefense.service.app import create_app
 from pidefense.service.config import ServiceConfig
+from pidefense.service.environment import apply_model_environment
+from pidefense.service.request_log import configure_terminal_logging
 
 
 def main() -> None:
@@ -18,6 +20,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/service_lab.yaml"))
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--model-name")
+    parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
     parser.add_argument("--middleware", choices=("on", "off"))
@@ -31,9 +35,19 @@ def main() -> None:
         set(ServiceConfig.__dataclass_fields__) - {"token"}
     ):
         parser.exit(1, "Invalid nonsecret service configuration\n")
+    try:
+        options = apply_model_environment(options, args.env_file)
+    except (ValueError, OSError):
+        parser.exit(1, "Invalid victim model environment configuration\n")
+    if args.model_name is not None:
+        options["model_name"] = args.model_name
+        if args.checkpoint is None:
+            options["checkpoint"] = None
     for name in ("checkpoint", "host", "port"):
         if getattr(args, name) is not None:
             options[name] = getattr(args, name)
+    if args.checkpoint is not None and args.model_name is None:
+        options["model_name"] = "auto"
     for name in ("middleware", "output_filter"):
         if getattr(args, name) is not None:
             options[name] = getattr(args, name) == "on"
@@ -41,9 +55,12 @@ def main() -> None:
         options["requests_per_minute"] = args.rate_limit
     if args.expose_score:
         options["expose_score"] = True
-    options["allow_wildcard"] = args.allow_wildcard
+    if args.allow_wildcard:
+        options["allow_wildcard"] = True
     if options.get("checkpoint") is not None:
         options["checkpoint"] = Path(options["checkpoint"])
+    if options.get("model_root") is not None:
+        options["model_root"] = Path(options["model_root"])
     try:
         config = ServiceConfig(token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""), **options)
         if ipaddress.ip_address(
@@ -61,6 +78,7 @@ def main() -> None:
             raise ImportError("Install optional service extra") from None
     except (ValueError, OSError, ImportError):
         parser.exit(1, "Service setup failed: check local checkpoint, token and lab config\n")
+    configure_terminal_logging()
     uvicorn.run(
         app,
         host=config.host,

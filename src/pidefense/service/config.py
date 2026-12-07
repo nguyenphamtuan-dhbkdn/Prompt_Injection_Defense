@@ -14,6 +14,9 @@ class ServiceConfig:
 
     token: str = field(repr=False)
     checkpoint: Path | None = None
+    model_name: str = "auto"
+    model_root: Path = Path("results")
+    model_threads: int = 2
     host: str = "127.0.0.1"
     port: int = 8000
     allow_wildcard: bool = False
@@ -41,6 +44,9 @@ class ServiceConfig:
         ):
             raise ValueError("Lab Bearer token must contain at least 32 characters")
         validate_seed(self.seed)
+        from pidefense.models.selection import model_kind
+
+        model_kind(self.model_name)
         host = "127.0.0.1" if self.host == "localhost" else self.host
         try:
             address = ipaddress.ip_address(host)
@@ -57,6 +63,7 @@ class ServiceConfig:
             if type(getattr(self, key)) is not bool:
                 raise ValueError(f"{key} must be boolean")
         for key in (
+            "model_threads",
             "port",
             "max_body_bytes",
             "max_text_chars",

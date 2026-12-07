@@ -1,0 +1,133 @@
+# Authorized-testing-only: launch this project's local victim API, never an external target.
+[CmdletBinding()]
+param(
+    [string]$VictimIP = '0.0.0.0',
+    [ValidateSet('on', 'off')][string]$Middleware = 'on',
+    [ValidateRange(1,65535)][int]$Port = 8000,
+    [switch]$Restart,
+    [switch]$Verify
+)
+. "$PSScriptRoot/two_machine/common.ps1"
+$backendProcess = $null
+$serverProcess = $null
+$verificationProcess = $null
+$stdoutReader = $null
+
+function Write-VictimRequestLines {
+    param([IO.StreamReader]$Reader)
+    # Peek may cache EOF; reset it before reading data appended since the last poll.
+    $Reader.DiscardBufferedData()
+    while ($Reader.Peek() -ge 0) {
+        $line = $Reader.ReadLine()
+        if ($line -and $line.StartsWith('[VICTIM] ')) { Write-Host $line }
+    }
+}
+
+function Stop-OwnedVictimListener {
+    param([int]$OwnerId, [string]$ExpectedPython)
+    $owner = Get-CimInstance Win32_Process -Filter "ProcessId = $OwnerId"
+    if (!$owner) { return }
+    $knownVenv = $owner.ExecutablePath -eq $ExpectedPython
+    if (!$knownVenv) {
+        # Windows venv python.exe can redirect to a base interpreter child process.
+        $parent = Get-CimInstance Win32_Process -Filter "ProcessId = $($owner.ParentProcessId)"
+        $knownVenv = $parent -and $parent.ExecutablePath -eq $ExpectedPython -and `
+            $parent.CommandLine -and $parent.CommandLine.Contains('pidefense.service')
+    }
+    if (!$knownVenv -or !$owner.CommandLine -or !$owner.CommandLine.Contains('pidefense.service')) {
+        throw 'Port belongs to an unrecognized process; it was not stopped.'
+    }
+    Stop-Process -Id $OwnerId -ErrorAction Stop
+}
+
+Push-Location (Resolve-Path "$PSScriptRoot/..")
+try {
+    if ($VictimIP -notin @('127.0.0.1', '0.0.0.0')) { Assert-LabIPv4 $VictimIP }
+    if ($VictimIP -ne '0.0.0.0' -and !(Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq $VictimIP)) {
+        throw 'VictimIP does not belong to this machine.'
+    }
+    $apiListeners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+    if ($apiListeners.Count -and !$Restart) { throw 'API port is already in use; pass -Restart for this project API.' }
+    foreach ($ownerId in @($apiListeners | Select-Object -ExpandProperty OwningProcess -Unique)) {
+        $expectedPython = Join-Path $PWD '.venv\Scripts\python.exe'
+        Stop-OwnedVictimListener -OwnerId $ownerId -ExpectedPython $expectedPython
+    }
+    $uvCommand = Get-Command uv -ErrorAction SilentlyContinue
+    $uvPath = if ($uvCommand) { $uvCommand.Source } else { Join-Path $env:USERPROFILE '.local/bin/uv.exe' }
+    $ollamaPath = Join-Path $env:LOCALAPPDATA 'Programs/Ollama/ollama.exe'
+    if (!(Test-Path -LiteralPath $ollamaPath) -or !(Test-Path -LiteralPath $uvPath)) {
+        throw 'Install Ollama and uv first.'
+    }
+    $config = 'configs/service_victim.yaml'
+    if (!(Test-Path -LiteralPath $config)) { throw 'Victim configuration is missing.' }
+    $env:OLLAMA_HOST = '127.0.0.1:11434'
+    $listeners = @(Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue)
+    if (@($listeners | Where-Object LocalAddress -ne '127.0.0.1').Count) {
+        throw 'Ollama must listen only on 127.0.0.1:11434.'
+    }
+    if (!$listeners.Count) {
+        $backendProcess = Start-Process -FilePath $ollamaPath -ArgumentList 'serve' -WindowStyle Hidden -PassThru
+    }
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 30; $attempt++) {
+        try {
+            $tags = Invoke-RestMethod 'http://127.0.0.1:11434/api/tags' -TimeoutSec 2
+            $ready = @($tags.models | Where-Object name -eq 'qwen2.5:0.5b').Count -gt 0
+            break
+        } catch { Start-Sleep -Seconds 1 }
+    }
+    if (!$ready) { throw 'Local qwen2.5:0.5b is missing or Ollama is unavailable.' }
+    # Read a shared token without displaying or persisting it; clear it when the API stops.
+    if (!$env:PIDEFENSE_LAB_TOKEN) { Set-LabToken }
+    Write-Output "Victim API bind: ${VictimIP}:$Port; middleware=$Middleware; backend=qwen2.5:0.5b"
+    Write-Output 'ML checkpoint: selected at startup from verified results or VICTIM_MODEL_NAME / VICTIM_MODEL_PATH.'
+    Write-Output 'Keep this terminal open. Ctrl+C stops the API. Only use a private lab network.'
+    $pythonPath = Join-Path $PWD '.venv/Scripts/python.exe'
+    $serverArgs = @('-u', '-m', 'pidefense.service', '--config', $config, '--host', $VictimIP, '--port', $Port, '--middleware', $Middleware)
+    if ($VictimIP -eq '0.0.0.0') { $serverArgs += '--allow-wildcard' }
+    $null = New-Item -ItemType Directory -Path 'results/victim' -Force
+    $serverProcess = Start-Process -FilePath $pythonPath -WorkingDirectory $PWD.Path -ArgumentList $serverArgs `
+        -WindowStyle Hidden -PassThru -RedirectStandardOutput 'results/victim/server.stdout.log' `
+        -RedirectStandardError 'results/victim/server.stderr.log'
+    $stdoutPath = Join-Path $PWD 'results/victim/server.stdout.log'
+    $stdoutStream = [IO.File]::Open($stdoutPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    $stdoutReader = [IO.StreamReader]::new($stdoutStream)
+    if ($Verify) {
+        $verificationArgs = @('-u', 'experiments/check_victim_install.py', '--existing', '--port', $Port, '--output', 'results/victim/live_verification.json')
+        $verificationProcess = Start-Process -FilePath $pythonPath -WorkingDirectory $PWD.Path -ArgumentList $verificationArgs `
+            -WindowStyle Hidden -PassThru -RedirectStandardOutput 'results/victim/verification.stdout.log' `
+            -RedirectStandardError 'results/victim/verification.stderr.log'
+    }
+    $verificationReported = $false
+    Write-Output 'Request summaries appear below as [VICTIM]; request bodies and tokens are never printed.'
+    while (!$serverProcess.HasExited) {
+        Write-VictimRequestLines -Reader $stdoutReader
+        if ($verificationProcess -and !$verificationReported -and $verificationProcess.HasExited) {
+            $verificationProcess.WaitForExit()
+            if ($verificationProcess.ExitCode) { throw 'Live verification failed; inspect results/victim/live_verification.json.' }
+            Write-Output 'Live verification passed; response JSON is in results/victim/live_verification.json.'
+            $verificationReported = $true
+        }
+        Start-Sleep -Milliseconds 100
+        $serverProcess.Refresh()
+        if ($verificationProcess) { $verificationProcess.Refresh() }
+    }
+    $serverProcess.WaitForExit()
+    Write-VictimRequestLines -Reader $stdoutReader
+    if ($serverProcess.ExitCode) { throw 'Victim API exited with an error; inspect sanitized server stderr under results/victim.' }
+} finally {
+    Remove-Item Env:PIDEFENSE_LAB_TOKEN -ErrorAction SilentlyContinue
+    if ($stdoutReader) { $stdoutReader.Dispose() }
+    if ($verificationProcess -and !$verificationProcess.HasExited) { Stop-Process -Id $verificationProcess.Id -ErrorAction SilentlyContinue }
+    if ($serverProcess) {
+        $children = @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($serverProcess.Id)" -ErrorAction SilentlyContinue)
+        foreach ($child in $children) {
+            if ($child.CommandLine -and $child.CommandLine.Contains('pidefense.service')) {
+                Stop-Process -Id $child.ProcessId -ErrorAction SilentlyContinue
+            }
+        }
+        if (!$serverProcess.HasExited) { Stop-Process -Id $serverProcess.Id -ErrorAction SilentlyContinue }
+    }
+    if ($backendProcess -and !$backendProcess.HasExited) { $backendProcess.Kill() }
+    Pop-Location
+}

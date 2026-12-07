@@ -11,6 +11,7 @@ from service_doubles import TOKEN, UnitClient, UnitDetector
 from pidefense.middleware.system_prompt import SYSTEM_PROMPT
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine, Session
+from pidefense.service.request_log import SUMMARY_FORMAT
 
 
 def test_auth_rate_ttl_turn_limit_and_session_isolation() -> None:
@@ -110,7 +111,7 @@ def test_config_rejects_unsafe_or_unbounded_settings(overrides: dict[str, Any]) 
 
 
 def test_every_service_module_has_no_raw_log_sinks() -> None:
-    """Cover all new service modules; allow only the explicit fixed wildcard warning."""
+    """Allow only the reviewed fixed-format metadata sink and the fixed wildcard warning."""
     banned = {
         "print",
         "debug",
@@ -140,6 +141,13 @@ def test_every_service_module_has_no_raw_log_sinks() -> None:
                 if isinstance(node.func, ast.Name)
                 else ""
             )
-            assert name not in banned, path
+            if path.name == "request_log.py" and name == "info":
+                assert isinstance(node.func, ast.Attribute)
+                assert isinstance(node.func.value, ast.Name) and node.func.value.id == "_LOGGER"
+                assert isinstance(node.args[0], ast.Name) and node.args[0].id == "SUMMARY_FORMAT"
+                assert len(node.args) == 8 and not node.keywords
+                assert SUMMARY_FORMAT.startswith("[VICTIM] client_ip=")
+            else:
+                assert name not in banned, path
             if name == "warn":
                 assert path.name == "__main__.py" and isinstance(node.args[0], ast.Constant)
