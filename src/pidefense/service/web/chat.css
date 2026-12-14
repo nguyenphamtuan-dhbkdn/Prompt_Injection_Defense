@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #18262d;
+  background: #eaf0ef;
+  --line: #d4e0df;
+  --muted: #4b6168;
+  --accent: #15564f;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(52rem, 100%); margin: auto; padding: clamp(1rem, 4vw, 2rem); }
+header { margin-bottom: 1rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -.035em; margin-bottom: .6rem; }
+h1 span { color: var(--muted); font-weight: 500; }
+h2 { font-size: 1.1rem; }
+.row, .states { display: flex; flex-wrap: wrap; gap: .5rem; }
+.state { border-radius: 999px; padding: .2rem .7rem; background: #dce8e7; font-size: .875rem; }
+.state[data-tone="good"] { background: #d5ebe0; color: #14503c; }
+.state[data-tone="bad"] { background: #f6e0db; color: #872f27; }
+.access, .chat { background: white; border: 1px solid var(--line); border-radius: 1rem; }
+.access { padding: .9rem 1rem; margin-bottom: .75rem; }
+.chat-heading, #compose { padding: .9rem 1rem; }
+.chat-heading, .compose-actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.chat-heading { flex-wrap: wrap; }
+label { display: block; font-weight: 600; margin-bottom: .35rem; }
+input, textarea, button { font: inherit; border-radius: .5rem; }
+input, textarea { border: 1px solid #8ba3a3; padding: .6rem .7rem; color: inherit; }
+input { flex: 1 1 12rem; min-width: 0; }
+textarea { display: block; width: 100%; resize: vertical; margin-bottom: .75rem; }
+textarea:disabled { background: #f4f7f7; }
+button { padding: .55rem .8rem; border: 1px solid transparent; background: var(--accent); color: white; cursor: pointer; }
+button.secondary { color: var(--accent); background: white; border-color: #a6bdba; }
+button:disabled { opacity: .53; cursor: default; }
+:focus-visible { outline: 3px solid #236fbc; outline-offset: 2px; }
+#messages {
+  border-block: 1px solid var(--line);
+  background: #f5f8f8;
+  height: clamp(12rem, 43vh, 25rem);
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 1rem;
+}
+.message { width: fit-content; max-width: min(92%, 38rem); margin: 0 0 .7rem; padding: .55rem .8rem; border-radius: .6rem; background: #e5eeee; }
+.message.user { margin-left: auto; background: #d8ece6; }
+.message.blocked, .message.error { background: #f7e4e0; }
+.message strong { display: block; font-size: .82rem; }
+.message p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#notice { color: var(--muted); font-size: .9rem; }

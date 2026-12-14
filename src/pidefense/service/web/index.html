@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Chat · PI-Defense</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>PI-Defense <span>Web Chat</span></h1>
+      <div class="states" aria-live="polite">
+        <span id="connection" class="state">API · Chưa kết nối</span>
+        <span id="llm" class="state">LLM · Chưa kiểm tra</span>
+      </div>
+    </header>
+
+    <section class="access" aria-label="Kết nối Web Chat">
+      <form id="connect" autocomplete="off">
+        <label for="token">Token Web Chat</label>
+        <div class="row">
+          <input id="token" type="password" autocomplete="off" required>
+          <button id="connect-button" type="submit">Kết nối</button>
+        </div>
+      </form>
+      <div id="connected-actions" class="row" hidden>
+        <button id="health" type="button" class="secondary">Kiểm tra kết nối</button>
+        <button id="disconnect" type="button" class="secondary">Ngắt kết nối</button>
+      </div>
+    </section>
+
+    <section class="chat" aria-label="Hội thoại">
+      <div class="chat-heading">
+        <h2>Hội thoại</h2>
+        <button id="reset" type="button" class="secondary" disabled>Cuộc trò chuyện mới</button>
+      </div>
+      <ol id="messages" role="log" aria-label="Tin nhắn" aria-live="polite"></ol>
+      <form id="compose" autocomplete="off">
+        <label for="message">Tin nhắn</label>
+        <textarea id="message" rows="3" required disabled></textarea>
+        <div class="compose-actions">
+          <p id="notice" role="status">Nhập token Web Chat để bắt đầu.</p>
+          <button id="send" type="submit" disabled>Gửi</button>
+        </div>
+      </form>
+    </section>
+    <noscript>Vui lòng bật JavaScript để dùng Web Chat.</noscript>
+  </main>
+</body>
+</html>

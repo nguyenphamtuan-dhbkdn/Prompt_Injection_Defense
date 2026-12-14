@@ -308,7 +308,15 @@ Chưa có kết quả `e06_robustness`; không điền số thay thế.
 ClassifierGuard dùng score >= threshold để chặn; user/document được screen riêng. System hardened quy định ranh giới chỉ dẫn/dữ liệu; HTML-escape trước khi bọc untrusted tags. Output filter tìm marker, span system và proxy từ vựng/mẫu tuân theo override. Chỉ response allowed được trả; lỗi layer fail closed. Audit chỉ gồm độ dài, SHA-256 rút gọn, nhãn, score, rule. Corpus attacks chỉ là tập đánh giá; artifact triển khai gồm middleware và model, không chứa corpus. Delimiter không phải ranh giới bảo mật hình thức; classifier và output filter đều có thể bỏ lọt/báo sai.
 
 
+### Web Chat và triển khai hai máy
+
+Trong mô hình triển khai hai máy, A mở Web Chat trong trình duyệt và B phục vụ giao diện cùng API FastAPI. B phân loại đầu vào, gọi Ollama qua loopback và lọc đầu ra trước khi trả lời. Pentest Client dùng API cùng tiến trình với token và nhãn nguồn log riêng. Web Chat hiển thị Allowed, Blocked, lỗi kết nối và trạng thái LLM. Các thử nghiệm B4 trên cùng host giữ nguyên phạm vi. Checklist nghiệm thu qua LAN chờ kết quả từ hai máy thật.
+
+Xem [hướng dẫn LAN và checklist nghiệm thu](WEB_CHAT_LAN.md).
+
 ## Hạn chế và hướng mở rộng
+
+DistilBERT dùng tối đa 128 token tokenizer cho mỗi đầu vào. Classifier không chấm phần bị cắt. Đề xuất nghiên cứu tiếp theo gồm cửa sổ trượt, giải mã Base64 có giới hạn trước khi phân loại và giới hạn yêu cầu theo IP.
 
 Bản dịch đầy đủ checklist Phần 11 SPEC.md:
 

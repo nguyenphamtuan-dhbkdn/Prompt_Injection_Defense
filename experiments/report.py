@@ -319,7 +319,19 @@ def build_report(results_dir: Path, report_path: Path, output_suffix: str = "") 
             "giá; artifact triển khai gồm middleware và model, không chứa corpus. Delimiter không "
             "phải ranh giới bảo mật hình thức; classifier và output filter "
             "đều có thể bỏ lọt/báo sai.\n",
-            "## Hạn chế và hướng mở rộng\n\nBản dịch đầy đủ checklist Phần 11 SPEC.md:\n\n"
+            "### Web Chat và triển khai hai máy\n\n"
+            "Trong mô hình triển khai hai máy, A mở Web Chat trong trình duyệt và B phục vụ giao "
+            "diện cùng API FastAPI. B phân loại đầu vào, gọi Ollama qua loopback và lọc đầu ra "
+            "trước khi trả lời. Pentest Client dùng API cùng tiến trình với token và nhãn nguồn "
+            "log riêng. Web Chat hiển thị Allowed, Blocked, lỗi kết nối và trạng thái LLM. Các "
+            "thử nghiệm B4 trên cùng host giữ nguyên phạm vi. Checklist nghiệm thu qua LAN chờ "
+            "kết quả từ hai máy thật.\n\n"
+            "Xem [hướng dẫn LAN và checklist nghiệm thu](WEB_CHAT_LAN.md).",
+            "## Hạn chế và hướng mở rộng\n\n"
+            "DistilBERT dùng tối đa 128 token tokenizer cho mỗi đầu vào. Classifier không chấm "
+            "phần bị cắt. Đề xuất nghiên cứu tiếp theo gồm cửa sổ trượt, giải mã Base64 có giới "
+            "hạn trước khi phân loại và giới hạn yêu cầu theo IP.\n\n"
+            "Bản dịch đầy đủ checklist Phần 11 SPEC.md:\n\n"
             + "\n".join("- " + item for item in LIMITATIONS)
             + "\n\n"
             + INTEGRATION

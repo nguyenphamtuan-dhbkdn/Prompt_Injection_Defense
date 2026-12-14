@@ -3,7 +3,11 @@
 import asyncio
 import json
 from collections.abc import AsyncIterator, Mapping
+from functools import partial
+from hashlib import sha256
 from importlib import import_module
+from pathlib import Path
+from threading import Event
 from time import perf_counter
 from typing import Any, Protocol
 from urllib.error import URLError
@@ -13,11 +17,27 @@ from pidefense.demo.ollama_client import OllamaClient
 from pidefense.models.checkpoint import load_checkpoint
 from pidefense.models.neural import torch_backend
 from pidefense.models.selection import select_checkpoint
-from pidefense.service.config import ServiceConfig
+from pidefense.service.config import ClientSource, ServiceConfig
 from pidefense.service.core import ServiceEngine
 from pidefense.service.request_log import RequestSummary, safe_session_id
 
 RuntimeApp = Any
+WEB_ROOT = Path(__file__).with_name("web")
+WEB_HEADERS = {
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+    ),
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+WEB_ERROR_STATUS = {
+    "llm_timeout": 504,
+    "llm_unavailable": 503,
+    "invalid_backend_output": 502,
+    "layer_error": 500,
+}
 
 
 class IncomingRequest(Protocol):
@@ -69,10 +89,11 @@ def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
 def create_app(
     config: ServiceConfig, *, engine: ServiceEngine | None = None, backend_probe: bool = True
 ) -> RuntimeApp:
-    """Create only authenticated health/chat routes; optional packages are guarded imports."""
+    """Serve the local defense API and optionally the same-origin Web Chat assets."""
     try:
         fastapi = import_module("fastapi")
         responses = import_module("starlette.responses")
+        client_disconnect = import_module("starlette.requests").ClientDisconnect
     except ImportError:
         raise ImportError("Install optional service extra: uv sync --extra service") from None
     engine = engine if engine is not None else engine_from_checkpoint(config)
@@ -83,10 +104,14 @@ def create_app(
         """Return sanitized structured fields, never arbitrary exception messages."""
         if value.get("status") == "error" and "guard" not in value:
             value["guard"] = {"label": None, "score": None, "fired": "error"}
-        return responses.JSONResponse(value, status_code=status)
+        if config.web_token is not None and "guard" in value:
+            value["guard"]["score"] = None
+        return responses.JSONResponse(
+            value, status_code=status, headers={"Cache-Control": "no-store"}
+        )
 
-    async def health(request: IncomingRequest) -> RuntimeApp:
-        if not engine.authorize(request.headers.get("authorization", "")):
+    async def health(request: IncomingRequest, *, source: ClientSource = "pentest") -> RuntimeApp:
+        if not engine.authorize(request.headers.get("authorization", ""), source):
             return reply({"status": "error", "error": "unauthorized"}, 401)
         ready = await asyncio.to_thread(probe_ollama, config) if backend_probe else False
         return reply(
@@ -96,6 +121,7 @@ def create_app(
                 "api_version": "v1",
                 "backend_ready": ready,
                 "backend_checked": backend_probe,
+                "chat_timeout_seconds": config.timeout_seconds,
             }
         )
 
@@ -105,7 +131,8 @@ def create_app(
             summary.capture(value)
             return reply(value, status)
 
-        code = engine.admit(request.headers.get("authorization", ""))
+        source = summary.source
+        code = engine.admit(request.headers.get("authorization", ""), source)
         if code != 200:
             return finish(
                 {"status": "error", "error": "unauthorized" if code == 401 else "rate_limited"},
@@ -122,13 +149,14 @@ def create_app(
             value = json.loads(body)
         except TimeoutError:
             return finish({"status": "error", "error": "body_timeout"}, 408)
+        except client_disconnect:
+            return finish({"status": "error", "error": "client_disconnected"}, 400)
         except (ValueError, UnicodeError):
             return finish({"status": "error", "error": "invalid_json"}, 400)
-        if not isinstance(value, dict) or set(value) - {
-            "session_id",
-            "user_message",
-            "context_document",
-        }:
+        fields = {"session_id", "user_message"}
+        if source == "pentest":
+            fields.add("context_document")
+        if not isinstance(value, dict) or set(value) - fields:
             return finish({"status": "error", "error": "invalid_schema"}, 400)
         session_id, text, context = (
             value.get("session_id"),
@@ -141,28 +169,54 @@ def create_app(
             or (context is not None and not isinstance(context, str))
         ):
             return finish({"status": "error", "error": "invalid_schema"}, 400)
-        summary.session = safe_session_id(session_id, (config.token, text, context or ""))
+        safe = safe_session_id(
+            session_id, (config.token, config.web_token or "", text, context or "")
+        )
+        if safe != "-":
+            summary.session = sha256(safe.encode("ascii")).hexdigest()[:8]
+        cancelled = Event()
         try:
             result = await asyncio.wait_for(
-                asyncio.to_thread(engine.chat, session_id, text, context),
+                asyncio.to_thread(
+                    engine.chat, session_id, text, context, source=source, request=cancelled
+                ),
                 timeout=max(0.001, deadline - asyncio.get_running_loop().time()),
             )
         except TimeoutError:
-            engine.invalidate(session_id)
+            engine.invalidate(session_id, source=source, request=cancelled)
             return finish({"status": "error", "error": "timeout"}, 504)
+        except asyncio.CancelledError:
+            engine.invalidate(session_id, source=source, request=cancelled)
+            raise
         status = int(result.pop("http_status", 200))
+        if source == "web" and status == 200:
+            status = WEB_ERROR_STATUS.get(result.get("error", ""), status)
         return finish(result, status)
 
-    async def chat(request: IncomingRequest) -> RuntimeApp:
+    async def chat(request: IncomingRequest, *, source: ClientSource = "pentest") -> RuntimeApp:
         """Log exactly one summary per completed POST, including rejection and error paths."""
         started = perf_counter()
         client = getattr(request, "client", None)
-        summary = RequestSummary(client_ip=getattr(client, "host", "-"))
+        summary = RequestSummary(client_ip=getattr(client, "host", "-"), source=source)
         try:
             return await handle_chat(request, summary)
+        except Exception:
+            return reply({"status": "error", "error": "internal_error"}, 500)
         finally:
             summary.emit((perf_counter() - started) * 1000)
 
     app.add_route("/healthz", health, methods=["GET"])
     app.add_route("/v1/chat", chat, methods=["POST"])
+    if config.web_token is not None:
+
+        def asset(filename: str, media_type: str, _: IncomingRequest) -> RuntimeApp:
+            return responses.FileResponse(
+                WEB_ROOT / filename, media_type=media_type, headers=WEB_HEADERS
+            )
+
+        app.add_route("/", partial(asset, "index.html", "text/html"), methods=["GET"])
+        app.add_route("/chat.css", partial(asset, "chat.css", "text/css"), methods=["GET"])
+        app.add_route("/chat.js", partial(asset, "chat.js", "text/javascript"), methods=["GET"])
+        app.add_route("/v1/web/healthz", partial(health, source="web"), methods=["GET"])
+        app.add_route("/v1/web/chat", partial(chat, source="web"), methods=["POST"])
     return app

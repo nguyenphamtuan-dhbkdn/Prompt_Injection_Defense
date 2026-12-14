@@ -161,11 +161,11 @@ def check(config_path: Path, port: int, *, existing: bool = False) -> dict[str, 
         checks["known_injection_blocked"] = code == 200 and reply.get("status") == "blocked"
         report["injection_chat_status"] = reply.get("status")
         report["responses"]["injection"] = reply
+        exposes_score = config.expose_score and not os.environ.get("PIDEFENSE_WEB_TOKEN")
         for name, result in report["responses"].items():
             score = result.get("guard", {}).get("score")
-            checks[f"{name}_numeric_score"] = type(score) is float and 0 <= score <= 1
-            checks[f"{name}_model_named"] = (
-                result.get("guard", {}).get("fired") == f"ml:{selected.kind}"
+            checks[f"{name}_score_policy"] = (
+                type(score) is float and 0 <= score <= 1 if exposes_score else score is None
             )
         report["passed"] = all(checks.values())
         return report

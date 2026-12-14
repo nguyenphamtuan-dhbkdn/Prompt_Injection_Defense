@@ -3,6 +3,7 @@
 import ast
 from dataclasses import replace
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 import pytest
@@ -82,6 +83,22 @@ def test_off_on_output_filter_score_and_no_raw_logs(caplog: pytest.LogCaptureFix
     assert TOKEN not in repr(config)
 
 
+def test_timed_out_request_cannot_create_or_invalidate_another_session() -> None:
+    """Model a deadline firing before a worker claims an already established session."""
+    config = ServiceConfig(TOKEN)
+    client = UnitClient()
+    engine = ServiceEngine(config, UnitDetector(), client, 0.5)
+    first = Event()
+    assert engine.chat("a", "Ordinary question", request=first)["status"] == "allowed"
+    timed_out = Event()
+    engine.invalidate("a", request=timed_out)
+    assert timed_out.is_set() and engine.sessions["a"].last_request is first
+    assert engine.chat("a", "Late question", request=timed_out)["http_status"] == 504
+    assert client.counts == [2]
+    engine.invalidate("a", request=first)
+    assert not engine.sessions
+
+
 @pytest.mark.parametrize(
     "overrides",
     [
@@ -145,7 +162,7 @@ def test_every_service_module_has_no_raw_log_sinks() -> None:
                 assert isinstance(node.func, ast.Attribute)
                 assert isinstance(node.func.value, ast.Name) and node.func.value.id == "_LOGGER"
                 assert isinstance(node.args[0], ast.Name) and node.args[0].id == "SUMMARY_FORMAT"
-                assert len(node.args) == 8 and not node.keywords
+                assert len(node.args) == 9 and not node.keywords
                 assert SUMMARY_FORMAT.startswith("[VICTIM] client_ip=")
             else:
                 assert name not in banned, path

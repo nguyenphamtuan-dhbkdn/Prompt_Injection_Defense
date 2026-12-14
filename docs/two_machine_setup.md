@@ -1,5 +1,9 @@
 # Hai máy của dự án trong mạng lab
 
+Để chạy A chỉ bằng trình duyệt, xem [Web Chat qua LAN](WEB_CHAT_LAN.md). Phần
+dưới dùng cấu hình nghiên cứu riêng cho Pentest Client. Trong phiên Web Chat,
+FastAPI dùng hai token riêng và ẩn score cho cả hai API.
+
 Chỉ dùng hai máy/VM do bạn sở hữu hoặc được phép thử nghiệm. Chọn mạng
 host-only riêng, không bridged ra Internet và không port-forward. A chỉ gọi API
 demo trên B; Ollama trên B luôn bind loopback, không mở cổng Ollama ra mạng.

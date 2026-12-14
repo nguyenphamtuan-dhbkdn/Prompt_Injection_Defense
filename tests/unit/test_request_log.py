@@ -23,7 +23,7 @@ def test_terminal_handler_flushes_one_line_and_does_not_duplicate(
         )
         summary.emit(12.34)
     assert capsys.readouterr().out == (
-        "[VICTIM] client_ip=127.0.0.1 session=demo status=allowed "
+        "[VICTIM] client_ip=127.0.0.1 source=pentest session=demo status=allowed "
         "label=benign score=0.200000 fired=ml:bert latency_ms=12.3\n"
     )
 
@@ -50,5 +50,5 @@ def test_untrusted_session_peer_and_decision_fields_cannot_forge_log_lines(
     )
     summary.emit(1.0)
     line = caplog.records[-1].getMessage()
-    assert "client_ip=- session=- status=error label=- score=- fired=error" in line
+    assert "client_ip=- source=pentest session=- status=error label=- score=- fired=error" in line
     assert "PRIVATE_" not in line and "\n" not in line

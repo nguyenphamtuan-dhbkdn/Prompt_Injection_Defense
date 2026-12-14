@@ -265,7 +265,7 @@ def build_report(data: dict[str, Any], output: Path) -> None:
         doc,
         ["Tiêu chí", "B4 đã đo", "B6 đóng gói"],
         [
-            ["Topology", b4["topology"], "A tấn công → B nạn nhân, hai máy/VM riêng"],
+            ["Topology", b4["topology"], "A mở trình duyệt hoặc Pentest Client → B chạy FastAPI và Ollama"],
             ["HTTP API", "Loopback trên cùng host", "IP lab riêng của B, token nhập ẩn"],
             ["Ollama", "Cục bộ trên host B4", "Chỉ 127.0.0.1:11434 trên B"],
             [
@@ -288,6 +288,14 @@ def build_report(data: dict[str, Any], output: Path) -> None:
     paragraph(
         doc,
         "Dùng scripts/two_machine/run_victim_b.ps1 trước, run_attacker_a.ps1 sau. firewall_lab.ps1 chỉ mở API cho đúng IP A ở profile Private; đóng rule sau demo. Hướng dẫn thao tác đầy đủ: docs/HUONG_DAN_2_MAY.md.",
+    )
+    paragraph(
+        doc,
+        "Trong mô hình triển khai hai máy, A mở Web Chat trong trình duyệt và B phục vụ giao diện cùng API FastAPI. B phân loại đầu vào, gọi Ollama qua loopback và lọc đầu ra trước khi trả lời. Pentest Client dùng API cùng tiến trình với token và nhãn nguồn log riêng. Web Chat hiển thị Allowed, Blocked, lỗi kết nối và trạng thái LLM. Các thử nghiệm B4 trên cùng host giữ nguyên phạm vi. Checklist nghiệm thu qua LAN chờ kết quả từ hai máy thật. Quy trình thao tác và phiếu nghiệm thu nằm trong docs/WEB_CHAT_LAN.md.",
+    )
+    paragraph(
+        doc,
+        "DistilBERT dùng tối đa 128 token tokenizer cho mỗi đầu vào. Classifier không chấm phần bị cắt. Đề xuất nghiên cứu tiếp theo gồm cửa sổ trượt, giải mã Base64 có giới hạn trước khi phân loại và giới hạn yêu cầu theo IP.",
     )
 
     heading(doc, "3. Dữ liệu, mô hình AI và huấn luyện", page=True)

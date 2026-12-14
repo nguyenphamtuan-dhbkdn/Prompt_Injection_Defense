@@ -1,5 +1,8 @@
 # Hướng dẫn hai máy: A tấn công, B nạn nhân
 
+Nếu A chỉ mở trình duyệt, dùng [Web Chat qua LAN và phiếu nghiệm thu](WEB_CHAT_LAN.md).
+Các lệnh dưới đây dành cho luồng nghiên cứu Pentest Client chạy riêng.
+
 Đây là bộ kiểm thử nghiên cứu cho demo do hai bạn sở hữu. B4 đã đo bằng hai
 tiến trình cùng host; bộ script này chưa chứng minh đã chạy hai máy thật.
 Chỉ khi có artifact HTTP và bằng chứng adapter ở cả A/B mới xác nhận B6 thực tế.

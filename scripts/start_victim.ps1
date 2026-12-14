@@ -1,11 +1,13 @@
 # Authorized-testing-only: launch this project's local victim API, never an external target.
 [CmdletBinding()]
 param(
-    [string]$VictimIP = '0.0.0.0',
+    [string]$VictimIP = '127.0.0.1',
     [ValidateSet('on', 'off')][string]$Middleware = 'on',
     [ValidateRange(1,65535)][int]$Port = 8000,
     [switch]$Restart,
-    [switch]$Verify
+    [switch]$Verify,
+    [switch]$NoWeb,
+    [switch]$RememberWebToken
 )
 . "$PSScriptRoot/two_machine/common.ps1"
 $backendProcess = $null
@@ -40,18 +42,61 @@ function Stop-OwnedVictimListener {
     Stop-Process -Id $OwnerId -ErrorAction Stop
 }
 
+function Set-VictimWebToken {
+    param([string]$CredentialPath, [switch]$Remember)
+
+    $secret = $null
+    try {
+        if ($Remember -or (!$env:PIDEFENSE_WEB_TOKEN -and !(Test-Path -LiteralPath $CredentialPath))) {
+            $secret = Read-Host 'Token Web Chat (ASCII, it nhat 32 ky tu, khac token Pentest)' -AsSecureString
+        } elseif (!$env:PIDEFENSE_WEB_TOKEN) {
+            try {
+                $secret = ConvertTo-SecureString -String ([IO.File]::ReadAllText($CredentialPath))
+            } catch {
+                throw 'Cannot read the saved Web Chat token. Use -RememberWebToken to replace it.'
+            }
+        }
+        $value = if ($null -ne $secret) { [Net.NetworkCredential]::new('', $secret).Password }
+                 else { $env:PIDEFENSE_WEB_TOKEN }
+        if (!$value -or $value.Length -lt 32 -or $value -cmatch '[^\x21-\x7e]' -or
+            $value -ceq $env:PIDEFENSE_LAB_TOKEN) {
+            throw 'Token Web Chat khong hop le hoac trung token Pentest.'
+        }
+        if ($Remember) {
+            $null = [IO.Directory]::CreateDirectory((Split-Path -Parent $CredentialPath))
+            $temp = "$CredentialPath.$([guid]::NewGuid().ToString('N')).tmp"
+            try {
+                # On Windows, the keyless cmdlet uses DPAPI for the current user.
+                [IO.File]::WriteAllText($temp, (ConvertFrom-SecureString -SecureString $secret))
+                if ([IO.File]::Exists($CredentialPath)) {
+                    [IO.File]::Replace($temp, $CredentialPath, [NullString]::Value)
+                } else {
+                    [IO.File]::Move($temp, $CredentialPath)
+                }
+            } finally {
+                Remove-Item -LiteralPath $temp -ErrorAction SilentlyContinue
+            }
+        }
+        $env:PIDEFENSE_WEB_TOKEN = $value
+    } finally {
+        if ($null -ne $secret) { $secret.Dispose() }
+    }
+}
+
 Push-Location (Resolve-Path "$PSScriptRoot/..")
 try {
     if ($VictimIP -notin @('127.0.0.1', '0.0.0.0')) { Assert-LabIPv4 $VictimIP }
+    if ($Verify -and ($VictimIP -notin @('127.0.0.1', '0.0.0.0') -or $Middleware -ne 'on')) {
+        throw '-Verify requires loopback access and middleware on.'
+    }
+    if ($RememberWebToken -and ($NoWeb -or $Middleware -eq 'off')) {
+        throw '-RememberWebToken requires Web Chat to be enabled.'
+    }
     if ($VictimIP -ne '0.0.0.0' -and !(Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq $VictimIP)) {
         throw 'VictimIP does not belong to this machine.'
     }
     $apiListeners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
     if ($apiListeners.Count -and !$Restart) { throw 'API port is already in use; pass -Restart for this project API.' }
-    foreach ($ownerId in @($apiListeners | Select-Object -ExpandProperty OwningProcess -Unique)) {
-        $expectedPython = Join-Path $PWD '.venv\Scripts\python.exe'
-        Stop-OwnedVictimListener -OwnerId $ownerId -ExpectedPython $expectedPython
-    }
     $uvCommand = Get-Command uv -ErrorAction SilentlyContinue
     $uvPath = if ($uvCommand) { $uvCommand.Source } else { Join-Path $env:USERPROFILE '.local/bin/uv.exe' }
     $ollamaPath = Join-Path $env:LOCALAPPDATA 'Programs/Ollama/ollama.exe'
@@ -77,8 +122,19 @@ try {
         } catch { Start-Sleep -Seconds 1 }
     }
     if (!$ready) { throw 'Local qwen2.5:0.5b is missing or Ollama is unavailable.' }
-    # Read a shared token without displaying or persisting it; clear it when the API stops.
     if (!$env:PIDEFENSE_LAB_TOKEN) { Set-LabToken }
+    if ($NoWeb -or $Middleware -eq 'off') {
+        Remove-Item Env:PIDEFENSE_WEB_TOKEN -ErrorAction SilentlyContinue
+    } else {
+        $credentialPath = Join-Path $env:LOCALAPPDATA 'PI-Defense/web-token.dpapi'
+        Set-VictimWebToken -CredentialPath $credentialPath -Remember:$RememberWebToken
+        $openHost = if ($VictimIP -eq '0.0.0.0') { '127.0.0.1' } else { $VictimIP }
+        Write-Output "Web Chat: http://${openHost}:$Port/"
+    }
+    foreach ($ownerId in @($apiListeners | Select-Object -ExpandProperty OwningProcess -Unique)) {
+        $expectedPython = Join-Path $PWD '.venv\Scripts\python.exe'
+        Stop-OwnedVictimListener -OwnerId $ownerId -ExpectedPython $expectedPython
+    }
     Write-Output "Victim API bind: ${VictimIP}:$Port; middleware=$Middleware; backend=qwen2.5:0.5b"
     Write-Output 'ML checkpoint: selected at startup from verified results or VICTIM_MODEL_NAME / VICTIM_MODEL_PATH.'
     Write-Output 'Keep this terminal open. Ctrl+C stops the API. Only use a private lab network.'
@@ -117,6 +173,7 @@ try {
     if ($serverProcess.ExitCode) { throw 'Victim API exited with an error; inspect sanitized server stderr under results/victim.' }
 } finally {
     Remove-Item Env:PIDEFENSE_LAB_TOKEN -ErrorAction SilentlyContinue
+    Remove-Item Env:PIDEFENSE_WEB_TOKEN -ErrorAction SilentlyContinue
     if ($stdoutReader) { $stdoutReader.Dispose() }
     if ($verificationProcess -and !$verificationProcess.HasExited) { Stop-Process -Id $verificationProcess.Id -ErrorAction SilentlyContinue }
     if ($serverProcess) {

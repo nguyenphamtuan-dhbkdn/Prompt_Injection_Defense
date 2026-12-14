@@ -535,24 +535,26 @@ chứa mẫu cùng kỹ thuật vì không có annotation đầy đủ. Đây v�
 
 ## M13: API máy B
 
-Máy Windows đóng vai victim: xem [hướng dẫn khởi động đã cài](docs/VICTIM_SETUP.md)
-và script `scripts/start_victim.ps1` (SGD nhẹ, Qwen cục bộ, token nhập ẩn).
+Máy B chạy FastAPI và Ollama loopback. Máy A chỉ cần trình duyệt để mở Web Chat.
+FastAPI phục vụ cả giao diện và hai API có token riêng cho Web Chat và Pentest
+Client. Xem [hướng dẫn LAN và phiếu nghiệm thu](docs/WEB_CHAT_LAN.md) và
+[cấu hình máy B](docs/VICTIM_SETUP.md).
 
 ```powershell
-uv sync --locked --extra dev --extra service
-$env:PIDEFENSE_LAB_TOKEN = 'THAY_BANG_TOKEN_RIENG_CUA_LAB_IT_NHAT_32_KY_TU'
-uv run --extra service python -m pidefense.service --checkpoint results/models/random_stratified/overnight/sgd
+$env:VICTIM_MODEL_NAME = 'distilbert'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_victim.ps1
 ```
 
-POST /v1/chat nhận session_id, user_message và context_document tùy chọn;
-GET /healthz cũng yêu cầu Bearer. Mặc định bind loopback, score ẩn, middleware/
-output filter bật. Checkpoint được xác minh hash và dùng ngưỡng validation;
-backend vẫn là Ollama loopback. Các giới hạn body/rate/session/TTL/timeout
-được cấu hình trong YAML, không persist transcript trên B.
+Mở `http://127.0.0.1:8000/` để chat trên máy B. Khi chạy LAN, truyền
+`-VictimIP <IPv4-của-B>` rồi mở địa chỉ B từ A. Web Chat gọi `/v1/web/healthz` và
+`/v1/web/chat`; Pentest Client dùng `/healthz` và `/v1/chat` như trước. B chỉ
+trả phản hồi từ Ollama sau khi qua lớp lọc đầu ra. Checkpoint được xác minh
+hash và ngưỡng validation chỉ dùng phía server. Giới hạn body, quota theo token,
+phiên, TTL và timeout nằm trong YAML; lịch sử sống trong RAM của B.
 
 Thiết lập host-only, firewall một cổng và lệnh kiểm tra trên A/B nằm trong
-[docs/two_machine_setup.md](docs/two_machine_setup.md). Không cần extra service
-để chạy pipeline classical; test API dùng backend giả, không phải kết quả live.
+[docs/two_machine_setup.md](docs/two_machine_setup.md). Pipeline classical chạy
+riêng được nếu thiếu extra service. Test API tự động mô phỏng backend.
 
 ## M14: bộ đánh giá phía client trong lab
 

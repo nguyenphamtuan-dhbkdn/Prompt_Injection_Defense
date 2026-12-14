@@ -21,6 +21,10 @@ class OllamaError(RuntimeError):
     """Report a fixed transport/protocol failure without disclosing server text."""
 
 
+class OllamaTimeout(OllamaError):
+    """Report a loopback backend timeout without disclosing server text."""
+
+
 class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(
         self,
@@ -110,6 +114,12 @@ class OllamaClient:
             content = message.get("content")
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("Invalid content")
-        except (URLError, OSError, ValueError, TypeError):
+        except URLError as error:
+            if isinstance(error.reason, TimeoutError):
+                raise OllamaTimeout("Local Ollama timed out") from None
+            raise OllamaError("Local Ollama unavailable or invalid response") from None
+        except TimeoutError:
+            raise OllamaTimeout("Local Ollama timed out") from None
+        except (OSError, ValueError, TypeError):
             raise OllamaError("Local Ollama unavailable or invalid response") from None
         return content

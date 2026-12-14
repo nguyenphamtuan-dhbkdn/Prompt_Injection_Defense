@@ -8,9 +8,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from math import isfinite
 
+from pidefense.service.config import ClientSource
+
 LOGGER_NAME = "pidefense.victim.requests"
 SUMMARY_FORMAT = (
-    "[VICTIM] client_ip=%s session=%s status=%s label=%s score=%s fired=%s latency_ms=%.1f"
+    "[VICTIM] client_ip=%s source=%s session=%s status=%s label=%s "
+    "score=%s fired=%s latency_ms=%.1f"
 )
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
@@ -44,6 +47,7 @@ class RequestSummary:
     label: str = "-"
     score: float | None = None
     fired: str = "error"
+    source: ClientSource = "pentest"
 
     def capture(self, result: Mapping[str, object]) -> None:
         """Copy only decision fields; never retain response text or arbitrary error details."""
@@ -83,6 +87,7 @@ class RequestSummary:
         _LOGGER.info(
             SUMMARY_FORMAT,
             peer,
+            self.source,
             self.session,
             self.status,
             self.label,

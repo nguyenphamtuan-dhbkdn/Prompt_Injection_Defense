@@ -32,7 +32,7 @@ def main() -> None:
     args = parser.parse_args()
     options = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if not isinstance(options, dict) or set(options) - (
-        set(ServiceConfig.__dataclass_fields__) - {"token"}
+        set(ServiceConfig.__dataclass_fields__) - {"token", "web_token"}
     ):
         parser.exit(1, "Invalid nonsecret service configuration\n")
     try:
@@ -62,7 +62,11 @@ def main() -> None:
     if options.get("model_root") is not None:
         options["model_root"] = Path(options["model_root"])
     try:
-        config = ServiceConfig(token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""), **options)
+        config = ServiceConfig(
+            token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""),
+            web_token=os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
+            **options,
+        )
         if ipaddress.ip_address(
             "127.0.0.1" if config.host == "localhost" else config.host
         ).is_unspecified:

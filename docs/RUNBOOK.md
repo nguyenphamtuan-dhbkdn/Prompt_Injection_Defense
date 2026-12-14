@@ -271,6 +271,10 @@ Import-Csv results/attacker/e11_manual_review_full.csv | Group-Object verdict | 
 
 ## B6 · Máy tôi và máy B · Ghi topology (hai VM là tùy chọn)
 
+Để nghiệm thu trình duyệt trên A và FastAPI/Ollama trên B, dùng [hướng dẫn Web
+Chat qua LAN](WEB_CHAT_LAN.md). Phiên Web Chat dùng token riêng và giữ nguyên
+ranh giới bằng chứng của B4/E11 trước đây.
+
 Với hai VM, đối chiếu cấu hình adapter host-only và firewall theo phần topology trong [thiết lập hai máy](two_machine_setup.md). Trên từng Windows VM, tự kiểm thông tin adapter. Trên B kiểm địa chỉ lắng nghe Ollama như B4.
 
 ```powershell

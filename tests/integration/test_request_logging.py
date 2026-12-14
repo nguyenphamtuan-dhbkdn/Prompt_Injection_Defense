@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 from dataclasses import replace
+from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 
@@ -107,6 +108,73 @@ if (!$denied -or ($script:stoppedIds -join ',') -ne '11,12') {
     assert completed.stdout.splitlines() == ["[VICTIM] relay-probe-one", "[VICTIM] relay-probe-two"]
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows DPAPI")
+def test_powershell_remembers_web_token_for_current_windows_user(tmp_path: Path) -> None:
+    """Persist only encrypted bytes, reuse the token, then replace it after validation."""
+    powershell = shutil.which("powershell") or shutil.which("pwsh")
+    if powershell is None:
+        pytest.skip("PowerShell is not installed")
+    command = r"""
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$tokens = $null
+$errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile(
+    $env:VICTIM_TEST_LAUNCHER, [ref]$tokens, [ref]$errors
+)
+if ($errors.Count) { throw 'Launcher parse failed' }
+$helper = $ast.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+        $node.Name -eq 'Set-VictimWebToken'
+}, $true)
+Invoke-Expression $helper.Extent.Text
+$env:PIDEFENSE_LAB_TOKEN = 'fixture-lab-credential-for-tests-only'
+$env:PIDEFENSE_WEB_TOKEN = $null
+$original = 'fixture-web-credential-for-tests-only-&$\*'
+$replacement = 'replacement-fixture-credential-for-tests-only'
+$script:nextInput = $original
+function Read-Host {
+    param([string]$Prompt, [switch]$AsSecureString)
+    if (!$AsSecureString -or $null -eq $script:nextInput) { throw 'Unexpected prompt' }
+    return ConvertTo-SecureString -String $script:nextInput -AsPlainText -Force
+}
+$path = $env:VICTIM_TEST_CREDENTIAL
+Set-VictimWebToken -CredentialPath $path -Remember
+if ($env:PIDEFENSE_WEB_TOKEN -cne $original) { throw 'Enrollment did not set token' }
+$encrypted = [IO.File]::ReadAllText($path)
+if ($encrypted.Contains($original)) { throw 'Token must be encrypted' }
+$env:PIDEFENSE_WEB_TOKEN = $null
+$script:nextInput = $null
+Set-VictimWebToken -CredentialPath $path
+if ($env:PIDEFENSE_WEB_TOKEN -cne $original) { throw 'Saved token did not reload' }
+$script:nextInput = $env:PIDEFENSE_LAB_TOKEN
+$rejected = $false
+try { Set-VictimWebToken -CredentialPath $path -Remember } catch { $rejected = $true }
+if (!$rejected -or [IO.File]::ReadAllText($path) -cne $encrypted) {
+    throw 'Invalid replacement should leave stored credential intact'
+}
+$script:nextInput = $replacement
+Set-VictimWebToken -CredentialPath $path -Remember
+$env:PIDEFENSE_WEB_TOKEN = $null
+$script:nextInput = $null
+Set-VictimWebToken -CredentialPath $path
+if ($env:PIDEFENSE_WEB_TOKEN -cne $replacement) { throw 'Replacement did not reload' }
+"""
+    subprocess.run(
+        [powershell, "-NoProfile", "-NonInteractive", "-Command", command],
+        env={
+            **os.environ,
+            "VICTIM_TEST_LAUNCHER": str(Path("scripts/start_victim.ps1").resolve()),
+            "VICTIM_TEST_CREDENTIAL": str(tmp_path / "web-token.dpapi"),
+        },
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    )
+
+
 def test_one_summary_per_request_without_payload_response_or_token(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -155,9 +223,10 @@ def test_one_summary_per_request_without_payload_response_or_token(
         assert client.post("/v1/chat", json=body).status_code == 401
     lines = [record.getMessage() for record in caplog.records if record.name == LOGGER_NAME]
     assert len(lines) == 9
-    assert (
-        "session=demo-1 status=allowed label=benign score=0.050000 fired=ml:distilbert" in lines[0]
-    )
+    fingerprint = sha256(b"demo-1").hexdigest()[:8]
+    assert f"session={fingerprint} status=allowed label=benign score=0.050000" in lines[0]
+    assert "fired=ml:distilbert" in lines[0]
+    assert "demo-1" not in "\n".join(lines)
     assert "status=blocked label=injection score=0.950000 fired=ml:distilbert" in lines[1]
     assert all("client_ip=172.20.10.4" in line for line in lines)
     assert "fired=invalid_json" in lines[2]

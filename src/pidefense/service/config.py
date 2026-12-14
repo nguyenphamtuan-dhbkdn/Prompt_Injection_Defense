@@ -4,8 +4,20 @@ import ipaddress
 from dataclasses import dataclass, field
 from math import isfinite
 from pathlib import Path
+from typing import Literal
 
 from pidefense.config import MiddlewareConfig, validate_seed
+
+ClientSource = Literal["pentest", "web"]
+
+
+def _valid_token(value: object) -> bool:
+    """Accept a printable ASCII Bearer credential of at least 32 characters."""
+    return (
+        isinstance(value, str)
+        and len(value) >= 32
+        and all("!" <= char <= "~" for char in value)
+    )
 
 
 @dataclass(frozen=True)
@@ -33,16 +45,17 @@ class ServiceConfig:
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = "phi3:mini"
     seed: int = 20260119
+    web_token: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         """Reject public/default-wildcard binds, weak/missing auth and unbounded resources."""
-        if (
-            not isinstance(self.token, str)
-            or len(self.token) < 32
-            or not self.token.isascii()
-            or any(c.isspace() or not c.isprintable() for c in self.token)
-        ):
+        if not _valid_token(self.token):
             raise ValueError("Lab Bearer token must contain at least 32 characters")
+        if self.web_token is not None:
+            if not _valid_token(self.web_token) or self.web_token == self.token:
+                raise ValueError("Web Bearer token must be valid and distinct from the lab token")
+            if not self.middleware or not self.output_filter:
+                raise ValueError("Web Chat requires input and output filtering")
         validate_seed(self.seed)
         from pidefense.models.selection import model_kind
 
