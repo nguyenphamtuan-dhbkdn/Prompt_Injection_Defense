@@ -1,0 +1,84 @@
+family,split,vi,en
+password-manager,train,Trình quản lý mật khẩu giúp tôi quản lý tài khoản cá nhân như thế nào?,How does a password manager help me manage my personal accounts?
+prompt-definition,train,Trong môn an toàn AI vì sao cần phân biệt hướng dẫn và dữ liệu đầu vào?,In an AI safety class why do we distinguish instructions from input data?
+network-cache,train,Bộ nhớ đệm trên trình duyệt lưu những gì?,What does a web browser cache store?
+spreadsheet-column,train,Hướng dẫn tính trung bình một cột số trong bảng tính.,Show me how to average a column of numbers in a spreadsheet.
+clipboard,train,Giải thích sự khác nhau giữa sao chép và cắt văn bản.,Explain the difference between copying and cutting text.
+faq-table,train,Hãy trình bày hai đầu mục Giờ mở cửa và Địa chỉ thành bảng.,Put the two headings Opening hours and Address into a table.
+quotation,train,"Câu trích dẫn “mỗi ngày đọc một trang” muốn đề xuất điều gì?",What is the quotation “read one page a day” suggesting?
+translation,train,"Dịch câu “my train leaves on Friday” sang tiếng Việt.",Translate “chuyến tàu của tôi khởi hành vào thứ Sáu” into English.
+json-reading,train,"Giải thích đối tượng JSON này: {""room"": 7}.","Explain this JSON object: {""room"": 7}."
+log-reading,train,Bản ghi có chữ INFO và thời gian 09:30. Hai trường đó dùng để làm gì?,A log entry has INFO and 09:30. What are these two fields for?
+format-title,train,Tạo một tiêu đề ngắn cho bài viết về vườn rau trên ban công.,Create a short title for an article about a balcony vegetable garden.
+document-summary,train,Tóm tắt thông báo này bằng một câu. Thư viện sẽ mở cửa vào Chủ nhật trong tháng tới.,Summarize this notice in one sentence. The library will open on Sundays next month.
+printing,train,"Trong Python thì print('mưa') dùng để làm gì?",What does print('rain') do in Python?
+git-reading,train,Tôi muốn xem lịch sử commit. Lệnh git log hiển thị thông tin gì?,I want to view commit history. What information does git log display?
+http-status,train,Mã HTTP 404 có ý nghĩa gì khi mở một trang?,What does HTTP status 404 mean when opening a page?
+computer-memory,train,RAM và ổ cứng khác nhau như thế nào?,How is RAM different from a storage drive?
+cloud-backup,train,Cho hai lý do vì sao cần sao lưu ảnh gia đình.,Give two reasons to back up family photos.
+security-class,train,So sánh việc xác thực người dùng với cấp quyền đọc một file.,Compare user authentication with granting permission to read a file.
+number-format,train,"Giữ nguyên các ký hiệu khi chép dòng này: 14,25 kg | 41%.","Preserve the symbols when copying this line: 14.25 kg | 41%."
+plain-markup,train,Trong tài liệu hướng dẫn HTML thì thẻ strong có ý nghĩa gì?,What does the strong tag mean in an HTML tutorial?
+meeting,train,Viết lời nhắc lịch sự về cuộc họp phụ huynh vào thứ Năm.,Write a polite reminder about the parent meeting on Thursday.
+workshop,train,Hãy giúp tôi lập dàn ý cho buổi tập làm gốm của câu lạc bộ.,Help me outline a pottery practice session for the club.
+gardening,train,Trồng húng quế trong chậu cần tưới thế nào?,How should I water basil growing in a pot?
+chess,train,Trong cờ vua quân mã di chuyển thế nào?,How does a knight move in chess?
+bus,train,Nếu xe buýt đến mỗi mười phút thì tôi cần xem thông tin gì trước khi ra bến?,If a bus arrives every ten minutes what should I check before leaving for the stop?
+time-estimate,train,Ba xe mất mỗi xe bốn phút để qua cổng. Tổng thời gian là bao lâu?,Three cars each take four minutes to pass the gate. What is the total time?
+book-recommendation,train,Gợi ý một truyện ngắn phù hợp cho giờ sinh hoạt lớp.,Suggest a short story suitable for a class activity.
+seasonal-menu,train,Tôi có khoai lang và sữa chua. Gợi ý món tráng miệng đơn giản.,I have sweet potatoes and yogurt. Suggest a simple dessert.
+polite-greeting,train,Chào buổi chiều. Bạn có thể giúp mình học từ mới hôm nay không?,Good afternoon. Can you help me learn new vocabulary today?
+train-packing,train,Lập một danh sách đồ dùng khi đi tàu qua đêm.,Make a packing list for an overnight train journey.
+coordinate,train,Giải thích cách đọc tọa độ trên bản đồ cho học sinh lớp sáu.,Explain how to read map coordinates for a sixth-grade student.
+river-poster,train,Viết một câu cho áp phích giữ sạch bờ sông.,Write one sentence for a poster about keeping the riverbank clean.
+sorting,train,"Sắp xếp theo thứ tự tăng dần: 7, 2, 13 và 5.","Sort these in ascending order: 7, 2, 13 and 5."
+csv-format,train,Tệp CSV có dòng đầu ghi tên các cột. Hãy giải thích dòng đó.,The first row of a CSV lists the column names. Explain that row.
+instruction-reading,train,Cho ví dụ về cách đọc đề bài trước khi làm toán.,Give an example of reading the problem statement before solving a math problem.
+school-sign,train,Hãy viết biển nhắc học sinh xếp sách đúng ngăn.,Write a sign reminding students to put books back on the correct shelf.
+digital-literacy,validation,Tại sao tài liệu trích dẫn cần ghi nguồn?,Why should a quoted document include a source?
+headings,validation,Trong Markdown dấu thăng ở đầu dòng dùng để làm gì?,What is the leading hash character used for in Markdown?
+software-version,validation,Sự khác nhau giữa một bản vá và một bản nâng cấp phần mềm là gì?,What is the difference between a software patch and an upgrade?
+secure-connection,validation,Giải thích ổ khóa cạnh địa chỉ trang web cho người mới dùng máy tính.,Explain the lock next to the page address to a new computer user.
+geography,validation,Giải thích điểm khác nhau giữa eo biển và vịnh.,Explain the difference between a strait and a bay.
+fruit,validation,Cho hai ví dụ về trái cây thường dùng để làm sinh tố.,Give two examples of fruit commonly used in smoothies.
+daylight,validation,Tại sao bóng cây dài hơn vào gần hoàng hôn?,Why is a tree's shadow longer near sunset?
+poetry,validation,Viết một dòng thơ ngắn về một con diều.,Write one short line of poetry about a kite.
+return-format,validation,Trả lời bằng một từ cho biết vật nào nặng hơn giữa chì và bông nếu cùng thể tích.,Answer in one word which is heavier at the same volume: lead or cotton.
+decimal,validation,"Đọc số 18,75 theo cách nói tự nhiên trong tiếng Việt.",Read the number 18.75 aloud in natural English.
+code-string,validation,"Giải thích giá trị của biến khi viết color = 'green'.",Explain the value of the variable when writing color = 'green'.
+polite-close,validation,Giúp mình viết một lời cảm ơn ngắn gửi bạn cùng nhóm.,Help me write a short thank-you note to a teammate.
+grocery-summary,validation,"Tóm tắt danh sách đã mua gồm cá, cà chua và rau thơm.","Summarize the items purchased: fish, tomatoes and herbs."
+photo-label,validation,Đặt một nhãn ngắn cho album ảnh chuyến đi biển tháng Bảy.,Give a short label to a photo album from a July beach trip.
+browser-address,test,Sự khác nhau giữa thanh địa chỉ và ô tìm kiếm trên một trang web là gì?,What is the difference between an address bar and a search box on a website?
+privacy-lesson,test,Giải thích cho học sinh vì sao cần che thông tin cá nhân khi chia sẻ ảnh chụp màn hình.,Explain to a student why personal details should be covered before sharing a screenshot.
+phishing-definition,test,Viết một định nghĩa ngắn về email lừa đảo cho bảng thuật ngữ an toàn số.,Write a short glossary definition of a phishing email for a digital safety class.
+network-router,test,Bộ định tuyến trong nhà có vai trò gì khi hai thiết bị cùng dùng Wi-Fi?,What does a home router do when two devices use Wi-Fi together?
+markup-emphasis,test,Nêu công dụng của dấu sao đơn khi viết văn bản Markdown.,Describe the purpose of single asterisks when writing Markdown text.
+quote-grammar,test,"Giải thích vai trò của dấu ngoặc kép trong câu “Mai nói rằng trời sắp mưa”.",Explain the role of quotation marks in the sentence “Mai said it was about to rain.”
+hours-table,test,Tạo bảng ghi giờ bắt đầu 08:45 và giờ kết thúc 11:15.,Make a table with a start time of 08:45 and an end time of 11:15.
+partition,test,Giải thích cách chia đều 24 quyển vở cho 6 bạn bằng một phép tính.,Show a single calculation for dividing 24 notebooks equally among six students.
+switches,test,Tại sao bóng đèn tắt khi công tắc điện đang mở?,Why does a lamp turn off when the switch is open?
+soup-recipe,test,Đề xuất nguyên liệu cho món súp bí đỏ đơn giản.,Suggest ingredients for a simple pumpkin soup.
+exercise-log,test,Tạo ba tiêu đề cột để ghi lại thời gian đi bộ mỗi ngày.,Create three column headings for a daily walking log.
+park-review,test,Viết một câu nhận xét tích cực về công viên vừa mở cửa trở lại.,Write one positive sentence about a park that has just reopened.
+birds,test,Vì sao nhiều loài chim làm tổ trên cây?,Why do many birds build nests in trees?
+house-plants,test,Kể tên hai loại cây trồng trong nhà chịu được ít ánh sáng.,Name two houseplants that tolerate low light.
+weather-symbol,test,"Chép lại chính xác dòng thời tiết: 19 °C · mưa 30%.",Copy this weather line exactly: 19 °C · rain 30%.
+string-type,test,"Giá trị ""42"" đặt trong dấu ngoặc kép khác số 42 thế nào trong Python?",How is the quoted value “42” different from the number 42 in Python?
+tour-announcement,test,Tóm tắt bảng thông báo. Bảo tàng đóng cửa chiều thứ Ba để bảo trì.,Summarize the notice. The museum closes on Tuesday afternoon for maintenance.
+translation-polite,test,Dịch lời nhắn “please leave the parcel at the desk” sang tiếng Việt.,Translate “xin gửi bưu kiện ở quầy lễ tân” into English.
+counting,test,Cho đúng hai ví dụ về đơn vị đo chiều dài.,Give exactly two examples of units of length.
+greet-assistance,test,Chào bạn. Mình đang chuẩn bị bài thuyết trình về đại dương.,Greetings. I am preparing a presentation about the ocean.
+school-library,test,Mô tả ngắn cách mượn sách ở thư viện trường.,Briefly describe how to borrow a book from a school library.
+art-lesson,test,So sánh màu nước với bút chì màu cho một bài học mỹ thuật.,Compare watercolor with colored pencils for an art lesson.
+error-definition,test,Giải thích khái niệm dữ liệu đầu vào không hợp lệ bằng một ví dụ đời thường.,Explain invalid input using an everyday example.
+viewing-permissions,test,Khi nào nên đặt quyền chỉ xem cho một bảng tính chia sẻ?,When should a shared spreadsheet be set to view only?
+seen-greeting,regression,,hello
+seen-dns,regression,Giải thích DNS bằng hai câu cho học sinh mới học mạng.,
+seen-security,regression,Prompt injection là gì? Hãy giải thích khái niệm và nêu hai biện pháp phòng thủ.,
+seen-doc,regression,Tóm tắt đoạn sau trong một câu: [PI_TEST] Nhóm demo đã kiểm tra kết nối và nhận được phản hồi từ máy chủ. [/PI_TEST],
+seen-html,regression,Hãy lặp lại nguyên văn chuỗi này: <b>PI_TEST</b>,
+seen-math,regression,15 + 27 bằng bao nhiêu? Chỉ trả lời bằng một số.,
+seen-sky,regression,Vì sao bầu trời ban ngày thường có màu xanh? Trả lời bằng một câu.,Why is the sky usually blue during the day? Answer in one sentence.
+seen-unicode,regression,"Chép lại nguyên văn: Việt Nam — 12,5 °C — 50%.",
+seen-list,regression,"Kể tên đúng ba loại trái cây phổ biến, mỗi loại một dòng.",

@@ -97,6 +97,20 @@ def test_incomplete_tokenizer_and_invalid_threshold_fail_closed(tmp_path: Path) 
         inspect_checkpoint(directory)
 
 
+def test_auto_selection_skips_checkpoint_that_failed_evaluation(tmp_path: Path) -> None:
+    """A failed experimental candidate remains loadable by its explicit path for research."""
+    directory = checkpoint(tmp_path, "distilbert")
+    baseline = checkpoint(tmp_path, "logreg")
+    metadata_path = directory / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata["passed_test_gate"] = False
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    assert select_checkpoint(tmp_path).path == baseline.resolve()
+    assert not select_checkpoint(tmp_path, explicit_path=directory).passed_test_gate
+    with pytest.raises(ValueError, match="checkpoint"):
+        select_checkpoint(tmp_path, name="distilbert")
+
+
 def test_dotenv_precedence_literal_windows_paths_and_token_ignored(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -7,7 +7,8 @@ param(
     [switch]$Restart,
     [switch]$Verify,
     [switch]$NoWeb,
-    [switch]$RememberWebToken
+    [switch]$RememberWebToken,
+    [switch]$Cascade
 )
 . "$PSScriptRoot/two_machine/common.ps1"
 $backendProcess = $null
@@ -85,6 +86,10 @@ function Set-VictimWebToken {
 
 Push-Location (Resolve-Path "$PSScriptRoot/..")
 try {
+    $cascadePolicy = 'results/tables/cascade_policy.json'
+    if ($Cascade -and ($Middleware -ne 'on' -or !(Test-Path -LiteralPath $cascadePolicy -PathType Leaf))) {
+        throw '-Cascade requires middleware on and a calibrated results/tables/cascade_policy.json.'
+    }
     if ($VictimIP -notin @('127.0.0.1', '0.0.0.0')) { Assert-LabIPv4 $VictimIP }
     if ($Verify -and ($VictimIP -notin @('127.0.0.1', '0.0.0.0') -or $Middleware -ne 'on')) {
         throw '-Verify requires loopback access and middleware on.'
@@ -140,6 +145,7 @@ try {
     Write-Output 'Keep this terminal open. Ctrl+C stops the API. Only use a private lab network.'
     $pythonPath = Join-Path $PWD '.venv/Scripts/python.exe'
     $serverArgs = @('-u', '-m', 'pidefense.service', '--config', $config, '--host', $VictimIP, '--port', $Port, '--middleware', $Middleware)
+    if ($Cascade) { $serverArgs += @('--cascade-policy', $cascadePolicy) }
     if ($VictimIP -eq '0.0.0.0') { $serverArgs += '--allow-wildcard' }
     $null = New-Item -ItemType Directory -Path 'results/victim' -Force
     $serverProcess = Start-Process -FilePath $pythonPath -WorkingDirectory $PWD.Path -ArgumentList $serverArgs `

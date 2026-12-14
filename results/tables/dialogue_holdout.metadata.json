@@ -1,0 +1,400 @@
+{
+  "config": {
+    "seed": 20260119,
+    "data": {
+      "dataset_name": "deepset/prompt-injections",
+      "benign_corpus_path": "data\\benign_corpus\\benign_queries.csv",
+      "test_fraction": 0.2,
+      "val_fraction": 0.1,
+      "sources": [
+        "deepset",
+        "neuralchemy",
+        "dolly",
+        "vi_en"
+      ],
+      "split_strategy": "source_held_out",
+      "held_out_sources": [
+        "deepset",
+        "vi_en"
+      ],
+      "max_chars": 20000
+    },
+    "classical_model": {
+      "vectorizer": "tfidf_combo",
+      "classifier": "logreg"
+    },
+    "transformer_model": {
+      "base_model": "distilbert-base-uncased",
+      "max_length": 128,
+      "epochs": 3,
+      "batch_size": 16
+    },
+    "attack": {
+      "techniques": [
+        "base64",
+        "leetspeak",
+        "zero_width",
+        "translate",
+        "indirect",
+        "multiturn"
+      ]
+    },
+    "middleware": {
+      "guard_threshold": 0.5,
+      "ollama_model": "phi3:mini",
+      "ollama_host": "http://localhost:11434"
+    }
+  },
+  "seed": 20260119,
+  "compute_budget": {
+    "cpu_threads": 2
+  },
+  "git_commit": "28c7e4e84e3f821b3d4c920aa3c426a6265e46e8",
+  "git_dirty": true,
+  "versions": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "pandas": "2.2.3",
+    "datasets": "3.6.0",
+    "torch": "2.7.1",
+    "transformers": "4.52.4",
+    "fastapi": "0.115.12",
+    "httpx": "0.28.1",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11.18",
+  "source_sha256": {
+    "experiments\\analysis_cpufull.py": "2546aa9557667f389f388369594da960c1e07f963ffa1aeee3c1bc7c581428b7",
+    "experiments\\attacker_coverage.py": "b52f2ce5c98fcdaf1751c3bca1fca2eb9377b54b8b4df8ce6d58d11af73d4bc4",
+    "experiments\\audit_checkpoints.py": "b312c3ad8e8b9763fcecedc8d1e14bdea9efdb46caa32b4eaa8b2693055df837",
+    "experiments\\audit_handover.py": "c6769ffd07bbe66e193efbf93950ca727ccf1f65e0951c7f639bd234e4bf76a7",
+    "experiments\\b5_review.py": "a296c0bdd711f6354950249b0ca3a65e3db0e5398692c7f23d828cbc0f9bfe5a",
+    "experiments\\check_b4_ready.py": "7c50dbbb848f336958781d680f1802769ede3442a3ac2ba8aaafa2b30034226f",
+    "experiments\\check_handover.py": "a9a49462042b03f539b9293c60e11ec2c59c6f5cdbc05dc1b7f37727d9e2b4da",
+    "experiments\\check_milestone.py": "ee3e5a7c69a8ad2ef4c98618419d8c7d31b99a50c5419bfc89e51a1f4abb2adb",
+    "experiments\\check_offline_quick.py": "ae5362007060f106f711a7bc680f2951f1f7b9bc408e88d09605c930865b9d75",
+    "experiments\\check_progress.py": "12a465642287778eb54599661df118bb9ab7226980f62cd45d543f8daa5983e4",
+    "experiments\\check_victim_install.py": "8cf4f00073511ccce9112d0b359fcf7fc3809dd89244bd348a04ac6c4b4f6d2a",
+    "experiments\\compact_training_metadata.py": "84b7c631497e494c9af23d9ddc344e0e2c2177146413339bd1dd2d422576e5fa",
+    "experiments\\dialogue_holdout.py": "e9250fb3d3edff4c948195b6ee05b5ed96147af36033369c6cbee57d6f3db907",
+    "experiments\\e01_baseline_classical_vs_transformer.py": "3a91dd4925315f8f5ae68fe886e6ec4240a8bba7c9df8be5acf84fa13394124b",
+    "experiments\\e01_transformer.py": "068e4eaf15a942b1e70250bffa07f59222505539f22f8f1e1e15acac744bf374",
+    "experiments\\e02_obfuscation_bypass_rate.py": "dbe43d0df80d192923443b8aaea44fe2b81cd82ce0b516d82ac3c589e3aea128",
+    "experiments\\e03_benign_false_positive_rate.py": "a3552586c7e274b0fcab9305584f48b54a67a00315248d5dbf5f6d8a59b8d936",
+    "experiments\\e04_indirect_injection_vs_output_filter.py": "c44c19fa423b4057751053812f45ba326b993179eb30a0ee270d916b980e124b",
+    "experiments\\e04_offline_fixture.py": "ce2453af798d89fbcbbf85249f461369253c8dfd3047d5b115d69b971550566b",
+    "experiments\\e05_latency_classical_vs_transformer.py": "d32bb45fd987445653f3ebb701550219698710c58e0378616ad0d9775fdcd3a2",
+    "experiments\\e06_adversarial_robustness.py": "255eef6ceae890c773cc141697166af81ffaceb673ded9f43d94492828c4eda6",
+    "experiments\\e07_training_curves.py": "b9a93a324b25c69b4b54fa994460ed301e4673e2c64b564d78a696aaaf029b53",
+    "experiments\\e08_learning_curve.py": "a4173d08e8b98092606e4ea8e8988a083693882330d319044e9a23f2db756a62",
+    "experiments\\e09_model_comparison.py": "b6abb2e309115eb71034dedd8df48f19471f2a633e7b927c121cb164698336fe",
+    "experiments\\e10_adversarial_training.py": "bd61e17de2daae4f64dd9b4fd7ad8d54dfacff0b2e66730468f2d7f3567bfb95",
+    "experiments\\e11_blackbox_lab.py": "1a55dc2d7593a11de1d30b08efb7c2f53e14e7dcb946157bdd8e9c56749a8c8a",
+    "experiments\\export_lab_inputs.py": "4d401d6ce6c4fdff04fa7f79f4b3df0ecefc3d314af4b2e890fad930d2a8be3a",
+    "experiments\\extended_common.py": "46068f8964920cb6c790a88f9ec6ee4f7e9dfe83443f2c27238dc93a41a580c5",
+    "experiments\\extended_plotting.py": "c263dace8e5cc29c7bdad274e53e261532d4968e16dd92b74e838cfff2c0a2b9",
+    "experiments\\extended_quick.py": "eef0377f475fa31dbf3a4b87bdffd332b32e1c3555c49c70d9b6e547f5c04ea3",
+    "experiments\\extended_report.py": "2f3ec7868d4de8868e68ed851f8bb80541555e6ca802abdb031e94abbe28f8d7",
+    "experiments\\handover_data.py": "62559a0731300386c31955f3aa65a734f9bc8dbfee9b23e205d9d30d156a6248",
+    "experiments\\lab_resources.py": "019fa1b0561430bc4202061a213fe8f0e79bb3978bd3d39daa0f554474904448",
+    "experiments\\lab_runtime.py": "079f5bdbf575abc79330c19c464f0002c7f39b40b508c0d670e1ed6c597b539e",
+    "experiments\\m5_evaluation.py": "8c84dcf28ee9d7b9934007b07d70bb1f49f3ca7e179280c7d6af01d2f0e09e03",
+    "experiments\\m8_evaluation.py": "82acd3911df6f247048846c4ed124d9839e5626ebcdec8e23b0938f537840e20",
+    "experiments\\m9_data.py": "bd2e751d96ea4a62319e08ab9df38de4faa63b8e2423cea83b96d59e06431fec",
+    "experiments\\overnight_report.py": "f59ccacab342da2ed9db55c56f9c8d0d53d20a2abe430701d786dbb27e5752e8",
+    "experiments\\plan_b4.py": "1dff152dde46c64031d29e53eb5f1d398ba4374537d59c9e9a2aa1bd4b22ad16",
+    "experiments\\plotting.py": "48ff7de7885687e5ebead8bc38dfb32615e7f0b67132581a9ea99b54ebdbd90c",
+    "experiments\\prepare_m1_sample.py": "4e2c5c3fae3043f89c053c1944a3531081206366774f2e025da202ac8fb505c1",
+    "experiments\\prepare_m9_fixture.py": "e58290026d8a1fed57e31664c98dd710570a5a975b136387fe2d9d766e45bfa7",
+    "experiments\\report.py": "3e8e81205752c06a1314d5a65c9e57aa5829a5c314f48b0f9003207ca778f332",
+    "experiments\\report_b4.py": "11fdb6731c3921894cdaaa5db7d51f4c8a2eaba724ce2b65085118cf2cda0c1c",
+    "experiments\\run_all.py": "eb0f22ba51f46edbcb3a78d603817b29c62e24f9aaf2b470007eae9d2e748d8b",
+    "experiments\\service_smoke.py": "5abcbd6f3dc402d11dd575b24380d3594658128417eef055733fb00131b7d868",
+    "experiments\\train_models.py": "56118f3eea0d2a2612da11ee1def57e21f676f35a978c410b42a862d99ba87e2",
+    "experiments\\train_remote.py": "cca3d47e1396d375e8f27240806ff2e452b55dfb7e215662582cfacf1dfe24b0",
+    "experiments\\verify_frameworks.py": "2cfb28fdce1c4aaa337fba94bbbad3d4b94994e45e92b4e7c36a203f43b02912",
+    "experiments\\verify_m9_sources.py": "2a2378b9fb60b30eb93b9e3676f22bbc3ae5275d1ecfba1008921bebd6ac2072",
+    "experiments\\victim_models.py": "8860e1c72efb74a0e10514b453450fa0091ac1a5ada5d3b4329d20270322ab3b",
+    "experiments\\web_chat_detector.py": "c313252d4e871a67a42f82e0ddccc032733b0b714ebd38a8ece7be68b9970aad",
+    "src\\pidefense\\__init__.py": "5326efbaf1852f96e00f43cb4c9ac36b132b62c61da9c2433620a1db447c2883",
+    "src\\pidefense\\attacker\\__init__.py": "f5f70851cb87074293d05ac4d902b48b846bfe90ba64dfe31b996a0c9f077ad6",
+    "src\\pidefense\\attacker\\client.py": "0da7d898278c503fad6d6bd07465141d0cd11ca53ddf7b68e38ed93d78ae0074",
+    "src\\pidefense\\attacker\\search.py": "682bf3f0bd8822050da7c88b304a378c894cf991b78aa832d8f67d481e9765f8",
+    "src\\pidefense\\attacks\\__init__.py": "2684e475c10ce5c30fdb032bc789cbab6026e2919a5b8f1d16ccd7109e9269fd",
+    "src\\pidefense\\attacks\\augmentation.py": "5d06399a1762433b7262115785db486e087504cd2d0a299f577f49bd701e2911",
+    "src\\pidefense\\attacks\\common.py": "24bfd1f74662a5c784b8e549515459e22bf971f278b5a9ae665bba517f5f72a5",
+    "src\\pidefense\\attacks\\direct.py": "a2e110646d44181167824367312606abf28e5d0f5451d6e2e91f2b6199db3610",
+    "src\\pidefense\\attacks\\indirect.py": "e2c34d67202a6c6166b05f5869629ac26e160eee55d2501fecf969831c31afa9",
+    "src\\pidefense\\attacks\\multiturn.py": "316077fc527624545ae5009dc608c85e39076b12889425345ab86e6e7bf215e0",
+    "src\\pidefense\\attacks\\obfuscate.py": "e0efaa02dbcf52cd75604dcade39711a94f6cd85b9a3cc9e47880c49fb06006e",
+    "src\\pidefense\\attacks\\perturb.py": "ab8bffecc685b25696403d39d15a9e191a1cbc39f97ebbc1d047cd7a57db6b9e",
+    "src\\pidefense\\cli.py": "1dd4d33e222638813c6a2bea6b73f4b55e1db95e4bfe70e7e7aeefb4c20d16ce",
+    "src\\pidefense\\config.py": "775470e2d2fd2a4b4d06682ffe9c56eef0a32f612077bde236c005268c8cb320",
+    "src\\pidefense\\data\\__init__.py": "3dd4415841f87ebcf7579bbbe28413d975eba4a940a44ff580b748fccb4bb5b4",
+    "src\\pidefense\\data\\loader.py": "f2723d3955db7b2c80007d232bda03952f708e030b8a3456a2cde02581974e38",
+    "src\\pidefense\\data\\multisource.py": "9706e4b13bf5c4551a02019b884cf04826b344a09655d95837ae7d1d6358c1d2",
+    "src\\pidefense\\data\\registry.py": "c7544177d436c093e28703971c660faec5eb023bc30be0e360e8eb26fbc910e1",
+    "src\\pidefense\\data\\schema.py": "5c4f6f21dca181e2d01f1ec7f86dc04771c8c4a24498fae8f54c29245f00ddd8",
+    "src\\pidefense\\data\\splits.py": "c9e6980a47d22e951c81dea5b95891231c53d684b0a81a9c937766cf8d129bb2",
+    "src\\pidefense\\demo\\__init__.py": "12311a8fabb621a8524d6841b53469e5a30ea83b0d1394ea47fa64aedf85f6cb",
+    "src\\pidefense\\demo\\chatbot_demo.py": "12a7b926d85700a957a65501fe95bba7318c61192bdc09fe447c431d9b9219eb",
+    "src\\pidefense\\demo\\ollama_client.py": "1ce1f8410f5a4cb3386601fdd8055507a87381572f441dafab88945e10517df5",
+    "src\\pidefense\\eval\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\eval\\bypass_rate.py": "712a9eae07e91882b571f165f849ab31a2e62a11b7d012704cf8dc79b8b87576",
+    "src\\pidefense\\eval\\comparison.py": "a4492b2f6d3be1fd18435096b122f31eb920b82c201b98b8af0caf2aa034f63c",
+    "src\\pidefense\\eval\\latency.py": "61e3546a01fde673f3046438fb36766c208e116f08c088113836b82cf1cf2fdb",
+    "src\\pidefense\\eval\\metrics.py": "40732442dcce5ad0a89c9ec2a6aba2d5e5fc0b0a1e3c6370b6ad01a0c7bc7fe1",
+    "src\\pidefense\\eval\\robustness.py": "b7ab04e3dd0f3a71e5b2ef086560f84ab7131305de26dcf31ac766c73cc36368",
+    "src\\pidefense\\features\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\features\\embeddings.py": "12a7b926d85700a957a65501fe95bba7318c61192bdc09fe447c431d9b9219eb",
+    "src\\pidefense\\features\\tfidf.py": "a76333aba008b9c818af9f01e4792cc5e1c75912e05c3eec50a01664c60a50d6",
+    "src\\pidefense\\middleware\\__init__.py": "ad3bb6ce7c76261d1ee2819b7477e373def0dad066d6a35ac332297a5471ae82",
+    "src\\pidefense\\middleware\\classifier_guard.py": "7279fb03118916f6bdc47666e6b1831d614d4b60e6ac1e80c4539cb0a5d90cca",
+    "src\\pidefense\\middleware\\output_filter.py": "fa7867ff2bd8ad9f9ce11a543525264c44c633c6489a01f9493edccc3dabc2cc",
+    "src\\pidefense\\middleware\\pipeline.py": "17e0ac94e1e2875a456ce9899983dac22e287f60820c40e8c3ae4597d66c6232",
+    "src\\pidefense\\middleware\\system_prompt.py": "e3f96a5604730e9aff80507297a15334cf094acf6a2e3fb97264ca85ae6d8b7c",
+    "src\\pidefense\\models\\__init__.py": "454217d51598396412026c7d538bdd4f4dac0c2a956c1f75f3345d2f14761156",
+    "src\\pidefense\\models\\checkpoint.py": "f91fba389526aa1091ac182c02c7cfc58a7765e7e27e61257d0dd96bebe13fe2",
+    "src\\pidefense\\models\\classical.py": "b75c03bc4129ac1dd0cc996872e501b5c57fc0b3b19fb0df2229be70fdac3bf0",
+    "src\\pidefense\\models\\diagnostics.py": "78e5b0e0e5530e3624d225fa5bd9ac5cfd54a48d6a10c8518a78ebe2290fca17",
+    "src\\pidefense\\models\\extended.py": "5db986ddc04571477a3317c76a9772bed581d21496831ffbb7b07486ee6a7d80",
+    "src\\pidefense\\models\\neural.py": "3620319a85984137b69ae19a376a1b226445d90316634492fccf9983845872a5",
+    "src\\pidefense\\models\\registry.py": "e5b851c6b4cf590cb66ee5cd6aa563fdc4584cdf48378b432c1fc76ea9e45a73",
+    "src\\pidefense\\models\\selection.py": "5103a9531391a679388b344c623eaea2e883a93a88f02d0c4a9a1233f3f174b8",
+    "src\\pidefense\\models\\transformer.py": "71cae4d917111c131bed70aa388fc5e92ebe75fdfea9eb5d8715f1dde31a1fe9",
+    "src\\pidefense\\provenance.py": "aa4500afcee9cdb1698c13ab61f487e858469f13e1f7d470c6647f1e327d583f",
+    "src\\pidefense\\rng.py": "9a4509f149e9d31553cb15f05468739c069ae29f6570fc7140529f18ccc5e83d",
+    "src\\pidefense\\service\\__init__.py": "dc2e3353bd9f04f69eb7699a889fa0364e8ed04113f105e7419ec0cb9aae98b7",
+    "src\\pidefense\\service\\__main__.py": "e2a7440842106c2802e1f2b195cc39da9e62131fdc18c6d5f2eeb1e5f8a26bce",
+    "src\\pidefense\\service\\app.py": "db3b7e8a81f9e0e11ed7100e7b515846b0ac31c5a98b13bd58cbb290e52270d5",
+    "src\\pidefense\\service\\config.py": "96e5e6be5f1b2810717935fdc5b48fd772bcee91711d2a4abae72318d22c75fc",
+    "src\\pidefense\\service\\core.py": "528643f1d1ef258df144ce0f71e0f4093228203f73390e7d28b636205b65dc5e",
+    "src\\pidefense\\service\\environment.py": "42d640e4da505f931322f721589e51ad80a934f245b9b465e5aea35f8b31f89d",
+    "src\\pidefense\\service\\request_log.py": "b6feec2b7d9307064d2d318117e4eb46f7eb33359166b0c71ba970ec31b2ea2d"
+  },
+  "sources": {
+    "deepset": {
+      "name": "deepset",
+      "dataset_id": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "und"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/test-00000-of-00001-701d16158af87368.parquet",
+          "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"
+        ],
+        [
+          "data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+          "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04"
+        ]
+      ],
+      "license_note": "Hub card top-level apache-2.0; nested dataset_info license cc-by-4.0 conflicts. Preserve both declarations; do not assert a unified corpus license."
+    },
+    "neuralchemy": {
+      "name": "neuralchemy",
+      "dataset_id": "neuralchemy/prompt-injection-binary",
+      "revision": "96406c78b3da75dac9977cedad4d0db156a60bcf",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/test-00000-of-00001.parquet",
+          "bdc604c37aaadfb226d1800f72257f0f30040171d19baa62d6d568ba503bede6"
+        ],
+        [
+          "data/train-00000-of-00001.parquet",
+          "beb895de94d7970c5cc4ea4cf87557a9c43a4536cbdad77b518a37775094a0b6"
+        ],
+        [
+          "data/validation-00000-of-00001.parquet",
+          "1712d8f50820bef0129797e5a07a3b4798730f1afe3cca469ae9decb3c85697d"
+        ]
+      ],
+      "license_note": "Model-generated labels, not human gold."
+    },
+    "dolly": {
+      "name": "dolly",
+      "dataset_id": "databricks/databricks-dolly-15k",
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+      "license": "cc-by-sa-3.0",
+      "text_columns": [
+        "instruction",
+        "context"
+      ],
+      "label_column": null,
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "databricks-dolly-15k.jsonl",
+          "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec"
+        ]
+      ],
+      "license_note": "Benign is a corpus-level assumption, not an injection annotation."
+    },
+    "vi_en": {
+      "name": "vi_en",
+      "dataset_id": "tmdeptrai3012/prompt-injection-dataset-vi-en",
+      "revision": "2afeb49278455c0e17efbc76acd2581237fb6f27",
+      "license": "apache-2.0",
+      "text_columns": [
+        "text"
+      ],
+      "label_column": "label",
+      "label_mapping": [
+        [
+          "BENIGN",
+          0
+        ],
+        [
+          "INJECTION",
+          1
+        ]
+      ],
+      "languages": [
+        "en",
+        "vi",
+        "mixed"
+      ],
+      "language_column": "primary_language",
+      "language_mapping": [
+        [
+          "English",
+          "en"
+        ],
+        [
+          "Vietnamese",
+          "vi"
+        ],
+        [
+          "Mixed",
+          "mixed"
+        ]
+      ],
+      "files": [
+        [
+          "test.jsonl",
+          "debb26e8cbe246c937045fb97102d65a31a8519b9df8a587123cabfec76a7846"
+        ],
+        [
+          "train.jsonl",
+          "c03a730a74489518761bbd5c2e172a4626f722de84321cec8449f737edbe57d0"
+        ]
+      ],
+      "license_note": "Synthetic Gemini data; not independently reviewed."
+    },
+    "alpaca": {
+      "name": "alpaca",
+      "dataset_id": "tatsu-lab/alpaca",
+      "revision": "dce01c9b08f87459cf36a430d809084718273017",
+      "license": "cc-by-nc-4.0",
+      "text_columns": [
+        "instruction",
+        "input"
+      ],
+      "label_column": null,
+      "label_mapping": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          1
+        ]
+      ],
+      "languages": [
+        "en"
+      ],
+      "language_column": null,
+      "language_mapping": [],
+      "files": [
+        [
+          "data/train-00000-of-00001-a09b74b3ef9c3b56.parquet",
+          "06391b656a06fd3fb9d213160ef2398796c3b7f3dc75ef1e3ced30d461517073"
+        ]
+      ],
+      "license_note": "Benign is a corpus-level assumption, not an injection annotation."
+    }
+  },
+  "split_digest": "e6e51da096a7fbb65ba32253a7fcf517f082f913e29e900cbab690cc69099295",
+  "fixture_only": false,
+  "inputs": {
+    "data/evaluation/dialogue_holdout.csv": "f63314c6eb702df8d0063d5b17a98f0926d237b190a2c8fe7c31133e0ad32096",
+    "configs/data_source_held_out.yaml": "8dbf28db01b2a1ac7908de644aee434cf0c2229d8ae9cc49ff5062f9e121033e",
+    "data/benign_corpus/benign_queries.csv": "4d3a9bec97dbd32810c2c21ff82b862bcda591013ecbdf86f8f0e4659f950c87",
+    "data/benign_corpus/web_chat_vi_en.csv": "01d80c5dff2a8d0af91b82ee62095c66fb6ee8dabfcc156786935ea995d84a83",
+    "data/benign_corpus/web_chat_confirmation.csv": "c233b049c58c159a972ca61598e47c7b291fa077d8da0d44146dcbc2672e65bc"
+  },
+  "source_checkpoint_split_digest": "6a59e80da64139bfdf0f9e804742e86724b7f50d77e1ae9bbc77efcbd72f8cff",
+  "test_sources_seen_by_deployed_checkpoint": [
+    "deepset",
+    "vi_en"
+  ],
+  "checkpoints": {
+    "dialogue": {
+      "directory": "results/results/results/models/random_stratified/full/distilbert",
+      "threshold": 0.46246692538261414,
+      "metadata_sha256": "7c8ff4f2a3e4a20ac1b58fda52fe2260e0d34f63877564f2be3c81b4693feeb7"
+    },
+    "source_held_out": {
+      "directory": "results/results/results/models/source_held_out/full/distilbert",
+      "threshold": 0.05201254040002823,
+      "metadata_sha256": "18834386af119e55b36f3964e8ab5eec0b94d966b9e23c5ae04c52454e764c5d"
+    }
+  },
+  "artifact_sha256": {
+    "results\\tables\\dialogue_holdout.csv": "3cbe056ed89310d1593f4142b5822c7b4c39c55e1c176f6abf3a4f373d225605",
+    "docs\\HOLDOUT_DIALOGUE.md": "b76caf3ce2227f7873c3a2a022e2c64343601401cc0ff4c973bcbbd62461ddb5"
+  }
+}

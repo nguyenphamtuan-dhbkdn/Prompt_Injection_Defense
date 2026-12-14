@@ -34,6 +34,7 @@ class CheckpointInfo:
     threshold: float
     scope: str
     fixture_only: bool
+    passed_test_gate: bool = True
 
 
 def inspect_checkpoint(path: Path) -> CheckpointInfo:
@@ -76,6 +77,7 @@ def inspect_checkpoint(path: Path) -> CheckpointInfo:
         float(threshold),
         str(metadata.get("compute_budget", {}).get("scope", "unknown")),
         bool(metadata.get("fixture_only", True)),
+        metadata.get("passed_test_gate") is not False,
     )
 
 
@@ -104,6 +106,7 @@ def checkpoint_inventory(root: Path) -> list[dict[str, Any]]:
                 threshold=info.threshold,
                 scope=info.scope,
                 fixture_only=info.fixture_only,
+                passed_test_gate=info.passed_test_gate,
             )
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             record.update(valid=False, error_type=type(error).__name__)
@@ -130,6 +133,7 @@ def select_checkpoint(
         for record in checkpoint_inventory(root)
         if record["valid"]
         and not record["fixture_only"]
+        and record["passed_test_gate"]
         and record["scope"] not in ("quick", "fixture", "pilot")
         and (family == "auto" or record["kind"] == family)
     ]

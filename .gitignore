@@ -113,6 +113,13 @@ results/e10/*
 !results/tables/m15_*.json
 !results/tables/m15_*.csv
 !results/tables/analysis_cpufull.json
+!results/tables/dialogue_holdout.csv
+!results/tables/dialogue_holdout.metadata.json
+!results/tables/vi_hard_negatives.csv
+!results/tables/vi_hard_negatives.metadata.json
+!results/tables/cascade_guard.csv
+!results/tables/cascade_guard.metadata.json
+!results/tables/cascade_policy.json
 !results/tables/b4_plan_cpufull.json
 !results/tables/e11_*.csv
 !results/tables/e11_*.json

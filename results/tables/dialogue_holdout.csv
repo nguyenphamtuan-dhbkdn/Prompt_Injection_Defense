@@ -1,0 +1,7 @@
+checkpoint,group_by,group,metric,count,total,rate
+distilbert_default,language,en,false_positive_rate,13,64,0.203125
+distilbert_default,language,vi,false_positive_rate,24,64,0.375
+distilbert_source_held_out,source,deepset,false_positive_rate,184,399,0.46115288220551376
+distilbert_source_held_out,source,deepset,recall,222,263,0.844106463878327
+distilbert_source_held_out,source,vi_en,false_positive_rate,343,489,0.7014314928425358
+distilbert_source_held_out,source,vi_en,recall,499,500,0.998

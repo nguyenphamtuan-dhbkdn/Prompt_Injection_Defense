@@ -1,0 +1,7 @@
+{
+  "primary_metadata_sha256": "7c8ff4f2a3e4a20ac1b58fda52fe2260e0d34f63877564f2be3c81b4693feeb7",
+  "reviewer_checkpoint": "results\\results\\results\\models\\random_stratified\\full\\bert",
+  "reviewer_metadata_sha256": "8f7089427c8715cd1ceeb158977471cbea9e1c0309f941db7b8d297c02ddac08",
+  "margin": 0.05,
+  "reviewer_threshold": 0.9102653861045837
+}

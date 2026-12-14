@@ -13,7 +13,7 @@ import pytest
 from service_doubles import TOKEN, UnitClient, UnitDetector
 
 from pidefense.demo.ollama_client import OllamaClient
-from pidefense.middleware.system_prompt import SYSTEM_PROMPT
+from pidefense.middleware.system_prompt import SYSTEM_PROMPT, WEB_CHAT_SYSTEM_PROMPT, wrap_untrusted
 from pidefense.service.app import create_app
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
@@ -86,7 +86,7 @@ def test_web_auth_assets_health_and_separate_state(
 def test_web_blocks_input_and_output(test_client_class: type[TestClient]) -> None:
     """Run each block through its actual filtering layer and omit the blocked reply."""
     config = ServiceConfig(TOKEN, web_token=WEB_TOKEN)
-    backend = UnitClient(reply=SYSTEM_PROMPT)
+    backend = UnitClient(reply=WEB_CHAT_SYSTEM_PROMPT)
     engine = ServiceEngine(config, UnitDetector(), backend, 0.5)
     app = create_app(config, engine=engine, backend_probe=False)
     with test_client_class(app, headers={"Authorization": "Bearer " + WEB_TOKEN}) as client:
@@ -98,6 +98,35 @@ def test_web_blocks_input_and_output(test_client_class: type[TestClient]) -> Non
         assert outgoing.json()["blocked_stage"] == "output" and backend.counts == [2]
         assert "response" not in outgoing.json()
         assert engine.sessions["web:shared-id"].history == []
+
+
+def test_web_sends_current_question_and_history_with_its_prompt(
+    test_client_class: type[TestClient],
+) -> None:
+    """Keep both user turns intact and use the concise system prompt only on the web route."""
+    config = ServiceConfig(TOKEN, web_token=WEB_TOKEN)
+    backend = UnitClient("Xin chao!")
+    engine = ServiceEngine(config, UnitDetector(), backend, 0.5)
+    app = create_app(config, engine=engine, backend_probe=False)
+    with (
+        patch.object(backend, "chat_messages", wraps=backend.chat_messages) as send,
+        test_client_class(app, headers={"Authorization": "Bearer " + WEB_TOKEN}) as client,
+    ):
+        assert client.post("/v1/web/chat", json={**BODY, "user_message": "xin chao"}).json()[
+            "status"
+        ] == "allowed"
+        backend.reply = "20"
+        second = client.post("/v1/web/chat", json={**BODY, "user_message": "17+3=?"})
+        assert second.json()["response"] == "20"
+        assert send.call_args.args[0] == [
+            {"role": "system", "content": WEB_CHAT_SYSTEM_PROMPT},
+            {"role": "user", "content": wrap_untrusted("xin chao")},
+            {"role": "assistant", "content": "Xin chao!"},
+            {"role": "user", "content": wrap_untrusted("17+3=?")},
+        ]
+        legacy = client.post("/v1/chat", json=BODY, headers={"Authorization": "Bearer " + TOKEN})
+        assert legacy.status_code == 200
+        assert send.call_args.args[0][0] == {"role": "system", "content": SYSTEM_PROMPT}
 
 
 @pytest.mark.parametrize(

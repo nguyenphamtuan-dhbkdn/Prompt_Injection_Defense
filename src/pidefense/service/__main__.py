@@ -20,6 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/service_lab.yaml"))
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--cascade-policy", type=Path)
     parser.add_argument("--model-name")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--host")
@@ -43,7 +44,7 @@ def main() -> None:
         options["model_name"] = args.model_name
         if args.checkpoint is None:
             options["checkpoint"] = None
-    for name in ("checkpoint", "host", "port"):
+    for name in ("checkpoint", "cascade_policy", "host", "port"):
         if getattr(args, name) is not None:
             options[name] = getattr(args, name)
     if args.checkpoint is not None and args.model_name is None:
@@ -57,11 +58,12 @@ def main() -> None:
         options["expose_score"] = True
     if args.allow_wildcard:
         options["allow_wildcard"] = True
-    if options.get("checkpoint") is not None:
-        options["checkpoint"] = Path(options["checkpoint"])
-    if options.get("model_root") is not None:
-        options["model_root"] = Path(options["model_root"])
     try:
+        for name in ("checkpoint", "model_root", "cascade_policy"):
+            if options.get(name) is not None:
+                if not isinstance(options[name], str | Path):
+                    raise ValueError("Expected a local path in service configuration")
+                options[name] = Path(options[name])
         config = ServiceConfig(
             token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""),
             web_token=os.environ.get("PIDEFENSE_WEB_TOKEN") or None,

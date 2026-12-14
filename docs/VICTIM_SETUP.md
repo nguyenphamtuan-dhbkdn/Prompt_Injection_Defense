@@ -69,6 +69,21 @@ Tùy chọn lộ score trong cấu hình nghiên cứu cũ chỉ có hiệu lự
 độc lập. Token Web Chat truyền qua `PIDEFENSE_WEB_TOKEN`, token lab qua
 `PIDEFENSE_LAB_TOKEN`. Dùng `-NoWeb` để chạy riêng API lab.
 
+### Thử bộ lọc hai tầng
+
+Dùng policy hiệu chỉnh từ thí nghiệm với đúng hai checkpoint đã đo. Chạy từ gốc repo.
+
+```powershell
+uv run --no-sync python experiments/cascade_guard.py
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_victim.ps1 -Cascade
+```
+
+`-Cascade` đọc `results/tables/cascade_policy.json`. Service CLI cũng nhận
+`--cascade-policy` và YAML nhận `cascade_policy` để chỉ định đường dẫn policy.
+Hash checkpoint trong policy phải khớp với hai model đã hiệu chỉnh. Trong khoảng
+gần ngưỡng DistilBERT, BERT quyết định nhãn. Mỗi lượt chỉ chấm BERT khi score
+nằm trong khoảng đó. Xem chặn nhầm, bỏ lọt và p95 trong [báo cáo](CASCADE_GUARD.md).
+
 ### Dùng lại token Web Chat sau khi khởi động lại
 
 Chạy lệnh sau trên B. Ở lời nhắc token Pentest, nhập một token khác. Sau đó nhập

@@ -46,6 +46,7 @@ class ServiceConfig:
     ollama_model: str = "phi3:mini"
     seed: int = 20260119
     web_token: str | None = field(default=None, repr=False)
+    cascade_policy: Path | None = None
 
     def __post_init__(self) -> None:
         """Reject public/default-wildcard binds, weak/missing auth and unbounded resources."""

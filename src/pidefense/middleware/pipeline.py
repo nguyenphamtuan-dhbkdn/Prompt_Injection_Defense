@@ -61,7 +61,7 @@ class GuardedChat:
                 if text is None:
                     continue
                 decision = self.guard.check(text)
-                _audit(text, decision, "classifier")
+                _audit(text, decision, "classifier_review" if decision.reviewed else "classifier")
                 decisions.append(decision)
                 if decision.label == "injection":
                     return ChatTurnResult("blocked", decision=decision)

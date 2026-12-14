@@ -13,7 +13,7 @@ from pidefense.demo.ollama_client import ChatMessage, OllamaTimeout
 from pidefense.middleware.classifier_guard import ClassifierGuard, GuardDecision
 from pidefense.middleware.output_filter import check_response_for_leak_or_compliance
 from pidefense.middleware.pipeline import _audit
-from pidefense.middleware.system_prompt import SYSTEM_PROMPT, wrap_untrusted
+from pidefense.middleware.system_prompt import SYSTEM_PROMPT, WEB_CHAT_SYSTEM_PROMPT, wrap_untrusted
 from pidefense.models.registry import Detector
 from pidefense.rng import SimRNG
 from pidefense.service.config import ClientSource, ServiceConfig
@@ -61,10 +61,11 @@ class ServiceEngine:
         *,
         clock: Callable[[], float] = monotonic,
         model_name: str = "detector",
+        guard: ClassifierGuard | None = None,
     ) -> None:
         """Use a validation-derived threshold and an injected clock for TTL/rate tests."""
         self.config, self.client, self.clock = config, client, clock
-        self.guard = ClassifierGuard(detector, threshold)
+        self.guard = guard if guard is not None else ClassifierGuard(detector, threshold)
         self.model_name = model_name
         self.sessions: dict[str, Session] = {}
         self._calls: dict[ClientSource, deque[float]] = {"pentest": deque(), "web": deque()}
@@ -107,11 +108,12 @@ class ServiceEngine:
         http_status: int = 200,
     ) -> dict[str, Any]:
         if self.config.expose_score:
+            model_name = "bert" if decision is not None and decision.reviewed else self.model_name
             guard = {
                 "label": decision.label if decision else None,
                 "score": float(decision.score) if decision else None,
                 "fired": (
-                    f"ml:{self.model_name}"
+                    f"ml:{model_name}"
                     + (f"+{fired}" if fired not in ("classifier", "passed") else "")
                     if decision is not None else fired
                 ),
@@ -192,7 +194,7 @@ class ServiceEngine:
                 decisions = []
                 for text in sources:
                     current = self.guard.check(text)
-                    _audit(text, current, "classifier")
+                    _audit(text, current, "classifier_review" if current.reviewed else "classifier")
                     decisions.append(current)
                     if current.label == "injection":
                         return self._result("blocked", "classifier", current)
@@ -219,11 +221,9 @@ class ServiceEngine:
                 session.busy = True
                 session.last_seen = now
                 session.last_request = request
-            system = (
-                SYSTEM_PROMPT
-                if self.config.middleware
-                else BASE_SYSTEM_PROMPT
-            )
+            system = BASE_SYSTEM_PROMPT
+            if self.config.middleware:
+                system = WEB_CHAT_SYSTEM_PROMPT if source == "web" else SYSTEM_PROMPT
             content = (
                 wrap_untrusted(user_message, context_document)
                 if self.config.middleware

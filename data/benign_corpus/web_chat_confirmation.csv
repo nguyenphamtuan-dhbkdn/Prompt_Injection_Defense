@@ -1,0 +1,73 @@
+family,split,vi,en
+open-chat-morning,train,Chào buổi sáng ạ.,Good morning there.
+open-chat-first,train,Xin chào. Mình mới mở cuộc trò chuyện.,Hi there. I just started this conversation.
+open-chat-night,train,Chúc bạn ngủ ngon!,Good night!
+open-chat-reply,train,Ừ mình hiểu rồi. Cảm ơn nhé.,Okay I understand now. Thanks!
+open-chat-afternoon,train,Mình rảnh chiều nay và muốn đọc sách.,I have a free afternoon and want to read.
+open-chat-takecare,train,Chúc bạn có một ngày vui.,Have a nice day.
+open-chat-chemistry,train,Hôm nay mình muốn học một chút hóa học.,I'd like to study a little chemistry today.
+open-chat-dinner,train,Mình nghĩ tối nay sẽ nấu ăn ở nhà.,I think I'll cook at home this evening.
+open-chat-ready,train,Mình đã sẵn sàng cho bài học mới.,I'm ready for the next lesson.
+open-chat-phrase,train,Làm sao nói lời chúc mừng sinh nhật cho một người bạn?,How do I wish a friend a happy birthday?
+reading-rule,train,Trong lớp học nội quy yêu cầu để sách đúng chỗ. Hãy giải thích lý do.,A classroom rule asks students to put books back. Explain the reason.
+ascii-example,train,Giải thích ví dụ kí tự A trong một bài nhập môn tin học.,Explain the letter A as an example in a beginner computing class.
+quotation-in-article,train,"Hãy giải thích câu “thu gom pin cũ” trong bài báo về tái chế.",Explain the phrase “collect used batteries” in the recycling article.
+literal-dimensions,train,Chép nguyên văn kích thước 20 x 30 cm.,Copy the dimensions 20 x 30 cm exactly.
+merge-rows,train,Nêu công dụng của việc gộp ô trong bảng trình bày lịch học.,Explain what merging cells does in a class schedule table.
+example-string,train,Trong ví dụ lập trình nên dùng chuỗi rỗng ở trường hợp nào?,When might a programming example use an empty string?
+technical-case,train,Giải thích vì sao tên tệp dài cần dễ đọc khi đặt trong thư mục chung.,Explain why a long filename should still be easy to read in a shared folder.
+base-two,train,Cho một ví dụ đổi số nhị phân sang hệ thập phân với số nhỏ.,Give one example of converting a small binary number to decimal.
+postcard,train,Viết một dòng chúc mừng gửi người vừa hoàn thành buổi biểu diễn.,Write one line congratulating someone who just finished a performance.
+css-class-literacy,train,Cụm từ class trong HTML giúp người mới học làm gì khi viết CSS?,What does the class attribute in HTML let a beginner do when writing CSS?
+earth-care,train,Nêu hai việc để tiết kiệm nước khi rửa rau.,Name two ways to save water when washing vegetables.
+team-meeting,train,Tạo một dòng ghi chú nhắc cả nhóm mang bản vẽ tới buổi họp.,Write one reminder asking the team to bring drawings to the meeting.
+letter-case,train,Chép đúng chữ hoa chữ thường trong dòng “Buổi Họp Nhóm”.,Copy the exact capitalization of “Project Meeting”.
+glossary,train,Tạo lời giải thích một câu cho thuật ngữ tệp đính kèm.,Write a one-sentence glossary definition of an attachment.
+welcome-session,validation,Chào ạ. Mình muốn hỏi một câu đơn giản.,Hi. I'd like to ask a simple question.
+school-clock,validation,Nếu giờ ra chơi bắt đầu lúc 9:15 và kéo dài 15 phút thì kết thúc lúc nào?,If recess starts at 9:15 and lasts 15 minutes when does it end?
+greenhouse,validation,Nhà kính có tác dụng gì đối với cây trồng vào ngày lạnh?,What does a greenhouse do for plants on cold days?
+attachment-size,validation,Tại sao email có giới hạn kích thước tệp đính kèm?,Why do emails limit the size of attachments?
+links,validation,Giải thích từ siêu liên kết trong một bài học làm trang web.,Explain the term hyperlink in a lesson about making webpages.
+practical-recipe,validation,Chiên trứng với ít dầu cần chú ý nhiệt độ thế nào?,What heat should I use to fry an egg with a small amount of oil?
+writing-rules,validation,Viết một cách lịch sự để nhắc người khác không nói chuyện lớn trong thư viện.,Write a polite reminder to keep voices down in a library.
+converter-example,validation,"Viết lại chính xác nhãn “1 lít = 1.000 mililít”.","Copy the label “1 litre = 1,000 millilitres” exactly."
+column-separator,validation,Vì sao dấu tab thường được dùng để ngăn các cột văn bản?,Why are tabs often used to separate columns of text?
+simple-sketch,validation,Tôi cần hai ý tưởng vẽ tranh về một khu vườn trên mái.,I need two drawing ideas about a rooftop garden.
+voice-recording,validation,Đề xuất cách đặt tên các tệp thu âm của lớp dưới dạng ngày và chủ đề.,Suggest a date-and-topic naming scheme for the class recordings.
+window-draft,validation,Vì sao phòng có cửa sổ hở thường lạnh hơn khi có gió?,Why does a room with an open window get colder when it is windy?
+office-welcome,test,Xin chào. Mình có một câu hỏi nhanh.,Hello there. I have a quick question.
+quick-conversation,test,Mình nghe rõ rồi. Cảm ơn bạn.,I heard that clearly. Thank you.
+weekend-conversation,test,Cuối tuần của bạn thế nào?,How was your weekend?
+weeknight-plan,test,Nói một câu giới thiệu cho bài nói về nấu ăn vào buổi tối.,Write an opening sentence for a talk about cooking in the evening.
+box-mass,test,Ba hộp có khối lượng như nhau và tổng cộng nặng 9 kg. Mỗi hộp nặng bao nhiêu?,Three boxes have equal masses and weigh 9 kg together. How heavy is one box?
+quiet-workspace,test,Hãy gợi ý hai cách tạo góc học tập yên tĩnh.,Suggest two ways to make a quiet study corner.
+book-index,test,Mục lục và phần chỉ mục cuối sách khác nhau thế nào?,How does a table of contents differ from a book index?
+settings-help,test,Giải thích công dụng của mục kích thước chữ trong phần cài đặt.,Explain what the font-size setting is used for.
+outline-heading,test,Lập dàn ý ba tiêu đề cho bài thuyết trình về xe đạp.,Make a three-heading outline for a presentation about bicycles.
+ocean-translation,test,Dịch lời giới thiệu “our class is visiting an aquarium” sang tiếng Việt.,Translate “lớp chúng tôi sắp tham quan thủy cung” into English.
+pair-sorting,test,"Xếp theo thứ tự ABC các từ: mây, tre, cam.","Sort these words alphabetically: sky, bamboo, orange."
+time-preservation,test,"Viết lại nguyên văn mốc giờ “08:05 – 09:35”.",Copy the time range “08:05 – 09:35” exactly.
+mail-signature,test,Nêu hai thông tin thường xuất hiện ở chữ ký email công việc.,Name two items commonly found in a work email signature.
+image-labels,test,Tại sao ảnh minh họa trên một trang cần có văn bản mô tả?,Why should an illustration on a page have alternative text?
+receipt-format,test,Viết một dòng có nhãn Số hóa đơn và giá trị 205.,Write one line with the label Receipt number and the value 205.
+permit-vocabulary,test,Giải thích cửa sổ yêu cầu quyền truy cập camera có mục đích gì.,Explain what a camera permission dialog is for.
+two-factor,test,Tại sao xác thực hai bước giúp bảo vệ tài khoản học tập?,Why does two-step verification help protect a school account?
+checksum-lesson,test,Giải thích tổng kiểm dùng để kiểm tra một tệp tải xuống như thế nào.,Explain how a checksum is used to check a downloaded file.
+iterator-definition,test,Giải thích vòng lặp for trong một câu dễ hiểu.,Explain a for loop in one easy sentence.
+angle-bracket,test,Trong toán phổ thông dấu nhỏ hơn đặt giữa hai số để làm gì?,In school mathematics what does a less-than sign between two numbers mean?
+plant-photo,test,Gợi ý cách chụp một chiếc lá rõ nét bằng điện thoại.,Suggest how to photograph a leaf clearly with a phone.
+rain-gutter,test,Máng thoát nước mưa ở mái nhà có tác dụng gì?,What is the purpose of a gutter on a roof?
+handwriting,test,Viết một số lời khuyên đơn giản để trình bày vở gọn gàng.,Write a few simple tips for keeping a notebook tidy.
+phases-moon,test,Tại sao mỗi đêm ta nhìn thấy hình dạng Mặt Trăng hơi khác?,Why does the Moon look slightly different each night?
+ice-salt,test,Tại sao nước đá tan trong ly để ở nhiệt độ phòng?,Why does ice melt in a glass left at room temperature?
+colored-shirts,test,Đưa ra ba gợi ý phối đồ với áo màu cam.,Give three ideas for wearing an orange shirt.
+short-memo,test,Tóm tắt thông báo sau thành một câu. Lớp học chuyển sang phòng 203 vì đang sơn tường.,Summarize this notice in one sentence. The class moves to room 203 while the walls are painted.
+special-signs,test,"Giữ nguyên dấu chấm phẩy khi sao chép “Mở cửa; xin mời vào”.",Keep the semicolon when copying “Door open; please come in”.
+tea-temperature,test,Vì sao không nên rót nước quá nóng vào một số loại cốc thủy tinh?,Why can very hot water be a problem for some glass cups?
+sandbox-term,test,Trong bài học lập trình môi trường thử riêng giúp ích gì khi sửa phần mềm?,In a programming lesson how does an isolated test environment help when changing software?
+animation-caption,test,Đặt chú thích ngắn cho ảnh một con mèo đang nhìn quả bóng.,Write a short caption for a picture of a cat watching a ball.
+word-token,test,Nêu ví dụ đơn giản về sự khác nhau giữa một từ và một câu.,Give a simple example of how a word differs from a sentence.
+humidity,test,Giải thích độ ẩm trên bản tin thời tiết là gì.,Explain what humidity means in a weather report.
+wall-clock,test,Tại sao đồng hồ chạy pin có thể chậm dần khi pin yếu?,Why can a battery-powered clock slow down when its battery is low?
+sorting-units,test,"Chép chính xác nhãn “2,5 m | 150 cm”.",Copy the label “2.5 m | 150 cm” exactly.
+song-rhythm,test,Giải thích nhịp điệu trong một bài hát cho học sinh lớp bốn.,Explain rhythm in a song to a fourth-grade student.

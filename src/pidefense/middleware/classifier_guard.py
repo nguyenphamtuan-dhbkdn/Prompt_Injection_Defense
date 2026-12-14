@@ -1,6 +1,6 @@
 """Threshold injection-oriented scores without depending on the attack corpus."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from typing import Literal
 
@@ -24,6 +24,7 @@ class GuardDecision:
     label: Literal["benign", "injection"]
     score: float
     technique_guess: str | None = None
+    reviewed: bool = False
 
 
 class ClassifierGuard:
@@ -43,3 +44,29 @@ class ClassifierGuard:
         if not isfinite(score) or not 0 <= score <= 1:
             raise ValueError("Detector score must be finite and in [0, 1]")
         return GuardDecision("injection" if score >= self.threshold else "benign", score)
+
+
+def review_interval(threshold: float, margin: float) -> tuple[float, float]:
+    """Return the inclusive uncertainty interval, clipped to the score domain."""
+    if isinstance(margin, bool) or not isfinite(margin) or not 0 < margin <= 1:
+        raise ValueError("Cascade margin must be finite and in (0, 1]")
+    return max(0.0, threshold - margin), min(1.0, threshold + margin)
+
+
+class CascadeGuard(ClassifierGuard):
+    """Use the reviewer verdict only when the primary score is near its threshold."""
+
+    def __init__(
+        self, detector: Detector, threshold: float, reviewer: ClassifierGuard, margin: float
+    ) -> None:
+        """Bind a primary model, a fixed uncertainty interval and a fitted reviewer."""
+        super().__init__(detector, threshold)
+        self.reviewer = reviewer
+        self.lower, self.upper = review_interval(threshold, margin)
+
+    def check(self, text: str) -> GuardDecision:
+        """Keep the primary verdict outside the band and propagate any layer errors."""
+        decision = super().check(text)
+        if self.lower <= decision.score <= self.upper:
+            return replace(self.reviewer.check(text), reviewed=True)
+        return decision

@@ -14,9 +14,12 @@ from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from pidefense.demo.ollama_client import OllamaClient
+from pidefense.middleware.classifier_guard import CascadeGuard, ClassifierGuard
 from pidefense.models.checkpoint import load_checkpoint
 from pidefense.models.neural import torch_backend
 from pidefense.models.selection import select_checkpoint
+from pidefense.provenance import sha256 as file_sha256
+from pidefense.service.cascade import CascadePolicy
 from pidefense.service.config import ClientSource, ServiceConfig
 from pidefense.service.core import ServiceEngine
 from pidefense.service.request_log import RequestSummary, safe_session_id
@@ -82,8 +85,27 @@ def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
     if selected.kind in ("distilbert", "bert", "textcnn"):
         torch_backend().set_num_threads(config.model_threads)
     detector = load_checkpoint(selected.path, trusted=True)
+    guard: ClassifierGuard | None = None
+    if config.middleware and config.cascade_policy is not None:
+        policy = CascadePolicy.from_file(config.cascade_policy)
+        if selected.kind != "distilbert" or file_sha256(
+            selected.path / "metadata.json"
+        ) != policy.primary_metadata_sha256:
+            raise ValueError("Cascade policy does not match the selected primary checkpoint")
+        reviewer = select_checkpoint(
+            config.model_root, name="bert", explicit_path=policy.reviewer_checkpoint
+        )
+        if file_sha256(reviewer.path / "metadata.json") != policy.reviewer_metadata_sha256:
+            raise ValueError("Cascade policy does not match the selected reviewer checkpoint")
+        guard = CascadeGuard(
+            detector, selected.threshold,
+            ClassifierGuard(load_checkpoint(reviewer.path), policy.reviewer_threshold),
+            policy.margin,
+        )
     client = OllamaClient(config.ollama_host, config.ollama_model, config.timeout_seconds)
-    return ServiceEngine(config, detector, client, selected.threshold, model_name=selected.kind)
+    return ServiceEngine(
+        config, detector, client, selected.threshold, model_name=selected.kind, guard=guard
+    )
 
 
 def create_app(

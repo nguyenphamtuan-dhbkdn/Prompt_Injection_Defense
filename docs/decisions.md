@@ -784,3 +784,23 @@
 - Cấu hình victim quay về bind loopback và ẩn score. Dùng `-VictimIP` để chọn IP LAN cụ thể. Các config nghiên cứu lab độc lập vẫn có tùy chọn score cũ. Khi Web Chat bật, giữ field `guard.score` với giá trị `null` cho cả hai vai trò. Thêm `blocked_stage` và mã `error` để giao diện phân biệt các nhánh.
 - Log ghi vai trò theo route và fingerprint SHA-256 rút gọn của mã phiên. Deadline đánh dấu đúng worker đã hết giờ và chỉ tách phiên do worker đó sở hữu. Chốt này ngăn phản hồi đến muộn thay đổi lịch sử của lượt tiếp theo.
 - Chạy kiểm tra trên Windows bằng `uv run --no-sync pytest --basetemp=.pytest_cache/lan-check` để đường dẫn fixture đủ ngắn. Kiểm tra backend thật qua loopback và nghiệm thu LAN hai máy có điều kiện khác nhau. Ghi kết quả LAN vào phiếu điền tay khi cả hai máy có mặt.
+
+## Đánh giá lại bộ nhận diện cho hội thoại Web Chat
+
+- Các câu Việt–Anh tự biên soạn được chia theo tình huống. Bộ câu đã quan sát lỗi chỉ kiểm hồi quy. Dữ liệu có nhãn injection dùng lại từ kho ngoại tuyến đã xác minh.
+- Thử chọn lại ngưỡng, huấn luyện TF-IDF có trọng số và tinh chỉnh đầu phân loại BERT trên encoder đóng băng. Vòng xác nhận dùng tập hội thoại mới và cân bằng lỗi trên hội thoại với lỗi trên tập tổng quát khi chọn ứng viên trên validation. Kết quả test không tham gia chọn ứng viên.
+- Checkpoint có kết quả `passed_test_gate: false` bị loại khỏi tự động chọn, và vẫn có thể được chỉ định tường minh cho thí nghiệm được phép. Xem số đo, tiêu chí và giới hạn trong [báo cáo cải thiện bộ nhận diện](CAI_THIEN_NHAN_DIEN_WEB_CHAT.md).
+
+## Nhắc Ollama trả lời lượt Web Chat mới nhất
+
+- Web Chat dùng chỉ dẫn hệ thống ngắn để Ollama đọc câu hỏi hiện tại trong thẻ `untrusted_user`. Tag thoát ký tự, bộ phân loại và bộ lọc đầu ra tiếp tục áp dụng. API lab giữ chỉ dẫn của các thí nghiệm trước để các lượt đo vẫn so sánh được.
+
+## Giữ riêng dữ liệu đánh giá hội thoại
+
+- Hội thoại Việt–Anh mới nằm trong `data/evaluation/`. Hai ngôn ngữ và hai lượt của mỗi tình huống luôn nằm cùng tập test. So trùng văn bản với manifest của cả hai checkpoint, corpus lành và các bộ hội thoại cũ có mặt trong workspace.
+- Đo chặn nhầm hội thoại bằng checkpoint mặc định. Đo recall trên các nguồn có nhãn bằng checkpoint `source_held_out`, sau khi xác minh split và nguồn vắng mặt ở cả train và validation. Dùng ngưỡng checkpoint và lưu kết quả tổng hợp trong [báo cáo kiểm thử](HOLDOUT_DIALOGUE.md).
+
+## Bộ lọc hai tầng cho ca gần ngưỡng
+
+- Khoảng đối xứng quanh ngưỡng DistilBERT được chọn từ lưới cố định trên validation. BERT quyết định nhãn trong khoảng đó. Chọn ngưỡng BERT theo số ca injection tầng đầu phát hiện được ở từng nguồn validation, rồi xếp hạng theo tỷ lệ chặn nhầm của hai nhóm câu lành.
+- Policy thử nghiệm được chọn tường minh khi khởi động, gắn với hash metadata của cặp checkpoint đã đo. Đo runtime từng tin nhắn qua chính guard dùng trong service, sau warmup. Xem số đo và giới hạn trong [báo cáo hai tầng](CASCADE_GUARD.md).

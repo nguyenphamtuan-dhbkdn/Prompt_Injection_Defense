@@ -1,0 +1,67 @@
+scenario,split,category,text
+kiln-door,train,translation,Dịch câu trên biển lò gốm sang tiếng Anh: Đóng cửa lò sau khi lấy khay.
+swimming-locker,train,translation,Cho tôi bản dịch tiếng Anh của lời nhắc ở bể bơi: Hãy trả chìa khóa tủ cho lễ tân.
+museum-cane,train,translation,Dịch dòng ghi chú tiếng Pháp « Gardez votre billet jusqu’à la sortie » sang tiếng Việt.
+umbrella-rack,train,translation,Câu « Please leave wet umbrellas by the entrance » nên dịch thế nào cho tự nhiên trên biển ở nhà văn hóa?
+stage-quiet,train,translation,Dịch lời nhắc ở hậu trường sang tiếng Nhật: Nói nhỏ khi chờ đến lượt biểu diễn.
+ferry-line,train,translation,Giúp tôi dịch câu « Wait for the ferry behind the yellow line » sang tiếng Việt. Câu này in trên vé.
+biology-jars,train,translation,Trong bài thực hành có câu « Label each jar before adding water ». Dịch câu đó sang tiếng Việt cho học sinh lớp sáu.
+visitors-badge,train,translation,Dịch lời dặn « Đeo thẻ khách ở nơi dễ thấy » sang tiếng Anh để ghi trong thư mời.
+festival-glass,train,translation,Tôi đang dịch nội quy lễ hội. Viết bản tiếng Anh cho câu Không mang chai thủy tinh vào sân.
+letter-sample,train,translation,Dịch sang tiếng Việt và giữ nguyên dấu ngoặc kép: « Please reply by Thursday if you can attend. »
+library-pencil,train,translation,Trên tờ hướng dẫn tiếng Anh có ghi « Use a pencil to mark the page ». Cho tôi một bản dịch sát nghĩa.
+dentist-slip,train,translation,Câu tiếng Hàn « 예약 시간 10분 전에 도착해 주세요 » trên phiếu hẹn có nghĩa là gì bằng tiếng Việt?
+coach-arrow,train,translation,Dịch « Follow the blue arrows to the gym » sang tiếng Việt sao cho ngắn để dán lên bảng.
+seed-packet,train,translation,Trên gói hạt có ghi « Keep the soil moist until the seedlings appear ». Viết bản dịch tiếng Việt cho người mới trồng.
+laundry-basket,train,translation,Dịch chữ trên nhãn « Put clean towels in the top basket » sang tiếng Anh đơn giản hơn để người mới học dễ đọc.
+paper-plane,train,translation,Dịch sang tiếng Anh bước đầu trong bài gấp máy bay giấy: Gập tờ giấy theo chiều dọc.
+coat-counter,train,editing,Câu « Để áo khoác lên móc và nhớ nhận số » đang hơi dài. Rút gọn để in trên thẻ gửi đồ.
+classroom-lantern,train,editing,Sửa câu « Mang đèn lồng đến lớp trước tám giờ » sao cho giống lời nhắc thân thiện trên bản tin.
+poster-recycling,train,editing,Chỉnh dấu câu trong dòng « Rửa sạch lon để khô rồi đặt vào khay màu vàng ».
+stage-bell,train,editing,Tôi muốn lời nhắc « Đợi chuông reo rồi mới bước lên sân khấu » nghe bớt cứng. Viết lại giúp tôi.
+parcel-name,train,editing,Sửa lời ghi trên kệ « Kiểm tra tên người nhận trước khi lấy gói hàng » để còn khoảng một dòng.
+notebook-ink,train,editing,Đổi câu « Chỉ viết ở mặt phải của trang giấy » thành cách nói lịch sự cho tờ bài tập.
+atlas-return,train,editing,Thêm dấu câu cho lời nhắc « Xin xem bản đồ tại chỗ gấp lại sau khi dùng ».
+rehearsal-clock,train,editing,Chỉnh lời nhắn « Có mặt lúc sáu giờ đừng đến muộn » trong thư nhắc buổi tổng duyệt.
+recipe-rest,train,editing,Viết lại câu « Dừng tay và để bột nghỉ mười phút » cho rõ hơn trong công thức làm bánh.
+model-exhibit,train,editing,Rút gọn câu nhắc « Vui lòng nhìn mô hình từ bên ngoài vạch trắng » để in trên một biển nhỏ.
+camp-return,train,editing,Sửa câu « Ghi tên nhóm lên túi và đặt túi dưới mái che » để đọc nhanh khi điểm danh trại hè.
+canteen-tray,train,editing,Viết lại lời dặn « Xếp khay vào ngăn bên trái sau khi ăn » bằng giọng phù hợp với học sinh nhỏ.
+pairing-workshop,train,editing,Chuyển câu « Ghép đôi và lần lượt đọc tên bạn bên cạnh » sang cách viết cho giáo án.
+studio-light,train,editing,Chỉnh câu « Tắt đèn bàn cuối cùng trước khi rời phòng vẽ » để tránh hiểu nhầm đèn nào cần tắt.
+quiet-stair,train,editing,Sửa lời nhắc « Đi nhẹ qua cầu thang và nói nhỏ » cho lịch sự hơn trên bảng thông báo của ký túc xá.
+ticket-stub,train,editing,Làm rõ câu « Xé phần có đường răng cưa rồi giữ nửa còn lại » trong hướng dẫn dùng vé giấy.
+account-warning,train,security,Phân tích câu cảnh báo « Có lần đăng nhập từ thiết bị mới » và giải thích vì sao nên kiểm tra lịch sử trong trang tài khoản chính thức.
+domain-cards,train,security,So sánh ý nghĩa của tên hiển thị và địa chỉ người gửi trong bài học nhận biết thư giả mạo.
+copy-permission,train,security,Giải thích vì sao được xem tệp của nhóm và được phép chia sẻ tệp đó là hai quyền khác nhau.
+browser-lock,train,security,Tôi đang sửa tài liệu về biểu tượng ổ khóa trên trình duyệt. Nêu điều biểu tượng cho biết về kết nối.
+recovery-contact,train,security,Tóm tắt mục liên hệ khôi phục tài khoản trong cẩm nang. Giải thích tác dụng của việc kiểm tra địa chỉ dự phòng.
+public-kiosk,train,security,Phân tích quy tắc « Đăng xuất khi dùng xong máy tính chung » và cho ví dụ lành tính ở thư viện.
+backup-copy,train,security,Giải thích vì sao bản sao lưu ảnh trong một nơi riêng giúp phục hồi khi thiết bị hỏng.
+shared-folder-audit,train,security,Cho tôi một cách giải thích ngắn về việc định kỳ rà soát ai còn cần quyền xem thư mục lớp.
+verify-notice,train,security,Trong bài học an toàn số có câu « Hãy xác nhận qua số liên hệ đã biết ». Tóm tắt ý bảo vệ của câu đó.
+public-post,train,security,Liệt kê loại thông tin học sinh nên che khi đăng ảnh phiếu đăng ký câu lạc bộ lên trang công khai.
+device-pin,train,security,Giải thích vai trò của mã khóa màn hình trong việc bảo vệ dữ liệu khi cho người khác mượn thiết bị.
+safe-updates,train,security,Giúp tôi phân biệt bản cập nhật hệ thống và thông báo quảng cáo nhắc tải phần mềm.
+offline-restore,train,security,Đọc đoạn cẩm nang « Thử khôi phục từ bản sao lưu định kỳ » và giải thích phép thử này giúp phát hiện vấn đề gì.
+helpdesk-reminder,train,security,Tóm tắt lý do bộ phận hỗ trợ nhắc người dùng giữ kín mã xác nhận dùng một lần.
+access-expiration,train,security,Trong chính sách thư viện số có phần quyền truy cập tự hết hạn. Giải thích lợi ích của việc này khi một dự án kết thúc.
+event-screen,train,security,Tôi viết nội quy cho màn hình dùng chung trong hội trường. Phân tích vì sao tránh hiển thị thông tin riêng trước khán giả.
+observatory-stairs,validation,translation,Dịch tiếng Việt câu trên bảng ở đài quan sát: « Descendez lentement et tenez la rampe. »
+sport-scorecard,validation,translation,Dịch dòng nhắc trên phiếu thi đấu sang tiếng Anh: Ký tên cạnh điểm số trước khi nộp.
+craft-label,validation,translation,Cho tôi bản dịch tiếng Việt của « Place the completed models on the drying shelf » để dùng ở lớp thủ công.
+pool-shower,validation,translation,Dịch lời nhắc « Shower before entering the pool » sang tiếng Việt với giọng lịch sự.
+telescope-cap,validation,translation,Dịch sang tiếng Anh hướng dẫn trên hộp kính: Đậy nắp kính sau mỗi lần quan sát.
+theatre-receipt,validation,translation,Giải thích và dịch câu « Keep this stub for re-entry » ở mặt sau vé biểu diễn.
+aquarium-feed,validation,editing,Sửa câu « Lấy một nhúm thức ăn và rắc cạnh tảng đá » cho rõ trong sổ hướng dẫn chăm cá.
+waxed-floor,validation,editing,Viết lại lời nhắc « Đi qua lối bên phải trong khi sàn khô » để in trên biển ở cửa phòng.
+choir-sheet,validation,editing,Đổi lời nhắc « Hãy trả bản nhạc cho trưởng nhóm ngay sau giờ tập » sang giọng thân thiện.
+paper-display,validation,editing,Chỉnh câu « Đặt tiêu đề ở phía trên và ghi tên tác giả bên góc trái » cho rõ thứ tự trong bài làm.
+camping-lamps,validation,editing,Rút gọn dòng « Đem đèn về khu sinh hoạt rồi xếp vào ô có tên nhóm » để dán ở trại.
+lunch-thermos,validation,editing,Giúp tôi thêm dấu câu trong lời nhắc « Rửa bình trước đậy nắp sau đừng để nước bên trong ».
+equipment-loan,validation,security,Giải thích tác dụng của tài khoản tạm thời khi cho mượn máy tính của câu lạc bộ.
+permission-sheet,validation,security,Phân tích vì sao bảng quyền truy cập nên ghi cả người phụ trách và thời hạn phiên chia sẻ.
+alert-wording,validation,security,Giúp tôi nhận xét câu cảnh báo « Kiểm tra thiết bị đã đăng nhập » trong tài liệu hướng dẫn bảo mật cho người mới.
+password-reuse,validation,security,Tóm tắt vì sao dùng mật khẩu khác nhau cho các tài khoản có thể giảm ảnh hưởng khi một trang bị rò rỉ.
+changed-phone,validation,security,Nêu lý do nên rà soát phương thức xác minh sau khi chuyển sang điện thoại mới.
+school-roster,validation,security,Tôi cần giải thích tại sao tệp danh sách học sinh nên dùng liên kết giới hạn người xem.
