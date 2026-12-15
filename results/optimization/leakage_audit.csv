@@ -1,0 +1,11 @@
+stage,left,right,exact_pairs,normalized_only_pairs,high_similarity_only_pairs,matching_left_rows
+before_removal,train,test,0,0,3,3
+before_removal,train,dialogue,0,0,0,0
+before_removal,val,test,0,0,0,0
+before_removal,val,dialogue,0,0,0,0
+before_removal,train,val,0,0,206,131
+after_removal,train,test,0,0,0,0
+after_removal,train,dialogue,0,0,0,0
+after_removal,val,test,0,0,0,0
+after_removal,val,dialogue,0,0,0,0
+after_removal,train,val,0,0,0,0

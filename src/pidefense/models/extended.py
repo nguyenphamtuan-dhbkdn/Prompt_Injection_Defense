@@ -94,8 +94,9 @@ def train_sparse(
     trees: int = 32,
     n_jobs: int = 1,
     tree_step: int | None = None,
+    balance_svm: bool = False,
 ) -> tuple[SparseDetector, list[dict[str, float | int]]]:
-    """Fit TF-IDF exclusively on train; SGD permutations use the single run stream."""
+    """Fit TF-IDF on train; optionally weight SVM classes by inverse frequency."""
     if kind not in ("logreg", "svm", "rf", "sgd", "sgd_hinge") or epochs < 1 or trees < 1:
         raise ValueError("Invalid sparse model/budget")
     if {r.label for r in train} != {0, 1} or {r.label for r in val} != {0, 1}:
@@ -110,7 +111,9 @@ def train_sparse(
     incremental = kind in ("sgd", "sgd_hinge")
     choices = {
         "logreg": LogisticRegression(max_iter=1000, random_state=seed),
-        "svm": LinearSVC(max_iter=10000, random_state=seed),
+        "svm": LinearSVC(
+            max_iter=10000, random_state=seed, class_weight="balanced" if balance_svm else None
+        ),
         "rf": RandomForestClassifier(
             n_estimators=trees, max_depth=16, n_jobs=n_jobs, random_state=seed, warm_start=True
         ),

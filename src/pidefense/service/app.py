@@ -17,7 +17,7 @@ from pidefense.demo.ollama_client import OllamaClient
 from pidefense.middleware.classifier_guard import CascadeGuard, ClassifierGuard
 from pidefense.models.checkpoint import load_checkpoint
 from pidefense.models.neural import torch_backend
-from pidefense.models.selection import select_checkpoint
+from pidefense.models.selection import NEURAL_KINDS, select_checkpoint
 from pidefense.provenance import sha256 as file_sha256
 from pidefense.service.cascade import CascadePolicy
 from pidefense.service.config import ClientSource, ServiceConfig
@@ -82,7 +82,7 @@ def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
     selected = select_checkpoint(
         config.model_root, name=config.model_name, explicit_path=config.checkpoint
     )
-    if selected.kind in ("distilbert", "bert", "textcnn"):
+    if selected.kind in NEURAL_KINDS:
         torch_backend().set_num_threads(config.model_threads)
     detector = load_checkpoint(selected.path, trusted=True)
     guard: ClassifierGuard | None = None

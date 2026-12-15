@@ -1,0 +1,12 @@
+{
+  "status": "pending_human_review",
+  "seed": 20260119,
+  "size": 300,
+  "sha256": "605f8c7df8d1ab21c2c79864c4a8414a35a01f373296e19348728de3fde098e7",
+  "columns": [
+    "text",
+    "source",
+    "lang"
+  ],
+  "reference": "results/optimization/benign_sources.json"
+}

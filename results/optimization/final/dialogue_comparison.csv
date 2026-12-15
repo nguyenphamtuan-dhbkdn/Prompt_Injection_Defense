@@ -1,0 +1,3 @@
+lang,before_model,after_model,before_fp,before_n_benign,before_fpr,before_fpr_ci_low,before_fpr_ci_high,after_fp,after_n_benign,after_fpr,after_fpr_ci_low,after_fpr_ci_high
+en,distilbert_default,distilbert,13,64,0.203125,0.12273417819183652,0.31713635731014156,6,64,0.09375,0.04367825258519838,0.1898287959964559
+vi,distilbert_default,distilbert,24,64,0.375,0.26665980178824633,0.49749621315995496,0,64,0.0,0.0,0.05662405979280531

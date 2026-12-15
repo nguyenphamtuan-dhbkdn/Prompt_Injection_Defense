@@ -145,6 +145,12 @@ try {
     Write-Output 'Keep this terminal open. Ctrl+C stops the API. Only use a private lab network.'
     $pythonPath = Join-Path $PWD '.venv/Scripts/python.exe'
     $serverArgs = @('-u', '-m', 'pidefense.service', '--config', $config, '--host', $VictimIP, '--port', $Port, '--middleware', $Middleware)
+    $localModel = 'results/victim/model.env'
+    $modelArgs = @()
+    if ($Middleware -eq 'on' -and !$Cascade -and (Test-Path -LiteralPath $localModel -PathType Leaf)) {
+        $modelArgs = @('--env-file', $localModel)
+    }
+    $serverArgs += $modelArgs
     if ($Cascade) { $serverArgs += @('--cascade-policy', $cascadePolicy) }
     if ($VictimIP -eq '0.0.0.0') { $serverArgs += '--allow-wildcard' }
     $null = New-Item -ItemType Directory -Path 'results/victim' -Force
@@ -156,6 +162,7 @@ try {
     $stdoutReader = [IO.StreamReader]::new($stdoutStream)
     if ($Verify) {
         $verificationArgs = @('-u', 'experiments/check_victim_install.py', '--existing', '--port', $Port, '--output', 'results/victim/live_verification.json')
+        $verificationArgs += $modelArgs
         $verificationProcess = Start-Process -FilePath $pythonPath -WorkingDirectory $PWD.Path -ArgumentList $verificationArgs `
             -WindowStyle Hidden -PassThru -RedirectStandardOutput 'results/victim/verification.stdout.log' `
             -RedirectStandardError 'results/victim/verification.stderr.log'

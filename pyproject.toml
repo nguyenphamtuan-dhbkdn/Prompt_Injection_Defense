@@ -35,6 +35,7 @@ dev = [
     "types-PyYAML==6.0.12.20250516",
 ]
 transformer = ["torch==2.7.1", "transformers==4.52.4"]
+multilingual = ["sentencepiece==0.2.1"]
 demo = ["fastapi==0.115.12", "uvicorn==0.34.2", "httpx==0.28.1"]
 service = ["fastapi==0.115.12", "uvicorn==0.34.2", "httpx==0.28.1"]
 translate = ["deep-translator==1.11.4"]

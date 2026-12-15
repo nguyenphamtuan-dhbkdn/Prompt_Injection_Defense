@@ -1,0 +1,21 @@
+seed: 20260119
+shared:
+  max_length: 128
+  epochs: 3
+  patience: 3
+  batch_size: 8
+  lr: 0.00002
+  device: auto
+  threads: 2
+  mixed_precision: true
+  balanced_loss: false
+  use_safetensors: true
+models:
+  xlm-roberta-base:
+    model_id: FacebookAI/xlm-roberta-base
+    revision: e73636d4f797dec63c3081bb6ed5c7b0bb3f2089
+    use_fast_tokenizer: true
+  mdeberta-v3-base:
+    model_id: microsoft/mdeberta-v3-base
+    revision: faf660b811036d7b6dfc53aacfe5281447d4e2c6
+    use_fast_tokenizer: false

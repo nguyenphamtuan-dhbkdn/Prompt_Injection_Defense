@@ -1,0 +1,4 @@
+scenario: B
+development: data/raw/optimization/development_v3.csv
+metadata: results/tables/data_stats_v3.metadata.json
+train_languages: [en, vi]

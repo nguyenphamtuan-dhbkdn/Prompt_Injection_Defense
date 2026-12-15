@@ -8,7 +8,10 @@ from typing import Any
 
 from pidefense.models.checkpoint import verify_checkpoint
 
-MODEL_ORDER = ("distilbert", "bert", "textcnn", "logreg", "rf", "svm", "sgd", "sgd_hinge")
+MODEL_ORDER = (
+    "distilbert", "bert", "textcnn", "logreg", "rf", "svm", "sgd", "sgd_hinge", "xlm-roberta-base"
+)
+NEURAL_KINDS = ("distilbert", "bert", "textcnn", "xlm-roberta-base")
 ALIASES = {
     "logistic_regression": "logreg",
     "random_forest": "rf",
@@ -52,7 +55,7 @@ def inspect_checkpoint(path: Path) -> CheckpointInfo:
     ):
         raise ValueError("Checkpoint requires a finite validation threshold in [0, 1]")
     files = set(metadata["files"])
-    if kind in ("textcnn", "distilbert", "bert"):
+    if kind in NEURAL_KINDS:
         if "settings.json" not in files:
             raise ValueError("Neural checkpoint is missing its settings")
         settings = json.loads((path / "settings.json").read_text(encoding="utf-8"))
@@ -66,6 +69,7 @@ def inspect_checkpoint(path: Path) -> CheckpointInfo:
             or "config.json" not in files
             or not any(name.endswith((".safetensors", ".bin")) for name in files)
             or not ({"tokenizer.json", "vocab.txt"} & files)
+            or (kind == "xlm-roberta-base" and "tokenizer.json" not in files)
             or "tokenizer_config.json" not in files
         ):
             raise ValueError("Encoder requires local weights, config and tokenizer")

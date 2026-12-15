@@ -27,7 +27,7 @@ def checkpoint(root: Path, kind: str, *, fixture: bool = False) -> Path:
     directory = root / kind
     directory.mkdir(parents=True)
     files: dict[str, str] = {"model.joblib": "selection test bytes"}
-    if kind in ("distilbert", "bert", "textcnn"):
+    if kind in ("distilbert", "bert", "textcnn", "xlm-roberta-base"):
         files = {
             "settings.json": json.dumps(
                 {
@@ -82,9 +82,11 @@ def test_rank_integrity_alias_explicit_path_and_fixture_exclusion(tmp_path: Path
         select_checkpoint(tmp_path, name="unknown")
 
 
-def test_incomplete_tokenizer_and_invalid_threshold_fail_closed(tmp_path: Path) -> None:
+@pytest.mark.parametrize("kind", ["bert", "xlm-roberta-base"])
+def test_incomplete_tokenizer_and_invalid_threshold_fail_closed(tmp_path: Path, kind: str) -> None:
     """Valid weight bytes alone cannot provide a tokenizer or validation operating point."""
-    directory = checkpoint(tmp_path, "bert")
+    directory = checkpoint(tmp_path, kind)
+    assert select_checkpoint(tmp_path, name=kind, explicit_path=directory).kind == kind
     path = directory / "metadata.json"
     metadata = json.loads(path.read_text(encoding="utf-8"))
     del metadata["files"]["tokenizer_config.json"]
@@ -97,9 +99,10 @@ def test_incomplete_tokenizer_and_invalid_threshold_fail_closed(tmp_path: Path) 
         inspect_checkpoint(directory)
 
 
-def test_auto_selection_skips_checkpoint_that_failed_evaluation(tmp_path: Path) -> None:
+@pytest.mark.parametrize("kind", ["distilbert", "xlm-roberta-base"])
+def test_auto_selection_skips_checkpoint_that_failed_evaluation(tmp_path: Path, kind: str) -> None:
     """A failed experimental candidate remains loadable by its explicit path for research."""
-    directory = checkpoint(tmp_path, "distilbert")
+    directory = checkpoint(tmp_path, kind)
     baseline = checkpoint(tmp_path, "logreg")
     metadata_path = directory / "metadata.json"
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -108,7 +111,7 @@ def test_auto_selection_skips_checkpoint_that_failed_evaluation(tmp_path: Path) 
     assert select_checkpoint(tmp_path).path == baseline.resolve()
     assert not select_checkpoint(tmp_path, explicit_path=directory).passed_test_gate
     with pytest.raises(ValueError, match="checkpoint"):
-        select_checkpoint(tmp_path, name="distilbert")
+        select_checkpoint(tmp_path, name=kind)
 
 
 def test_dotenv_precedence_literal_windows_paths_and_token_ignored(

@@ -142,7 +142,7 @@ def train_neural(
     model: TorchValue = None,
     tokenizer: TorchValue = None,
 ) -> tuple[NeuralDetector, list[dict[str, float | int]]]:
-    """Minimize cross-entropy, clip norm=1, warm up LR and early-stop on val BCE.
+    """Optimize cross-entropy, optionally weighted by n/(2*n_class), with val BCE stopping.
 
     All initialization/dropout derives from a seed drawn from the run Generator;
     epoch permutations use that same Generator. Restore RNG/thread/determinism
@@ -178,11 +178,24 @@ def train_neural(
                     "revision": settings["revision"],
                     "cache_dir": "data/raw/transformer_cache",
                 }
-                tokenizer = hf.AutoTokenizer.from_pretrained(settings["model_id"], **kwargs)
+                tokenizer = hf.AutoTokenizer.from_pretrained(
+                    settings["model_id"], **kwargs,
+                    use_fast=settings.get("use_fast_tokenizer", True),
+                )
                 model = hf.AutoModelForSequenceClassification.from_pretrained(
-                    settings["model_id"], **kwargs, num_labels=2, attn_implementation="eager"
+                    settings["model_id"], **kwargs, num_labels=2, attn_implementation="eager",
+                    use_safetensors=settings.get("use_safetensors"),
                 )
             detector = NeuralDetector(model.to(device), settings, seed, vocab, tokenizer, device)
+            weights = None
+            if settings.get("balanced_loss", False):
+                positives = sum(row.label for row in train)
+                counts = (len(train) - positives, positives)
+                weights = torch.tensor(
+                    [len(train) / (2 * count) for count in counts],
+                    dtype=torch.float32,
+                    device=device,
+                )
             lr = float(settings.get("lr", 0.001 if vocab is not None else 2e-5))
             optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
             epochs, batch = int(settings.get("epochs", 2)), int(settings.get("batch_size", 32))
@@ -207,7 +220,9 @@ def train_neural(
                     targets = torch.tensor([r.label for r in rows], dtype=torch.long, device=device)
                     optimizer.zero_grad(set_to_none=True)
                     with torch.autocast(device_type=device, enabled=amp):
-                        loss = torch.nn.functional.cross_entropy(detector.logits(encoded), targets)
+                        loss = torch.nn.functional.cross_entropy(
+                            detector.logits(encoded), targets, weight=weights
+                        )
                     scaler.scale(loss).backward()
                     scaler.unscale_(optimizer)
                     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

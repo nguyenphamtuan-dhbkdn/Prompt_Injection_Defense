@@ -1,0 +1,7 @@
+left_split,right_split,exact_pairs,normalized_only_pairs,tfidf_only_pairs,shared_authored_template_groups,status
+train,validation,0,0,0,0,clear
+train,test,0,0,0,0,clear
+validation,test,0,0,0,0,clear
+train,dialogue,0,0,0,0,clear
+validation,dialogue,0,0,0,0,clear
+test,dialogue,0,0,0,0,clear

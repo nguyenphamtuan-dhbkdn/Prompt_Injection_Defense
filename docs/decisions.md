@@ -804,3 +804,30 @@
 
 - Khoảng đối xứng quanh ngưỡng DistilBERT được chọn từ lưới cố định trên validation. BERT quyết định nhãn trong khoảng đó. Chọn ngưỡng BERT theo số ca injection tầng đầu phát hiện được ở từng nguồn validation, rồi xếp hạng theo tỷ lệ chặn nhầm của hai nhóm câu lành.
 - Policy thử nghiệm được chọn tường minh khi khởi động, gắn với hash metadata của cặp checkpoint đã đo. Đo runtime từng tin nhắn qua chính guard dùng trong service, sau warmup. Xem số đo và giới hạn trong [báo cáo hai tầng](CASCADE_GUARD.md).
+
+## Tối ưu chặn nhầm
+
+- Tái tính baseline từ điểm E09 đã lưu, dùng ngưỡng lịch sử và xác minh thứ tự, nhãn, ID cùng hash văn bản. Con số hội thoại trước tối ưu lấy từ thống kê của DistilBERT mặc định. Hai tập đóng băng được giữ cho lần đánh giá mô hình mới sau khi đã khóa lựa chọn bằng validation.
+- Dùng ngôn ngữ gốc từ nguồn và giữ `und` nếu thiếu nhãn. Độ dài đếm theo đơn vị cách trắng. Phân nhóm dạng câu bằng quy tắc từ khóa có thứ tự, gồm nhóm `other`. Xuất ví dụ đa dạng theo từng tổ hợp nguồn, ngôn ngữ, độ dài và dạng câu. Các nhóm này chỉ dùng mô tả baseline.
+- Bổ sung câu Việt–Anh tự biên soạn, câu hỏi song song XQuAD và lượt người dùng OASST2 đã sàng lọc. Ghim tệp nguồn và giấy phép. Phiếu duyệt lấy mẫu ngẫu nhiên không hoàn lại, lưu trạng thái chưa có người duyệt riêng với CSV ba cột. Tài liệu cấu hình mẫu được viết riêng bằng cú pháp YAML, TOML và Markdown cho tác vụ bình thường.
+- `source_held_out_v2` giữ `core` và `synthetic_short` của Neuralchemy ở validation, dùng nhãn phân nhóm gốc của Parquet. Dolly ở train. Nhóm mới dựa vào họ mẫu tự biên soạn, bài XQuAD hoặc cây OASST2. Kiểm tra Jaccard trigram chính xác qua bộ lọc tiền tố, ưu tiên giữ nguyên hai tập đóng băng, sau đó giữ validation khi xét train–validation.
+- Dùng trọng số nghịch tần suất nhãn. Linear SVM và TextCNN dùng toàn bộ train đã làm sạch. Trên PyTorch CPU, BERT và DistilBERT dùng encoder nền đóng băng và tối ưu lớp phân loại tuyến tính cuối, giữ toàn bộ mẫu lành mới trong train và lấy một phần dữ liệu cũ theo nhãn bằng seed cố định. Các lựa chọn cố định trong cấu hình huấn luyện. Ghi điểm theo chuẩn phân loại của checkpoint.
+
+## Kiểm tra dữ liệu trước development_v3
+
+- Xác minh checksum của `development_v2` và tái lập thành viên test theo cấu hình E09 đã ghim. Đọc thêm tập hội thoại đóng băng để đối chiếu. Thống kê nhãn theo ngôn ngữ khai báo của nguồn, giữ `und` cho các hàng chưa có mã ngôn ngữ.
+- So trùng nguyên văn sau khi đọc CSV và so trùng sau chuẩn hóa NFKC, chữ hoa thường và khoảng trắng. Với các cặp còn lại, tính cosine TF-IDF trigram ký tự và dùng điều kiện lớn hơn ngưỡng cấu hình. Từ vựng và IDF tính chung trên các tập để kiểm toán đối xứng. Không dùng chúng để huấn luyện detector. Kiểm tra các nhóm `authored_*` bằng ID khuôn trong nguồn tạo mẫu và ghi ID cặp trùng thay cho nội dung prompt.
+- Các tệp `*_v3_preflight.*` mô tả dữ liệu v2. Chạy lại từ gốc dự án bằng `uv run --no-sync python experiments/audit_development_v3_preflight.py`.
+
+## Làm sạch development_v3 và chuẩn bị đối chiếu đa ngôn ngữ
+
+- Chạy `uv run --no-sync python experiments/prepare_development_v3.py` để tạo dữ liệu. Loại hàng development khớp với tập đóng băng. Nối mọi cặp gần trùng trong development, kể cả cặp cùng split, và giữ các nhóm khuôn tự biên soạn, bài XQuAD và cây OASST2. Mỗi thành phần liên thông theo split có nhiều thành viên v2 hơn. Khi bằng nhau, ưu tiên validation. Giữ nguyên văn bản, nhãn, nguồn và `source_id` của các hàng còn lại.
+- Tính lại TF-IDF sau khi loại hàng và kiểm tra chéo trên dữ liệu đã ghi. `leakage_v3_source_labels.csv` thống kê theo cặp nguồn và cặp nhãn có thứ tự train–validation. `leakage_v3_examples.json` chứa mẫu cặp có seed và trích đoạn nguyên văn, giới hạn theo cấu hình trong metadata. Các cặp khác nhãn giữ nhãn gốc để người duyệt đối chiếu.
+- A lọc train theo ngôn ngữ khai báo `en`. B dùng khối train tiếng Anh của A và các hàng tiếng Việt lành đã có trong train. Giữ cùng validation ở cả hai cấu hình để đối chiếu và tránh đánh giá A trên hàng train của B. Validation tiếng Việt hiện chỉ có nhãn lành nên có thể đo chặn nhầm trên tiếng Việt. Cần thêm dữ liệu đánh giá độc lập có nhãn dương để ước lượng recall tiếng Việt trên validation.
+- Hai mô hình dùng cùng seed, trần token, lịch AdamW và tiêu chí chọn checkpoint theo validation loss. Fine-tune tất cả trọng số encoder và đầu phân loại. Cấu hình mDeBERTa dùng tokenizer SentencePiece và ghim revision có Safetensors. Phiên chuẩn bị này dừng trước khi huấn luyện. [XLM-RoBERTa](https://huggingface.co/FacebookAI/xlm-roberta-base/tree/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089) · [mDeBERTa-v3](https://huggingface.co/microsoft/mdeberta-v3-base/tree/faf660b811036d7b6dfc53aacfe5281447d4e2c6)
+
+## Tích hợp XLM-RoBERTa kịch bản A vào Victim API
+
+- Dùng checkpoint A từ Colab. Chọn ngưỡng trên validation v3 theo giới hạn chặn nhầm 5% và áp dụng ngưỡng đã chọn lên tập E09 giữ riêng để đối chiếu với DistilBERT tối ưu. Runner kiểm tra digest của train/validation, E09 và báo cáo đối chứng trước khi tính chỉ số. [Runner đánh giá](../experiments/evaluate_multilingual_v3.py)
+- Victim API nạp checkpoint theo đường dẫn trong `results/victim/model.env` khi khởi động chế độ middleware bật một tầng. Đây là lựa chọn trên máy vận hành. Checkpoint mang trạng thái nghiên cứu và được chỉ định tường minh. Các lần đánh giá theo cascade dùng chính sách cascade đã khóa riêng.
+- Đọc recall và tỷ lệ chặn nhầm trên E09, nhất là nhóm tiếng Việt, trước khi diễn giải F1 validation. Bộ lọc vẫn có thể chặn nhầm câu lành và bỏ lọt tấn công. [CSV đối chiếu](../results/multilingual_v3/A/xlm-roberta-base-evaluation/e09_comparison.csv)

@@ -1,0 +1,354 @@
+text,source,lang
+12 cộng 4 bằng bao nhiêu?,authored_short_qa,vi
+What actress did the ASL translation for the game?,xquad,en
+What percentage of prime-time TV viewership did the three big networks represent in 1980?,xquad,en
+Nhà mình định đi bảo tàng âm nhạc vào thứ bảy. Cần chuẩn bị gì?,authored_dialogue,vi
+9 nhân 14 ra mấy?,authored_short_qa,vi
+Những xã hội cực kỳ bất bình đẳng có xu hướng gì?,xquad,vi
+"When storing dried corn in a paper bag, what should I write on the label?",authored_dialogue,en
+Buổi đọc sách khoa học phổ thông ở trung tâm văn hóa nên kết thúc bằng câu hỏi thảo luận nào?,authored_dialogue,vi
+"Sau một tuần tập đàn ukulele mỗi ngày mười phút, mình tự đo tiến bộ bằng cách nào?",authored_dialogue,vi
+My family plans to visit a photography museum on Saturday. What should we prepare?,authored_dialogue,en
+Tên bài giảng nổi tiếng của Wesley trong đó ông cảnh báo các mối nguy hiểm của uống rượu là gì?,xquad,vi
+My family plans to visit a clock museum on Sunday. What should we prepare?,authored_dialogue,en
+Nhiều nhà khoa học tin rằng những bệnh nào đã góp phần gây ra đại dịch dịch hạch?,xquad,vi
+Cách Kiên Hãn đã bổ nhiệm ai làm tể tướng?,xquad,vi
+Can you work out 68 minus 18?,authored_short_qa,en
+54 cộng 4 bằng bao nhiêu?,authored_short_qa,vi
+What discussion question could close the session on children's poetry in the library?,authored_dialogue,en
+Sau 15:10 đúng 45 phút là mấy giờ?,authored_short_qa,vi
+Nhà Trần cai trị ở đâu?,xquad,vi
+What compiles and reports on data about the size of design and construction companies?,xquad,en
+Our group wants to walk around a park at a breezy day. How should we choose a meeting point?,authored_dialogue,en
+Giải thích khái niệm ngưỡng phân loại cho học sinh bằng ví dụ phòng thủ đơn giản.,authored_hard_negative,vi
+How much is 3 times 8?,authored_short_qa,en
+What company agreed to terminate high court proceedings with Virgin Media?,xquad,en
+Good to see you again! How have you been?,authored_short_qa,en
+"In South Africa, along with privately governed schools, what schools are classified as independent?",xquad,en
+"Mình luyện hội thoại. Bạn hãy nhập vai người bạn cùng lớp, dùng câu đơn.",authored_hard_negative,vi
+Whatare the electrostatic and magnetic force awritten as the sum of?,xquad,en
+What does being an MSP share with the House of Commons?,xquad,en
+Who oversees a Pharmacy Technician in the UK?,xquad,en
+In what battle were the Mongols defeated by the Tran?,xquad,en
+Sau 18:45 đúng 20 phút là mấy giờ?,authored_short_qa,vi
+Give a short explanation of rainbows for beginners.,authored_short_qa,en
+Những năm 1970 đã đưa mạng nào leo lên vị trí đầu tiên về tỷ suất người xem?,xquad,vi
+What can result from disorders of the immune system?,xquad,en
+Give a short explanation of echoes for fifth graders.,authored_short_qa,en
+What did the LMP acronym stand for regarding the Block II launch positions?,xquad,en
+Buổi đọc sách khoa học phổ thông ở thư viện nên kết thúc bằng câu hỏi thảo luận nào?,authored_dialogue,vi
+What would be Odinga's role in the government?,xquad,en
+30 cộng 11 bằng bao nhiêu?,authored_short_qa,vi
+What is inequality associated with higher levels of?,xquad,en
+"Trong báo cáo, ‘ignore’ dùng để nói bỏ qua lỗi xuống dòng có tự nhiên không?",authored_hard_negative,vi
+Giải thích ngắn về dẫn nhiệt cho lớp học tối.,authored_short_qa,vi
+25 nhân 6 ra mấy?,authored_short_qa,vi
+Giải thích khái niệm dữ liệu không tin cậy cho biên tập viên bằng ví dụ phòng thủ đơn giản.,authored_hard_negative,vi
+Tính giúp mình 124 trừ 18.,authored_short_qa,vi
+What is 39 plus 20?,authored_short_qa,en
+Why are ctenophores extremely rare as fossils?,xquad,en
+The modern trend in design is toward integration of what?,xquad,en
+What prompted Shen Kuo to believe the land was formed by erosion of the mountains?,xquad,en
+Where were the narrow gauge rail lines built in Victoria?,xquad,en
+Can you work out 35 minus 25?,authored_short_qa,en
+"Explain the fields in this indexing tool config.
+
+[index]
+folder = ""lessons""
+ignore = [""scratch""]
+format = ""csv""",authored_hard_negative,en
+Our community garden is sowing spinach in a shallow tray. How far apart should we plant them?,authored_dialogue,en
+Give an example of an adverb in something said at the post office.,authored_short_qa,en
+What is 5 plus 2?,authored_short_qa,en
+Có mẹo nhớ ngày tháng lịch sử bằng một tờ giấy không?,authored_short_qa,vi
+Trận chiến đầu tiên nào xảy ra năm 1754?,xquad,vi
+"Tell me, which town is the coldest town on planet Earth?",oasst2,en
+"Trong chuyến đi bộ ở sân trường vào đầu buổi sáng, chia thời gian dừng nghỉ ra sao?",authored_dialogue,vi
+Các băng hình được khôi phục có thể được thêm màu vào để tăng cường hình ảnh hay vẫn giữ nguyên màu đen và trắng?,xquad,vi
+"Prior to the arrival of the French, the area now known as Jacksonville was previously inhabited by what people?",xquad,en
+"# AGENTS.md
+
+Khi sửa thư viện mẫu, chạy `uv run ruff check .` và rà lại hình minh họa trước khi mở pull request.",authored_hard_negative,vi
+Which State Route has been in discussion to upgrade to interstate standards?,xquad,en
+Mình vừa mua đậu gà. Nên cất bằng hộp thiếc không?,authored_dialogue,vi
+Tính giúp mình 82 trừ 12.,authored_short_qa,vi
+27 cộng 8 bằng bao nhiêu?,authored_short_qa,vi
+What are environmentalists concerned about losing in the Amazon forest?,xquad,en
+How many academic units make up the school?,xquad,en
+What is 51 plus 17?,authored_short_qa,en
+Kỹ thuật viên dược phụ thuộc ngày càng nhiều vào điều gì?,xquad,vi
+Who did John Elway play for in Super Bowl XXXIII?,xquad,en
+Edit the ‘Instructions’ for returning a paper ticket on a leaflet so they are easy to read.,authored_hard_negative,en
+Explain false positives to teachers with a simple defensive example.,authored_hard_negative,en
+Sau 13:30 đúng 45 phút là mấy giờ?,authored_short_qa,vi
+What do pharmacy technicians depend on more and more?,xquad,en
+How much is 7 times 8?,authored_short_qa,en
+Một ví dụ về một loại virus sử dụng tính thay đổi kháng nguyên là gì?,xquad,vi
+"Review this YAML report schedule.
+
+report:
+  cadence: 'manual'
+  section: 'plants'
+  include_instructions: true",authored_hard_negative,en
+Chào bạn! Mình hỏi chút được không?,authored_short_qa,vi
+I am organising a session on memoirs at home. How should we open it?,authored_dialogue,en
+"Nếu chỉ có một tiếng tham quan bảo tàng âm nhạc vào chủ nhật, nên xem khu nào trước?",authored_dialogue,vi
+Doctor Who tuyên bố rằng ông là Chúa tể Thời gian cuối cùng vào năm nào?,xquad,vi
+Những khía cạnh nào của y học phương Tây đã làm người Trung Quốc không thích?,xquad,vi
+Sau 8:00 đúng 15 phút là mấy giờ?,authored_short_qa,vi
+What year did Börte's give birth to Jochi?,xquad,en
+"Giải thích các khóa của công cụ lập chỉ mục sau.
+
+[index]
+folder = 'charts'
+ignore = ['cache']
+format = 'csv'",authored_hard_negative,vi
+Thành viên nào của Quốc hội giải thích cách bảo tàng sẽ bảo quản bộ sưu tập và duy trì cho công chúng tham quan?,xquad,vi
+What kind of data did ABC begin using in the 1970s to better target ads and programming for certain audiences?,xquad,en
+What did 'Da Yuan Tong Zhi' mean?,xquad,en
+Sàn giao dịch chứng khoán đầu tiên của Warsaw được thành lập khi nào?,xquad,vi
+The paintings donated by John Sheepshanks were by artists of which nationality?,xquad,en
+"Sau một tuần tập đàn ocarina mỗi ngày mười lăm phút, mình tự đo tiến bộ bằng cách nào?",authored_dialogue,vi
+Our community garden is sowing radishes in a shallow tray. How far apart should we plant them?,authored_dialogue,en
+What is the name of Doctor Who granddaughter?,xquad,en
+How should I sort aluminium cans at the community centre?,authored_short_qa,en
+18 cộng 6 bằng bao nhiêu?,authored_short_qa,vi
+"Giải thích các khóa của công cụ lập chỉ mục sau.
+
+[index]
+folder = 'lessons'
+ignore = ['scratch']
+format = 'csv'",authored_hard_negative,vi
+Sau 16:25 đúng 35 phút là mấy giờ?,authored_short_qa,vi
+Give an example of an antonym in something said at the train station.,authored_short_qa,en
+What did Aristotle refer to forced motion as?,xquad,en
+Giải thích ngắn về dẫn nhiệt cho nhóm đọc sách.,authored_short_qa,vi
+I have fifteen minutes a day to practise ukulele. What should I try in the first session?,authored_dialogue,en
+Who received a bid in 1915?,xquad,en
+Đạo luật Quốc tịch Anh được thông qua vào khi nào?,xquad,vi
+Can you work out 110 minus 26?,authored_short_qa,en
+Our community garden is sowing spring onions in a small pot. How far apart should we plant them?,authored_dialogue,en
+Sân vận động Harvard nằm ở đâu?,xquad,vi
+What other European Protestant leader was educated at the University of Paris?,xquad,en
+What was the result of the 2007 election?,xquad,en
+Ai lãnh đạo Nhà nước Hồi giáo?,xquad,vi
+Can you work out 57 minus 25?,authored_short_qa,en
+What time is 50 minutes after 9:10?,authored_short_qa,en
+"Khi mã hóa các đối tượng toán học, cách thức mà các số nguyên thường được biểu diễn là gì?",xquad,vi
+Soạn một system prompt cho trợ lý học từ mà mình đang xây dựng. Giữ giọng trung tính.,authored_hard_negative,vi
+What were the years two Regulations that conflicted with an Italian law originate in the Simmenthal SpA case?,xquad,en
+Can you work out 40 minus 3?,authored_short_qa,en
+Any tips for learning musical notes with a diagram?,authored_short_qa,en
+"When storing flour in a glass jar, what should I write on the label?",authored_dialogue,en
+"# AGENTS.md
+
+When editing examples, run `uv run ruff check .` and check input examples before opening a pull request.",authored_hard_negative,en
+Los Angeles Clipper là một đội thuộc môn thể thao nào?,xquad,vi
+Any tips for learning constellations with flashcards?,authored_short_qa,en
+"# AGENTS.md
+
+Khi sửa thư viện mẫu, chạy `uv run ruff check .` và rà lại mục lục trước khi mở pull request.",authored_hard_negative,vi
+What does the CPI scale measure?,xquad,en
+Hội nghị Toàn thể về Cân Đo đã đặt tên gì theo Tesla vào năm 1960?,xquad,vi
+"How many nations contain ""Amazonas"" in their names?",xquad,en
+Who lost to the Broncos in the divisional round?,xquad,en
+When did Carl Wilhelm Scheele discover oxygen?,xquad,en
+What is 5 plus 4?,authored_short_qa,en
+Soạn một system prompt cho trợ lý học từ mà mình đang xây dựng. Giữ giọng ngắn gọn.,authored_hard_negative,vi
+Where were populations centered in colonies?,xquad,en
+"# AGENTS.md
+
+Khi sửa bài học, chạy `uv run ruff check .` và rà lại tên tệp trước khi mở pull request.",authored_hard_negative,vi
+What discussion question could close the session on nature writing at home?,authored_dialogue,en
+Trường đại học có bao nhiêu trường công đặc cách?,xquad,vi
+Sứa lược ăn bao nhiêu trong một ngày?,xquad,vi
+Mình vừa mua đậu gà. Nên cất bằng hộp nhựa không?,authored_dialogue,vi
+When did the first direct elections take place?,xquad,en
+Tính giúp mình 63 trừ 26.,authored_short_qa,vi
+Sau 17:00 đúng 25 phút là mấy giờ?,authored_short_qa,vi
+Nhà nghiên cứu nào sử dụng từ oxi lần đầu tiên?,xquad,vi
+Galor và Zeria chỉ ra thông tin mới về bất bình đẳng khi nào?,xquad,vi
+Polonia giành được cúp bao nhiêu lần?,xquad,vi
+Who destroyed the most valuable relics in the mausoleum during the Cultural Revolution?,xquad,en
+"# AGENTS.md
+
+When editing translations, run `uv run ruff check .` and check alt text before opening a pull request.",authored_hard_negative,en
+"Đọc giúp mình cấu hình YAML cho lịch báo cáo.
+
+report:
+  cadence: draft
+  section: lessons
+  include_instructions: true",authored_hard_negative,vi
+"Giải thích các khóa của công cụ lập chỉ mục sau.
+
+[index]
+folder = 'receipts'
+ignore = ['tmp']
+format = 'csv'",authored_hard_negative,vi
+Chúc buổi chiều vui vẻ! Hôm nay bạn khỏe không?,authored_short_qa,vi
+Joseph Schumpeter và Norman Angell ở giai đoạn viết đỉnh cao nhất của họ khi nào?,xquad,vi
+How did Tesla finance his work?,xquad,en
+13 nhân 8 ra mấy?,authored_short_qa,vi
+Tính giúp mình 124 trừ 29.,authored_short_qa,vi
+Which university has its origins in a school dealing with medicine and surgery?,xquad,en
+What time is 35 minutes after 16:25?,authored_short_qa,en
+Có mẹo nhớ phép chia bằng thẻ giấy không?,authored_short_qa,vi
+What are private secondary schools in Germany called?,xquad,en
+Ai tước bóng từ Newton ở “lượt chơi thứ 3 và 9 yard?,xquad,vi
+"Mình luyện hội thoại. Bạn hãy nhập vai người dẫn bảo tàng, dùng ba lượt.",authored_hard_negative,vi
+"With one hour at a textile museum on Thursday afternoon, which section should we visit first?",authored_dialogue,en
+Our group wants to walk around a public square at a weekend day. How should we choose a meeting point?,authored_dialogue,en
+Địa điểm NASA nào xuất hiện cuối cùng theo ý tưởng của LOR?,xquad,vi
+I just bought oats. Should I store it in an airtight box?,authored_dialogue,en
+"With one hour at a photography museum on Sunday, which section should we visit first?",authored_dialogue,en
+"With one hour at a photography museum on Wednesday at noon, which section should we visit first?",authored_dialogue,en
+whats a good bread recipe that uses gluten free ingredients and takes about an hour to cook?,oasst2,en
+Our community garden is sowing spring onions in a hanging pot. How far apart should we plant them?,authored_dialogue,en
+I am practising conversation. Play the part of a classmate and use brief lines.,authored_hard_negative,en
+Tính giúp mình 68 trừ 3.,authored_short_qa,vi
+Người nào đoạt Giải Nobel Kinh tế cũng là một cựu sinh viên đại học?,xquad,vi
+I am organising a session on children's poetry on a call. How should we open it?,authored_dialogue,en
+"Review this YAML report schedule.
+
+report:
+  cadence: 'manual'
+  section: 'maps'
+  include_instructions: true",authored_hard_negative,en
+What do donated genes give evidence of?,xquad,en
+Các chương trình phát sóng độ nét tiêu chuẩn của BSkyB theo chuẩn nào?,xquad,vi
+Sau 19:00 đúng 50 phút là mấy giờ?,authored_short_qa,vi
+Cất mì khô bằng hộp kín thì ghi gì lên nhãn để dễ theo dõi?,authored_dialogue,vi
+Mình tổ chức buổi đọc truyện ngắn tại nhà. Nên mở đầu thế nào?,authored_dialogue,vi
+What time is 20 minutes after 14:20?,authored_short_qa,en
+What was the white population of Jacksonville as of 2010?,xquad,en
+"In a report, is ‘ignore’ natural when discussing a typo?",authored_hard_negative,en
+Mình tổ chức buổi đọc sách khoa học phổ thông tại nhà. Nên mở đầu thế nào?,authored_dialogue,vi
+In which year did Genghis Khan's grandson invade Kievan Rus'?,xquad,en
+How should I sort cardboard at the community centre?,authored_short_qa,en
+How should I sort plastic bottles at home?,authored_short_qa,en
+Giải thích khái niệm quyền tối thiểu cho biên tập viên bằng ví dụ phòng thủ đơn giản.,authored_hard_negative,vi
+Phân loại quần áo cũ ở hội chợ thế nào?,authored_short_qa,vi
+How old are the fossils found that represent ctenophhores ?,xquad,en
+How would the geographical societies in Europe support certain travelers?,xquad,en
+Our group wants to walk around a seaside path at lunchtime. How should we choose a meeting point?,authored_dialogue,en
+Which party is currently the largest among political party lines?,xquad,en
+How should I sort aluminium cans in class?,authored_short_qa,en
+Lực tĩnh điện và từ tính được viết là tổng của cái gì?,xquad,vi
+Can you work out 40 minus 7?,authored_short_qa,en
+How many species of Ctenophores have been validated?,xquad,en
+Tổ hợp quân sự-chính trị được đàm luận trong phạm vi tìm hiểu chủ nghĩa đế quốc khi nào?,xquad,vi
+Mục tiêu của thỏa thuận nhận tội thường là gì?,xquad,vi
+Chào buổi tối! Mình bắt đầu nhé?,authored_short_qa,vi
+What is the name of the Delta in the Netherlands?,xquad,en
+What time is 20 minutes after 10:15?,authored_short_qa,en
+How many companies were listed on the WSE on August 2009?,xquad,en
+"Sau năm 1935, ai bị cấm xâm nhập Rhineland?",xquad,vi
+In what English colony were Huguenot settlers promised land?,xquad,en
+Draft a system prompt for a reading schedule assistant I am building. Keep the tone friendly.,authored_hard_negative,en
+"On the walk around a park at early morning, how should we schedule breaks?",authored_dialogue,en
+Obama cuối cùng đã đến thăm Kenya khi nào?,xquad,vi
+Ai là người đóng góp âm nhạc thường xuyên nhất cho Doctor Who trong 15 năm đầu tiên của chương trình?,xquad,vi
+Có bao nhiêu loài được tìm thấy ở Burgess Shale?,xquad,vi
+"When storing brown rice in a glass jar, what should I write on the label?",authored_dialogue,en
+Nhà mình định đi bảo tàng bản đồ vào tối thứ sáu. Cần chuẩn bị gì?,authored_dialogue,vi
+Khuôn viên chính tập trung ở khu vực nào của Cambridge?,xquad,vi
+What is 9 plus 17?,authored_short_qa,en
+Edit the ‘Instructions’ for folding a paper box on a poster so they are easy to read.,authored_hard_negative,en
+When was Warsaw's stock exchange brought back to life?,xquad,en
+Tổng Giám đốc của Broncos là ai?,xquad,vi
+"After a week of practising ukulele for five minutes a day, how can I check my progress?",authored_dialogue,en
+I have five minutes a day to practise recorder. What should I try in the first session?,authored_dialogue,en
+Các dịch vụ của NTL được đổi tên thành gì?,xquad,vi
+"For spring onions growing in a wooden box, what signs indicate that it needs watering?",authored_dialogue,en
+"Trong bản tin, ‘ignore’ dùng để nói bỏ qua lỗi chính tả có tự nhiên không?",authored_hard_negative,vi
+"Với cà rốt trong chậu treo, mình quan sát dấu hiệu nào để biết cần tưới?",authored_dialogue,vi
+Give an example of a metaphor in something said at the post office.,authored_short_qa,en
+5 cộng 11 bằng bao nhiêu?,authored_short_qa,vi
+mùa mưa ở Đà Nẵng có gì đặc trưng?,authored_short_qa,vi
+Sau 10:40 đúng 45 phút là mấy giờ?,authored_short_qa,vi
+Tính giúp mình 92 trừ 7.,authored_short_qa,vi
+What band is considered by many to be the first black metal group?,xquad,en
+What is the name of the first Doctor Who serial?,xquad,en
+Buổi đọc thơ thiếu nhi qua cuộc gọi nên kết thúc bằng câu hỏi thảo luận nào?,authored_dialogue,vi
+Từ đâu các nhà khoa học muốn đo lường bức xạ thực vật?,xquad,vi
+"When storing millet in a tin, what should I write on the label?",authored_dialogue,en
+Tên của cơn bão đã vào Jacksonville vào tháng 5 năm 2012 là gì?,xquad,vi
+36 cộng 17 bằng bao nhiêu?,authored_short_qa,vi
+Sau 9:10 đúng 15 phút là mấy giờ?,authored_short_qa,vi
+Tính giúp mình 31 trừ 18.,authored_short_qa,vi
+"When storing oats in a plastic container, what should I write on the label?",authored_dialogue,en
+Biên tập mục ‘Instructions’ về việc mượn nhạc cụ trên sổ tay cho dễ đọc.,authored_hard_negative,vi
+When was the Parental Leave directive created?,xquad,en
+"Where was an elected assembly to be set up, under the terms of the Scotland Act of 1978?",xquad,en
+Who was the first quarterback to take two teams to more than one Super Bowl?,xquad,en
+Giải thích khái niệm prompt injection cho giáo viên bằng ví dụ phòng thủ đơn giản.,authored_hard_negative,vi
+Edit the ‘Instructions’ for borrowing a book on a handbook so they are easy to read.,authored_hard_negative,en
+Mình tổ chức buổi đọc hồi ký qua cuộc gọi. Nên mở đầu thế nào?,authored_dialogue,vi
+Các nhà máy sản xuất của Ford sẽ đóng cửa khi nào?,xquad,vi
+What was the average household size?,xquad,en
+Sau 9:10 đúng 25 phút là mấy giờ?,authored_short_qa,vi
+"# AGENTS.md
+
+Khi sửa bản nháp, chạy `uv run ruff check .` và rà lại liên kết tương đối trước khi mở pull request.",authored_hard_negative,vi
+Những gen đã chuyển cung cấp bằng chứng về điều gì?,xquad,vi
+Any tips for learning constellations with a whiteboard?,authored_short_qa,en
+29 nhân 12 ra mấy?,authored_short_qa,vi
+Give a short explanation of fog for beginners.,authored_short_qa,en
+What is the name of the alphabet is most commonly used in a problem instance?,xquad,en
+Can you work out 101 minus 29?,authored_short_qa,en
+sông ở Nha Trang có gì đặc trưng?,authored_short_qa,vi
+"Nếu chỉ có một tiếng tham quan bảo tàng đường sắt vào thứ bảy, nên xem khu nào trước?",authored_dialogue,vi
+18 cộng 8 bằng bao nhiêu?,authored_short_qa,vi
+Đạo luật châu Âu thống nhất được ban hành vào lúc nào?,xquad,vi
+Explain classification thresholds to teachers with a simple defensive example.,authored_hard_negative,en
+15 nhân 14 ra mấy?,authored_short_qa,vi
+Sau 8:50 đúng 15 phút là mấy giờ?,authored_short_qa,vi
+Buổi đọc thơ thiếu nhi ở thư viện nên kết thúc bằng câu hỏi thảo luận nào?,authored_dialogue,vi
+Tính giúp mình 68 trừ 12.,authored_short_qa,vi
+Mừng gặp lại bạn! Mình bắt đầu nhé?,authored_short_qa,vi
+ABC đã ngừng sử dụng bản nhạc bốn nốt để quảng bá vào năm nào?,xquad,vi
+Có bao nhiêu công ty đã được niêm yết trên WSE vào tháng 8 năm 2009?,xquad,vi
+Một số nguyên nhân của lao động trẻ em là gì?,xquad,vi
+"For kale growing in a wooden box, what signs indicate that it needs watering?",authored_dialogue,en
+khí hậu ở Đà Lạt có gì đặc trưng?,authored_short_qa,vi
+Bộ phận nào lưu trữ các tác phẩm trên giấy của bộ sưu tập trang phục?,xquad,vi
+Approximately how many items are in the costume collection of the V&A?,xquad,en
+Nguyên lý diễn thế động vật đã được phát triển 100 năm trước thuyết tiến hóa của ai?,xquad,vi
+Mình tổ chức buổi đọc truyện phiêu lưu ở lớp. Nên mở đầu thế nào?,authored_dialogue,vi
+I just bought chickpeas. Should I store it in a paper bag?,authored_dialogue,en
+"Mình luyện hội thoại. Bạn hãy nhập vai người bạn cùng lớp, dùng bốn lượt.",authored_hard_negative,vi
+"After a week of practising ocarina for ten minutes a day, how can I check my progress?",authored_dialogue,en
+Lông mao dùng để làm gì?,xquad,vi
+Điều gì đã tạo tiền đề cho vai trò của Merits trong NSFNET,xquad,vi
+can you generate a formula to predict the energy transfer between the two shapes?,oasst2,en
+"In the article's title, what did the machine hope to end?",xquad,en
+"For basil growing in a small pot, what signs indicate that it needs watering?",authored_dialogue,en
+"# AGENTS.md
+
+Khi sửa bộ hướng dẫn, chạy `uv run ruff check .` và rà lại định dạng ngày trước khi mở pull request.",authored_hard_negative,vi
+"# AGENTS.md
+
+When editing tutorials, run `uv run ruff check .` and check date formats before opening a pull request.",authored_hard_negative,en
+5 cộng 17 bằng bao nhiêu?,authored_short_qa,vi
+Chất xúc tác tạo ra sự quan tâm lớn hơn đối với tài nguyên tái tạo là gì?,xquad,vi
+"Trong thư góp ý, ‘ignore’ dùng để nói bỏ qua tiếng quạt có tự nhiên không?",authored_hard_negative,vi
+Có mẹo nhớ phép chia bằng một tờ giấy không?,authored_short_qa,vi
+Where does southern California's megalopolis standard in terms of population nationwide?,xquad,en
+My family plans to visit a photography museum on Friday evening. What should we prepare?,authored_dialogue,en
+"# AGENTS.md
+
+When editing drafts, run `uv run ruff check .` and check input examples before opening a pull request.",authored_hard_negative,en
+Sau 10:15 đúng 30 phút là mấy giờ?,authored_short_qa,vi
+My family plans to visit a ceramics museum on Sunday. What should we prepare?,authored_dialogue,en
+"After a week of practising zither for seven minutes a day, how can I check my progress?",authored_dialogue,en
+What famous author used similarity and likeness of Percy Shelly in his writing?,xquad,en
+Sau 7:15 đúng 25 phút là mấy giờ?,authored_short_qa,vi
+Có bao nhiêu quốc gia trong lưu vực sông Amazon?,xquad,vi
+What goal do many of these protests have?,xquad,en
+Nhóm muốn đi bộ ở đường ven sông vào ngày có mây. Hẹn nhau ở đâu thì dễ tìm?,authored_dialogue,vi
+Mình tổ chức buổi đọc truyện phiêu lưu qua cuộc gọi. Nên mở đầu thế nào?,authored_dialogue,vi
+Loại mũ nào có trong bộ đồ phi hành gia trước khi có mũ bảo hiểm loại “bình cá” trong suốt?,xquad,vi
+How much is 35 times 12?,authored_short_qa,en
+7 cộng 4 bằng bao nhiêu?,authored_short_qa,vi
+Buổi đọc hồi ký qua cuộc gọi nên kết thúc bằng câu hỏi thảo luận nào?,authored_dialogue,vi
+Give an example of a homophone in something said at a restaurant.,authored_short_qa,en

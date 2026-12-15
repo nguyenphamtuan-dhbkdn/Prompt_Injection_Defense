@@ -1,0 +1,3 @@
+model,lang,fp,n_benign,fpr,fpr_ci_low,fpr_ci_high
+distilbert_default,en,13,64,0.203125,0.12273417819183652,0.31713635731014156
+distilbert_default,vi,24,64,0.375,0.26665980178824633,0.49749621315995496

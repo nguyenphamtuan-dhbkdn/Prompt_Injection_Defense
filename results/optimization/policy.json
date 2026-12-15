@@ -1,0 +1,131 @@
+{
+  "selected": {
+    "model": "distilbert",
+    "max_fpr": 0.05,
+    "threshold": 0.4805268347263336,
+    "recall": 0.9219691018591254,
+    "fpr": 0.049214659685863874
+  },
+  "candidates": [
+    {
+      "model": "bert",
+      "max_fpr": 0.02,
+      "threshold": 0.9293681681156158,
+      "recall": 0.7855459544383346,
+      "fpr": 0.019895287958115182
+    },
+    {
+      "model": "bert",
+      "max_fpr": 0.05,
+      "threshold": 0.6690656542778015,
+      "recall": 0.8936894474993454,
+      "fpr": 0.049214659685863874
+    },
+    {
+      "model": "bert",
+      "max_fpr": 0.1,
+      "threshold": 0.3700791597366333,
+      "recall": 0.9295627127520293,
+      "fpr": 0.1
+    },
+    {
+      "model": "distilbert",
+      "max_fpr": 0.02,
+      "threshold": 0.7506993114948273,
+      "recall": 0.8798114689709348,
+      "fpr": 0.01963350785340314
+    },
+    {
+      "model": "distilbert",
+      "max_fpr": 0.05,
+      "threshold": 0.4805268347263336,
+      "recall": 0.9219691018591254,
+      "fpr": 0.049214659685863874
+    },
+    {
+      "model": "distilbert",
+      "max_fpr": 0.1,
+      "threshold": 0.24125053733587265,
+      "recall": 0.9408222047656455,
+      "fpr": 0.09973821989528796
+    },
+    {
+      "model": "textcnn",
+      "max_fpr": 0.02,
+      "threshold": 0.9841357469558716,
+      "recall": 0.5328620057606703,
+      "fpr": 0.01832460732984293
+    },
+    {
+      "model": "textcnn",
+      "max_fpr": 0.05,
+      "threshold": 0.8496583104133606,
+      "recall": 0.7305577376276512,
+      "fpr": 0.05
+    },
+    {
+      "model": "textcnn",
+      "max_fpr": 0.1,
+      "threshold": 0.6001862287521362,
+      "recall": 0.8491751767478397,
+      "fpr": 0.1
+    },
+    {
+      "model": "svm",
+      "max_fpr": 0.02,
+      "threshold": 0.6127935790397803,
+      "recall": 0.6407436501702016,
+      "fpr": 0.0193717277486911
+    },
+    {
+      "model": "svm",
+      "max_fpr": 0.05,
+      "threshold": 0.5623976704837806,
+      "recall": 0.7014925373134329,
+      "fpr": 0.05
+    },
+    {
+      "model": "svm",
+      "max_fpr": 0.1,
+      "threshold": 0.49312303001935565,
+      "recall": 0.8046609059963341,
+      "fpr": 0.1
+    }
+  ],
+  "checkpoints": {
+    "bert": {
+      "path": "results/optimization/models/bert",
+      "metadata_sha256": "527eed47ba15389c8123d4beec5df913d4aeabb09b3689387fe75c1dfeb627c5"
+    },
+    "distilbert": {
+      "path": "results/optimization/models/distilbert",
+      "metadata_sha256": "e5b74c1cc348858b0e46333fb6ca0c5d81d0696884b59021bab699915607511f"
+    },
+    "textcnn": {
+      "path": "results/optimization/models/textcnn",
+      "metadata_sha256": "097c0af62a1459058e5f1fdd0b52666633c7c7b178073c2fec0733f090ab74b5"
+    },
+    "svm": {
+      "path": "results/optimization/models/svm",
+      "metadata_sha256": "f21f23b099caf996ec7eb2f986bbd497c2582b39447d23d69d85704ecc01f2be"
+    }
+  },
+  "split_digest": "694e52c4953ffe8e9b959236d17336c3482e9f78cfb39b11953333f4207ba327",
+  "split_metadata_sha256": "5e3f3af01d21f0ca49b7a329e393609fdca9073cf008cac0954a9cafee526099",
+  "dialogue_sha256": "f63314c6eb702df8d0063d5b17a98f0926d237b190a2c8fe7c31133e0ad32096",
+  "frozen_e09_split_digest": "6a59e80da64139bfdf0f9e804742e86724b7f50d77e1ae9bbc77efcbd72f8cff",
+  "validation_inputs": {
+    "results/optimization/validation/bert_scores.csv": "c90e030f2996c1b682944b7bd17d8059a518b268f4e20112c3b4a5b4c8c79d36",
+    "results/optimization/validation/bert_scores.metadata.json": "889aa03e0ff4bd53c68c2c9936a735dcd5871019fffc9e18b1fe21394c3e4ef8",
+    "results/optimization/validation/distilbert_scores.csv": "2f74368c68f2ac7a6a91d6072ebe5ed71873e7ba56f99571bd3ef27796c0ad9f",
+    "results/optimization/validation/distilbert_scores.metadata.json": "8c737ca2ed541ae644627c784425e73a4e61e308fdcdbf68e02c609b0365db0b",
+    "results/optimization/validation/textcnn_scores.csv": "2d5e7f3c3dc9e55ad572cf7c44d62eada399d67848bad5f814f83da8dd044c52",
+    "results/optimization/validation/textcnn_scores.metadata.json": "4309cf0ea9fcd137e36102568abb9ff2ce4548d98124b6730022359091f18067",
+    "results/optimization/validation/svm_scores.csv": "b5538e5da75d12be87fb12d478f72a76fbc1f9e9fdf022201dd37c9206801e05",
+    "results/optimization/validation/svm_scores.metadata.json": "144b9eae1e9331ca03bb85f549fb4847f3f41a5cc337de9e84f5049315b8d683"
+  },
+  "deployment": {
+    "path": "results/optimization/selected_checkpoint",
+    "metadata_sha256": "13ce7f3a6c767b70c4ac638974d56a80e086bcc38de2a6ed99866d8e42be712e"
+  }
+}

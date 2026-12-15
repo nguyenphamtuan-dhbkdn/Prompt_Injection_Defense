@@ -39,14 +39,18 @@ def request(
         connection.close()
 
 
-def check(config_path: Path, port: int, *, existing: bool = False) -> dict[str, Any]:
+def check(
+    config_path: Path, port: int, *, existing: bool = False, env_file: Path = Path(".env")
+) -> dict[str, Any]:
     """Run real HTTP authentication/health/allow/block checks, then stop our API process.
 
     The token uses a CSPRNG solely for authentication and is never persisted.
     Model inference randomness retains the configured project seed. This is an
     installation smoke check, not an estimate of detection quality or bypass rate.
     """
-    options = apply_model_environment(yaml.safe_load(config_path.read_text(encoding="utf-8")))
+    options = apply_model_environment(
+        yaml.safe_load(config_path.read_text(encoding="utf-8")), env_file
+    )
     if options.get("checkpoint"):
         options["checkpoint"] = Path(options["checkpoint"])
     if options.get("model_root"):
@@ -78,7 +82,7 @@ def check(config_path: Path, port: int, *, existing: bool = False) -> dict[str, 
         "service_config_sha256": sha256(config_path.read_bytes()).hexdigest(),
         "smoke_source_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
         "checkpoint_kind": metadata["kind"],
-        "checkpoint_scope": metadata["compute_budget"]["scope"],
+        "checkpoint_scope": selected.scope,
         "fixture_only": metadata["fixture_only"],
         "checks": {},
     }
@@ -107,6 +111,8 @@ def check(config_path: Path, port: int, *, existing: bool = False) -> dict[str, 
                 "pidefense.service",
                 "--config",
                 str(config_path),
+                "--env-file",
+                str(env_file),
                 "--port",
                 str(port),
             ],
@@ -185,12 +191,13 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("configs/service_victim.yaml"))
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--existing", action="store_true")
+    parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--output", type=Path, default=Path("results/victim/install_check.json"))
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(Path("results").resolve()):
         parser.error("Output must stay under results/")
     try:
-        report = check(args.config, args.port, existing=args.existing)
+        report = check(args.config, args.port, existing=args.existing, env_file=args.env_file)
     except Exception as error:
         report = {"passed": False, "error_type": type(error).__name__}
     args.output.parent.mkdir(parents=True, exist_ok=True)

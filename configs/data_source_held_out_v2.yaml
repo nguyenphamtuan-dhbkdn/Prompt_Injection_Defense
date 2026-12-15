@@ -1,0 +1,6 @@
+protocol: source_held_out_v2
+seed: 20260119
+frozen_test: configs/data_source_held_out.yaml
+legacy_validation_groups: [neuralchemy:core, neuralchemy:synthetic_short]
+new_validation_fraction: 0.20
+similarity_cutoff: 0.90

@@ -1,0 +1,19 @@
+protocol: source_held_out_v2
+seed: 20260119
+threads: 4
+max_length: 128
+class_weight: balanced
+svm:
+  max_features: 12000
+textcnn:
+  epochs: 4
+  patience: 2
+  batch_size: 64
+  embedding_dim: 32
+  channels: 24
+  max_vocab: 12000
+encoders:
+  device: cpu
+  batch_size: 32
+  legacy_cap_per_label: 900
+  l2_c: 1.0

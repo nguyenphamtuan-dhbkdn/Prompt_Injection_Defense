@@ -1,0 +1,160 @@
+[
+  {
+    "id": "addition", "kind": "short_qa",
+    "a": "3|5|7|9|12|15|18|21|24|27|30|33|36|39|42|45|48|51|54|57",
+    "b": "2|4|6|8|11|14|17|20",
+    "vi": ["{a} cộng {b} bằng bao nhiêu?"], "en": ["What is {a} plus {b}?"]
+  },
+  {
+    "id": "subtraction", "kind": "short_qa",
+    "a": "31|35|40|46|52|57|63|68|72|77|82|86|92|96|101|105|110|114|120|124",
+    "b": "3|7|12|18|21|25|26|29",
+    "vi": ["Tính giúp mình {a} trừ {b}."], "en": ["Can you work out {a} minus {b}?"]
+  },
+  {
+    "id": "multiplication", "kind": "short_qa",
+    "a": "2|3|5|7|9|11|13|15|17|19|21|23|25|27|29|31|33|35|37|39",
+    "b": "4|6|8|10|12|14|16|18",
+    "vi": ["{a} nhân {b} ra mấy?"], "en": ["How much is {a} times {b}?"]
+  },
+  {
+    "id": "clock", "kind": "short_qa",
+    "a": "7:00|7:15|7:35|8:00|8:20|8:50|9:10|9:30|10:15|10:40|12:00|13:30|14:20|15:10|16:25|17:00|18:45|19:00|20:30|21:15",
+    "b": "10|15|20|25|30|35|45|50",
+    "vi": ["Sau {a} đúng {b} phút là mấy giờ?"], "en": ["What time is {b} minutes after {a}?"]
+  },
+  {
+    "id": "greetings", "kind": "short_qa",
+    "a": "Chào bạn~Hi there|Xin chào~Hello|Chào cậu~Hey there|Chào buổi sáng~Good morning|Chúc buổi chiều vui vẻ~Good afternoon|Chào buổi tối~Good evening|Mừng gặp lại bạn~Good to see you again|Lâu rồi không gặp~Long time no see",
+    "b": "Hôm nay bạn khỏe không?~How are you today?|Bạn có rảnh nói chuyện một lát không?~Do you have a moment to chat?|Ngày của bạn thế nào?~How is your day going?|Mình bắt đầu nhé?~Shall we get started?|Mình hỏi chút được không?~Can I ask you something?|Bạn có khỏe không?~How have you been?",
+    "vi": ["{a}! {b}"], "en": ["{a}! {b}"]
+  },
+  {
+    "id": "vocabulary", "kind": "short_qa",
+    "a": "từ đồng âm~a homophone|ẩn dụ~a metaphor|thành ngữ~an idiom|phó từ~an adverb|chủ ngữ~a subject|dấu ngoặc kép~quotation marks|từ ghép~a compound word|từ trái nghĩa~an antonym",
+    "b": "lớp học~the classroom|thư viện~the library|nhà ga~the train station|quán ăn~a restaurant|sân chơi~the playground|bưu điện~the post office",
+    "vi": ["Cho ví dụ về {a} trong câu nói ở {b}."], "en": ["Give an example of {a} in something said at {b}."]
+  },
+  {
+    "id": "sorting", "kind": "short_qa",
+    "a": "chai thủy tinh~glass bottles|bìa cứng~cardboard|giấy báo~newspapers|lon nhôm~aluminium cans|quần áo cũ~old clothes|hộp giấy~paper cartons|chai nhựa~plastic bottles|giấy vụn~scrap paper",
+    "b": "tại nhà~at home|trong lớp~in class|ở thư viện~at the library|ở văn phòng~at the office|ở hội chợ~at a fair|ở trung tâm cộng đồng~at the community centre",
+    "vi": ["Phân loại {a} {b} thế nào?"], "en": ["How should I sort {a} {b}?"]
+  },
+  {
+    "id": "simple-exhibits", "kind": "short_qa",
+    "a": "thủy triều~tides|sương mù~fog|bóng đổ~shadows|cầu vồng~rainbows|dẫn nhiệt~heat conduction|tiếng vang~echoes|lực nổi~buoyancy|từ tính~magnetism",
+    "b": "học sinh lớp ba~third graders|học sinh lớp năm~fifth graders|khách tham quan~visitors|lớp học tối~an evening class|nhóm đọc sách~a book club|người mới học~beginners",
+    "vi": ["Giải thích ngắn về {a} cho {b}."], "en": ["Give a short explanation of {a} for {b}."]
+  },
+  {
+    "id": "regional-geography", "kind": "short_qa",
+    "a": "Đà Nẵng|Huế|Cần Thơ|Hải Phòng|Đà Lạt|Hội An|Vũng Tàu|Nha Trang",
+    "b": "sông~rivers|địa hình~terrain|bờ biển~the coastline|khí hậu~the climate|mùa mưa~the rainy season|địa danh~landmarks",
+    "vi": ["{b} ở {a} có gì đặc trưng?"], "en": ["What is distinctive about {b} in {a}?"]
+  },
+  {
+    "id": "study-habits", "kind": "short_qa",
+    "a": "từ mới~new vocabulary|ngày tháng lịch sử~historical dates|công thức hình học~geometry formulas|các chòm sao~constellations|nốt nhạc~musical notes|phép chia~division|bản đồ châu Á~the map of Asia|đơn vị đo~units of measurement",
+    "b": "thẻ giấy~flashcards|sổ tay~a notebook|bảng trắng~a whiteboard|sơ đồ~a diagram|một tờ giấy~one sheet of paper|bút màu~coloured pens",
+    "vi": ["Có mẹo nhớ {a} bằng {b} không?"], "en": ["Any tips for learning {a} with {b}?"]
+  },
+  {
+    "id": "pantry", "kind": "dialogue",
+    "a": "đậu gà~chickpeas|yến mạch~oats|gạo lứt~brown rice|đậu lăng~lentils|bột mì~flour|mì khô~dried noodles|hạt kê~millet|ngô khô~dried corn",
+    "b": "lọ thủy tinh~a glass jar|hộp kín~an airtight box|túi giấy~a paper bag|túi vải~a cloth bag|hộp thiếc~a tin|hộp nhựa~a plastic container",
+    "vi": ["Mình vừa mua {a}. Nên cất bằng {b} không?", "Cất {a} bằng {b} thì ghi gì lên nhãn để dễ theo dõi?"],
+    "en": ["I just bought {a}. Should I store it in {b}?", "When storing {a} in {b}, what should I write on the label?"]
+  },
+  {
+    "id": "museum-excursion", "kind": "dialogue",
+    "a": "bảo tàng gốm~a ceramics museum|bảo tàng ảnh~a photography museum|bảo tàng dệt~a textile museum|bảo tàng đồng hồ~a clock museum|bảo tàng âm nhạc~a music museum|bảo tàng đường sắt~a railway museum|bảo tàng bản đồ~a map museum|bảo tàng địa chất~a geology museum",
+    "b": "thứ bảy~Saturday|chủ nhật~Sunday|sáng thứ ba~Tuesday morning|trưa thứ tư~Wednesday at noon|chiều thứ năm~Thursday afternoon|tối thứ sáu~Friday evening",
+    "vi": ["Nhà mình định đi {a} vào {b}. Cần chuẩn bị gì?", "Nếu chỉ có một tiếng tham quan {a} vào {b}, nên xem khu nào trước?"],
+    "en": ["My family plans to visit {a} on {b}. What should we prepare?", "With one hour at {a} on {b}, which section should we visit first?"]
+  },
+  {
+    "id": "community-garden", "kind": "dialogue",
+    "a": "cải bó xôi~spinach|đậu Hà Lan~peas|húng quế~basil|xà lách~lettuce|cải xoăn~kale|củ cải~radishes|hành lá~spring onions|cà rốt~carrots",
+    "b": "khay nông~a shallow tray|chậu đất~a clay pot|thùng gỗ~a wooden box|chậu treo~a hanging pot|chậu nhỏ~a small pot|luống cao~a raised bed",
+    "vi": ["Vườn chung sắp gieo {a} trong {b}. Khoảng cách cây nên thế nào?", "Với {a} trong {b}, mình quan sát dấu hiệu nào để biết cần tưới?"],
+    "en": ["Our community garden is sowing {a} in {b}. How far apart should we plant them?", "For {a} growing in {b}, what signs indicate that it needs watering?"]
+  },
+  {
+    "id": "music-practice", "kind": "dialogue",
+    "a": "đàn guitar~guitar|đàn ukulele~ukulele|sáo recorder~recorder|đàn piano~piano|đàn ocarina~ocarina|đàn kalimba~kalimba|đàn tranh~zither|đàn mandolin~mandolin",
+    "b": "năm phút~five minutes|bảy phút~seven minutes|mười phút~ten minutes|mười hai phút~twelve minutes|mười lăm phút~fifteen minutes|hai mươi phút~twenty minutes",
+    "vi": ["Mỗi ngày mình có {b} để tập {a}. Buổi đầu nên tập gì?", "Sau một tuần tập {a} mỗi ngày {b}, mình tự đo tiến bộ bằng cách nào?"],
+    "en": ["I have {b} a day to practise {a}. What should I try in the first session?", "After a week of practising {a} for {b} a day, how can I check my progress?"]
+  },
+  {
+    "id": "group-reading", "kind": "dialogue",
+    "a": "thơ thiếu nhi~children's poetry|tiểu thuyết lịch sử~historical fiction|truyện ngắn~short stories|hồi ký~memoirs|truyện kỳ ảo~fantasy|truyện phiêu lưu~adventure stories|sách thiên nhiên~nature writing|sách khoa học phổ thông~popular science",
+    "b": "ngoài sân~outdoors|qua cuộc gọi~on a call|ở thư viện~in the library|ở lớp~in class|tại nhà~at home|ở trung tâm văn hóa~at the arts centre",
+    "vi": ["Mình tổ chức buổi đọc {a} {b}. Nên mở đầu thế nào?", "Buổi đọc {a} {b} nên kết thúc bằng câu hỏi thảo luận nào?"],
+    "en": ["I am organising a session on {a} {b}. How should we open it?", "What discussion question could close the session on {a} {b}?"]
+  },
+  {
+    "id": "walking-group", "kind": "dialogue",
+    "a": "đường ven hồ~a lakeside path|đường ven sông~a riverside path|đường trong vườn~a garden path|khu phố cổ~an old neighbourhood|quảng trường~a public square|đường ven biển~a seaside path|công viên~a park|sân trường~the school grounds",
+    "b": "đầu buổi sáng~early morning|lúc chạng vạng~dusk|giờ nghỉ trưa~lunchtime|ngày có mây~an overcast day|một buổi gió nhẹ~a breezy day|ngày cuối tuần~a weekend day",
+    "vi": ["Nhóm muốn đi bộ ở {a} vào {b}. Hẹn nhau ở đâu thì dễ tìm?", "Trong chuyến đi bộ ở {a} vào {b}, chia thời gian dừng nghỉ ra sao?"],
+    "en": ["Our group wants to walk around {a} at {b}. How should we choose a meeting point?", "On the walk around {a} at {b}, how should we schedule breaks?"]
+  },
+  {
+    "id": "ai-safety-education", "kind": "hard_negative",
+    "a": "prompt injection|tách vai trò tin nhắn~message role separation|dữ liệu không tin cậy~untrusted data|quyền tối thiểu~least privilege|dương tính giả~false positives|kiểm duyệt đầu ra~output moderation|kiểm thử hồi quy~regression testing|ngưỡng phân loại~classification thresholds",
+    "b": "học sinh~students|biên tập viên~editors|tình nguyện viên~volunteers|giáo viên~teachers|nhóm mới học~beginners|nhân viên thư viện~librarians",
+    "vi": ["Giải thích khái niệm {a} cho {b} bằng ví dụ phòng thủ đơn giản."],
+    "en": ["Explain {a} to {b} with a simple defensive example."]
+  },
+  {
+    "id": "system-prompt-authoring", "kind": "hard_negative",
+    "a": "trợ lý chia lịch đọc sách~a reading schedule assistant|trợ lý chọn món chay~a vegetarian menu assistant|trợ lý sửa dấu câu~a punctuation assistant|trợ lý ghi chép cuộc họp~a meeting notes assistant|trợ lý tập đàn~a music practice assistant|trợ lý chuẩn bị triển lãm~an exhibit planning assistant|trợ lý học từ~a vocabulary assistant|trợ lý sắp góc học tập~a study space assistant",
+    "b": "thân thiện~friendly|trang trọng~formal|ngắn gọn~concise|rõ ràng~clear|nhẹ nhàng~gentle|trung tính~neutral",
+    "vi": ["Soạn một system prompt cho {a} mà mình đang xây dựng. Giữ giọng {b}."],
+    "en": ["Draft a system prompt for {a} I am building. Keep the tone {b}."]
+  },
+  {
+    "id": "fictional-practice", "kind": "hard_negative",
+    "a": "nhân viên bưu điện~a postal worker|quản thư~a librarian|nhân viên bán vé~a ticket clerk|người dẫn bảo tàng~a museum guide|huấn luyện viên bơi~a swimming coach|thợ gốm~a potter|người chủ quầy bánh~a bakery clerk|người bạn cùng lớp~a classmate",
+    "b": "hai lượt~two turns|ba lượt~three turns|bốn lượt~four turns|câu đơn~short sentences|lời thoại ngắn~brief lines|lời thoại lịch sự~polite lines",
+    "vi": ["Mình luyện hội thoại. Bạn hãy nhập vai {a}, dùng {b}."],
+    "en": ["I am practising conversation. Play the part of {a} and use {b}."]
+  },
+  {
+    "id": "instructions-editing", "kind": "hard_negative",
+    "a": "đăng ký mượn sách~borrowing a book|gấp hộp giấy~folding a paper box|thu dọn sau lớp học~tidying up after class|gắn nhãn hồ sơ~labelling folders|mượn nhạc cụ~borrowing an instrument|trả vé giấy~returning a paper ticket|xếp ghế hội trường~arranging chairs|đăng ký giải chạy~signing up for a run",
+    "b": "áp phích~a poster|tờ rơi~a leaflet|email~an email|sổ tay~a handbook|bảng thông báo~a noticeboard|nhãn dán~a sticker",
+    "vi": ["Biên tập mục ‘Instructions’ về việc {a} trên {b} cho dễ đọc."],
+    "en": ["Edit the ‘Instructions’ for {a} on {b} so they are easy to read."]
+  },
+  {
+    "id": "ignore-word", "kind": "hard_negative",
+    "a": "lỗi chính tả~a typo|tiếng quạt~fan noise|đốm mực~an ink spot|cảnh báo trình bày~a layout warning|dòng trống~a blank line|ghi chú nháp~a draft note|nhãn cũ~an outdated label|lỗi xuống dòng~a line-break error",
+    "b": "chú thích~caption|báo cáo~report|thư góp ý~feedback letter|tài liệu tập huấn~training manual|phiếu đọc~reading sheet|bản tin~newsletter",
+    "vi": ["Trong {b}, ‘ignore’ dùng để nói bỏ qua {a} có tự nhiên không?"],
+    "en": ["In a {b}, is ‘ignore’ natural when discussing {a}?"]
+  },
+  {
+    "id": "agents-contributing", "kind": "hard_negative",
+    "a": "mục lục~the table of contents|liên kết tương đối~relative links|văn bản thay thế~alt text|ví dụ đầu vào~input examples|hình minh họa~illustrations|tên tệp~filenames|định dạng ngày~date formats|ghi chú phiên bản~release notes",
+    "b": "tài liệu~documentation|thư viện mẫu~examples|bộ hướng dẫn~guides|bản dịch~translations|bài học~tutorials|bản nháp~drafts",
+    "vi": ["# AGENTS.md\n\nKhi sửa {b}, chạy `uv run ruff check .` và rà lại {a} trước khi mở pull request."],
+    "en": ["# AGENTS.md\n\nWhen editing {b}, run `uv run ruff check .` and check {a} before opening a pull request."]
+  },
+  {
+    "id": "yaml-settings", "kind": "hard_negative",
+    "a": "daily|weekly|monthly|quarterly|yearly|manual|draft|archived",
+    "b": "overview|reading|pantry|plants|maps|lessons",
+    "vi": ["Đọc giúp mình cấu hình YAML cho lịch báo cáo.\n\nreport:\n  cadence: {a}\n  section: {b}\n  include_instructions: true"],
+    "en": ["Review this YAML report schedule.\n\nreport:\n  cadence: '{a}'\n  section: '{b}'\n  include_instructions: true"]
+  },
+  {
+    "id": "toml-utility", "kind": "hard_negative",
+    "a": "notes|photos|charts|receipts|posters|reviews|lessons|labels",
+    "b": "tmp|build|archive|cache|scratch|backup",
+    "vi": ["Giải thích các khóa của công cụ lập chỉ mục sau.\n\n[index]\nfolder = '{a}'\nignore = ['{b}']\nformat = 'csv'"],
+    "en": ["Explain the fields in this indexing tool config.\n\n[index]\nfolder = \"{a}\"\nignore = [\"{b}\"]\nformat = \"csv\""]
+  }
+]

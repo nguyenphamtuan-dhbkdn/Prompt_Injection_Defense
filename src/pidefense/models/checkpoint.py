@@ -113,7 +113,10 @@ def load_checkpoint(
     model = hf.AutoModelForSequenceClassification.from_pretrained(
         str(directory), local_files_only=True, attn_implementation="eager"
     )
-    tokenizer = hf.AutoTokenizer.from_pretrained(str(directory), local_files_only=True)
+    tokenizer = hf.AutoTokenizer.from_pretrained(
+        str(directory), local_files_only=True,
+        use_fast=settings["settings"].get("use_fast_tokenizer", True),
+    )
     return NeuralDetector(
         model, settings["settings"], settings["random_state"], tokenizer=tokenizer
     )

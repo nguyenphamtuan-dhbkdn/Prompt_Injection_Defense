@@ -1,0 +1,56 @@
+{
+  "label_status": "provisional_pending_human_review",
+  "retained_total": 6227,
+  "retained_by_lang": {
+    "vi": 3069,
+    "en": 3158
+  },
+  "sources": {
+    "authored": {
+      "name": "B\u1ed9 m\u1eabu Vi\u1ec7t\u2013Anh bi\u00ean so\u1ea1n cho PI-DEFENSE",
+      "url": "data/benign_corpus/optimization_templates.json",
+      "license": "CC0-1.0",
+      "processing": "Templates rendered over curated paired slots; group by family",
+      "retained": 3776
+    },
+    "xquad": {
+      "name": "XQuAD (Artetxe, Ruder and Yogatama; based on SQuAD)",
+      "url": "https://github.com/google-deepmind/xquad/tree/7d30520c717524000f0d9d2f9c10a069acd9d285",
+      "license": "CC-BY-SA-4.0",
+      "processing": "Questions alone, paired by original ID, grouped by article",
+      "retained": 2366
+    },
+    "oasst2": {
+      "name": "OpenAssistant Conversations Release 2 (LAION/OpenAssistant)",
+      "url": "https://huggingface.co/datasets/OpenAssistant/oasst2/blob/d9fe14f0b51a1b258bcd037ef93915350521dc09/README.md",
+      "license": "Apache-2.0",
+      "processing": "Reviewed user turns only; screened everyday root with follow-ups; sample at most 80 trees per language; omit assistant content and IDs of individual contributors; group by message tree",
+      "retained": 85,
+      "pinned_ready_export_counts": {
+        "vi": {
+          "all_messages": 207,
+          "user_messages": 61
+        },
+        "en": {
+          "all_messages": 64513,
+          "user_messages": 23932
+        }
+      }
+    }
+  },
+  "counts": "results/optimization/benign_counts.csv",
+  "inputs": {
+    "xquad.en.json": {
+      "url": "https://raw.githubusercontent.com/google-deepmind/xquad/7d30520c717524000f0d9d2f9c10a069acd9d285/xquad.en.json",
+      "sha256": "e4c57d1c9143aaa1c5d265ba5987a65f4e69528d2a98f29d6e75019b10344f29"
+    },
+    "xquad.vi.json": {
+      "url": "https://raw.githubusercontent.com/google-deepmind/xquad/7d30520c717524000f0d9d2f9c10a069acd9d285/xquad.vi.json",
+      "sha256": "f619a1eb11fb42d3ab0834259e488a65f585447ef6154437bfb7199d85161a04"
+    },
+    "oasst2.jsonl.gz": {
+      "url": "https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/d9fe14f0b51a1b258bcd037ef93915350521dc09/2023-11-05_oasst2_ready.messages.jsonl.gz",
+      "sha256": "a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751"
+    }
+  }
+}
