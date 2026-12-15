@@ -24,7 +24,7 @@ from pidefense.data.schema import Label, PromptSample
 from pidefense.data.splits import DatasetSplits
 from pidefense.models.checkpoint import save_checkpoint, verify_checkpoint
 from pidefense.models.extended import SparseDetector, train_sparse
-from pidefense.models.neural import NeuralDetector, torch_backend, train_neural
+from pidefense.models.neural import NeuralDetector, TorchValue, torch_backend, train_neural
 from pidefense.provenance import provenance, sha256, write_metadata
 from pidefense.rng import SimRNG
 
@@ -60,12 +60,15 @@ def encoder_budget(rows: Sequence[SourceRecord], limit: int, rng: Generator) -> 
     return selected
 
 
-def extract_features(detector: NeuralDetector, rows: Sequence[SourceRecord]) -> NDArray[np.float32]:
+def extract_features(
+    detector: NeuralDetector, rows: Sequence[SourceRecord], *, layer: TorchValue = None
+) -> NDArray[np.float32]:
     """Capture the input of the actual final linear layer with encoder dropout disabled."""
     torch = torch_backend()
     batch_size = detector.settings["batch_size"]
     order = sorted(range(len(rows)), key=lambda i: len(rows[i].sample.text))
-    width = detector.model.classifier.in_features
+    linear = detector.model.classifier if layer is None else layer
+    width = linear.in_features
     matrix = np.empty((len(rows), width), dtype=np.float32)
     activations: list[NDArray[np.float32]] = []
 
@@ -73,7 +76,7 @@ def extract_features(detector: NeuralDetector, rows: Sequence[SourceRecord]) -> 
         activations.append(cast(NDArray[np.float32], inputs[0].float().cpu().numpy()))
 
     detector.model.eval()
-    hook = detector.model.classifier.register_forward_pre_hook(capture)
+    hook = linear.register_forward_pre_hook(capture)
     try:
         with torch.inference_mode():
             for start in range(0, len(rows), batch_size):

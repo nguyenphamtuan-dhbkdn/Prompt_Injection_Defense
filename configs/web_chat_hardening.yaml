@@ -1,0 +1,17 @@
+seed: 20260119
+source:
+  repository: guard-spec/guard-spec
+  revision: 739a8d38699b2d9f5978d66be3553f12cc06f532
+  files:
+    en.jsonl: d0b672ffd0268024adb97e11b3c37bf4bf41e95b10d73ec6b229fa5d0144236c
+    vi.jsonl: 23aaebd4938fcd6b3e01fe69809580046460e4a358827890bb7e297f7ea5e21d
+    LICENSES.md: 80c2727d02b06021d6de1bef2cdfbbf73113b240a7ef00f3430464fe781c8736
+development_per_stratum: 96
+near_duplicate_cutoff: 0.85
+validation_max_fpr: 0.05
+learning_rates: [0.000005, 0.00001]
+epochs: 2
+threads: 2
+review_margins: [0.0001, 0.0005, 0.001, 0.005, 0.02]
+test_fpr_tolerance: 0.01
+web_per_stratum: 16

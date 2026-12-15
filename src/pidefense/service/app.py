@@ -2,11 +2,13 @@
 
 import asyncio
 import json
+import sqlite3
 from collections.abc import AsyncIterator, Mapping
 from functools import partial
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
+from secrets import token_hex
 from threading import Event
 from time import perf_counter
 from typing import Any, Protocol
@@ -22,7 +24,10 @@ from pidefense.provenance import sha256 as file_sha256
 from pidefense.service.cascade import CascadePolicy
 from pidefense.service.config import ClientSource, ServiceConfig
 from pidefense.service.core import ServiceEngine
+from pidefense.service.guard_versions import apply_version, versions
 from pidefense.service.request_log import RequestSummary, safe_session_id
+from pidefense.service.web_routes import mount_web_tools
+from pidefense.service.web_store import Principal, WebStore
 
 RuntimeApp = Any
 WEB_ROOT = Path(__file__).with_name("web")
@@ -86,25 +91,32 @@ def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
         torch_backend().set_num_threads(config.model_threads)
     detector = load_checkpoint(selected.path, trusted=True)
     guard: ClassifierGuard | None = None
+    reviewer_name = "bert"
     if config.middleware and config.cascade_policy is not None:
         policy = CascadePolicy.from_file(config.cascade_policy)
-        if selected.kind != "distilbert" or file_sha256(
+        if selected.kind != policy.primary_kind or file_sha256(
             selected.path / "metadata.json"
         ) != policy.primary_metadata_sha256:
             raise ValueError("Cascade policy does not match the selected primary checkpoint")
         reviewer = select_checkpoint(
-            config.model_root, name="bert", explicit_path=policy.reviewer_checkpoint
+            config.model_root, name=policy.reviewer_kind, explicit_path=policy.reviewer_checkpoint
         )
         if file_sha256(reviewer.path / "metadata.json") != policy.reviewer_metadata_sha256:
             raise ValueError("Cascade policy does not match the selected reviewer checkpoint")
+        if reviewer.kind in NEURAL_KINDS and selected.kind not in NEURAL_KINDS:
+            torch_backend().set_num_threads(config.model_threads)
+        reviewer_name = reviewer.kind
         guard = CascadeGuard(
             detector, selected.threshold,
-            ClassifierGuard(load_checkpoint(reviewer.path), policy.reviewer_threshold),
+            ClassifierGuard(
+                load_checkpoint(reviewer.path, trusted=True), policy.reviewer_threshold
+            ),
             policy.margin,
         )
     client = OllamaClient(config.ollama_host, config.ollama_model, config.timeout_seconds)
     return ServiceEngine(
-        config, detector, client, selected.threshold, model_name=selected.kind, guard=guard
+        config, detector, client, selected.threshold, model_name=selected.kind, guard=guard,
+        reviewer_name=reviewer_name,
     )
 
 
@@ -118,6 +130,16 @@ def create_app(
         client_disconnect = import_module("starlette.requests").ClientDisconnect
     except ImportError:
         raise ImportError("Install optional service extra: uv sync --extra service") from None
+    store = WebStore(config.web_database) if config.web_enabled and config.web_database else None
+    profiles = versions(config.model_root) if config.web_admin_token is not None else {}
+    requested = store.selected_version() if profiles and store is not None else None
+    if engine is None:
+        config = apply_version(config, profiles, requested)
+    running_version = next((
+        profile.id for profile in profiles.values()
+        if config.checkpoint is not None
+        and config.checkpoint.resolve() == profile.checkpoint.resolve()
+    ), None)
     engine = engine if engine is not None else engine_from_checkpoint(config)
     app = fastapi.FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.engine = engine
@@ -126,14 +148,24 @@ def create_app(
         """Return sanitized structured fields, never arbitrary exception messages."""
         if value.get("status") == "error" and "guard" not in value:
             value["guard"] = {"label": None, "score": None, "fired": "error"}
-        if config.web_token is not None and "guard" in value:
+        if config.web_enabled and "guard" in value:
             value["guard"]["score"] = None
         return responses.JSONResponse(
             value, status_code=status, headers={"Cache-Control": "no-store"}
         )
 
     async def health(request: IncomingRequest, *, source: ClientSource = "pentest") -> RuntimeApp:
-        if not engine.authorize(request.headers.get("authorization", ""), source):
+        header = request.headers.get("authorization", "")
+        principal = None
+        try:
+            if source == "web" and store is not None:
+                principal = await asyncio.to_thread(store.principal, header, config)
+                authorized = principal is not None
+            else:
+                authorized = engine.authorize(header, source)
+        except sqlite3.Error:
+            return reply({"status": "error", "error": "operations_unavailable"}, 503)
+        if not authorized:
             return reply({"status": "error", "error": "unauthorized"}, 401)
         ready = await asyncio.to_thread(probe_ollama, config) if backend_probe else False
         return reply(
@@ -144,17 +176,34 @@ def create_app(
                 "backend_ready": ready,
                 "backend_checked": backend_probe,
                 "chat_timeout_seconds": config.timeout_seconds,
+                **({
+                    "reports_available": store is not None,
+                    "management_available": principal is not None
+                    and principal.role in {"reviewer", "admin"},
+                } if source == "web" else {}),
             }
         )
 
-    async def handle_chat(request: IncomingRequest, summary: RequestSummary) -> RuntimeApp:
+    async def handle_chat(
+        request: IncomingRequest, summary: RequestSummary, principal: Principal | None,
+        request_id: str | None,
+    ) -> RuntimeApp:
         def finish(value: dict[str, Any], status: int = 200) -> RuntimeApp:
             """Capture selected response metadata before building the unchanged JSON response."""
             summary.capture(value)
+            summary.http_status = status
+            stage = value.get("blocked_stage")
+            if stage in ("input", "output"):
+                summary.stage = stage
+            if request_id is not None:
+                value["request_id"] = request_id
             return reply(value, status)
 
         source = summary.source
-        code = engine.admit(request.headers.get("authorization", ""), source)
+        if source == "web" and store is not None:
+            code = engine.admit_account(principal.id, principal.quota) if principal else 401
+        else:
+            code = engine.admit(request.headers.get("authorization", ""), source)
         if code != 200:
             return finish(
                 {"status": "error", "error": "unauthorized" if code == 401 else "rate_limited"},
@@ -191,25 +240,32 @@ def create_app(
             or (context is not None and not isinstance(context, str))
         ):
             return finish({"status": "error", "error": "invalid_schema"}, 400)
-        safe = safe_session_id(
-            session_id, (config.token, config.web_token or "", text, context or "")
-        )
+        credentials = request.headers.get("authorization", "").split()
+        request_token = credentials[1] if len(credentials) == 2 else ""
+        safe = safe_session_id(session_id, (config.token, request_token, text, context or ""))
         if safe != "-":
             summary.session = sha256(safe.encode("ascii")).hexdigest()[:8]
         cancelled = Event()
+        owner = principal.id if principal is not None else None
+        if source == "web":
+            engine.track_web(session_id, owner, cancelled, active=True)
         try:
             result = await asyncio.wait_for(
                 asyncio.to_thread(
-                    engine.chat, session_id, text, context, source=source, request=cancelled
+                    engine.chat, session_id, text, context, source=source, request=cancelled,
+                    owner=owner,
                 ),
                 timeout=max(0.001, deadline - asyncio.get_running_loop().time()),
             )
         except TimeoutError:
-            engine.invalidate(session_id, source=source, request=cancelled)
+            engine.invalidate(session_id, source=source, request=cancelled, owner=owner)
             return finish({"status": "error", "error": "timeout"}, 504)
         except asyncio.CancelledError:
-            engine.invalidate(session_id, source=source, request=cancelled)
+            engine.invalidate(session_id, source=source, request=cancelled, owner=owner)
             raise
+        finally:
+            if source == "web":
+                engine.track_web(session_id, owner, cancelled, active=False)
         status = int(result.pop("http_status", 200))
         if source == "web" and status == 200:
             status = WEB_ERROR_STATUS.get(result.get("error", ""), status)
@@ -220,16 +276,36 @@ def create_app(
         started = perf_counter()
         client = getattr(request, "client", None)
         summary = RequestSummary(client_ip=getattr(client, "host", "-"), source=source)
+        principal = None
+        request_id = None
         try:
-            return await handle_chat(request, summary)
+            if source == "web" and store is not None:
+                header = request.headers.get("authorization", "")
+                principal = await asyncio.to_thread(store.principal, header, config)
+                if principal is not None:
+                    request_id = token_hex(16)
+            return await handle_chat(request, summary, principal, request_id)
+        except sqlite3.Error:
+            summary.http_status = 503
+            return reply({"status": "error", "error": "operations_unavailable"}, 503)
         except Exception:
+            summary.http_status = 500
             return reply({"status": "error", "error": "internal_error"}, 500)
         finally:
-            summary.emit((perf_counter() - started) * 1000)
+            latency_ms = (perf_counter() - started) * 1000
+            summary.emit(latency_ms)
+            if store is not None and principal is not None and request_id is not None:
+                try:
+                    await asyncio.to_thread(
+                        store.record, request_id, principal.id, summary.status, summary.http_status,
+                        summary.stage, latency_ms,
+                    )
+                except sqlite3.Error:
+                    pass
 
     app.add_route("/healthz", health, methods=["GET"])
     app.add_route("/v1/chat", chat, methods=["POST"])
-    if config.web_token is not None:
+    if config.web_enabled:
 
         def asset(filename: str, media_type: str, _: IncomingRequest) -> RuntimeApp:
             return responses.FileResponse(
@@ -241,4 +317,12 @@ def create_app(
         app.add_route("/chat.js", partial(asset, "chat.js", "text/javascript"), methods=["GET"])
         app.add_route("/v1/web/healthz", partial(health, source="web"), methods=["GET"])
         app.add_route("/v1/web/chat", partial(chat, source="web"), methods=["POST"])
+        if config.web_admin_token is not None:
+            app.add_route("/admin", partial(asset, "admin.html", "text/html"), methods=["GET"])
+            app.add_route(
+                "/admin.js", partial(asset, "admin.js", "text/javascript"), methods=["GET"]
+            )
+        mount_web_tools(
+            app, config, engine, store, reply, client_disconnect, profiles, running_version
+        )
     return app

@@ -14,6 +14,7 @@
       <div class="states" aria-live="polite">
         <span id="connection" class="state">API · Chưa kết nối</span>
         <span id="llm" class="state">LLM · Chưa kiểm tra</span>
+        <a id="admin-link" href="/admin" hidden>Quản trị</a>
       </div>
     </header>
 
@@ -46,6 +47,14 @@
         </div>
       </form>
     </section>
+    <details id="my-reports" class="access report-history" hidden>
+      <summary>Báo cáo của tôi</summary>
+      <div class="row report-actions">
+        <button id="refresh-reports" type="button" class="secondary">Cập nhật</button>
+        <p id="report-status" role="status"></p>
+      </div>
+      <ul id="report-list" aria-label="Báo cáo gần đây"></ul>
+    </details>
     <noscript>Vui lòng bật JavaScript để dùng Web Chat.</noscript>
   </main>
 </body>

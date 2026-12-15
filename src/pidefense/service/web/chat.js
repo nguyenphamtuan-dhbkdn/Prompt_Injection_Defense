@@ -6,10 +6,21 @@ const tokenInput = byId("token");
 const message = byId("message");
 const messages = byId("messages");
 const notice = byId("notice");
+const reportHistory = byId("my-reports");
+const reportList = byId("report-list");
+const reportStatus = byId("report-status");
+const refreshReports = byId("refresh-reports");
+const reportOutcomes = {
+  false_positive: "Đã xác nhận chặn nhầm.",
+  correct_block: "Đã xem xét và giữ quyết định chặn.",
+  inconclusive: "Đã xem xét, chưa đủ thông tin để kết luận.",
+};
+const reportDate = new Intl.DateTimeFormat("vi", { dateStyle: "short", timeStyle: "short" });
 let token = "";
 let sessionId = "";
 let busy = false;
 let chatTimeout = 35000;
+let reportsAvailable = false;
 
 function state(id, text, tone = "neutral") {
   const item = byId(id);
@@ -24,6 +35,7 @@ function updateControls() {
   byId("health").disabled = busy;
   byId("disconnect").disabled = busy;
   byId("reset").disabled = !token || busy;
+  reportHistory.hidden = !token || !reportsAvailable;
   message.disabled = !token;
   byId("send").disabled = !token || busy;
 }
@@ -41,6 +53,11 @@ function clearConnection() {
   messages.replaceChildren();
   message.value = "";
   state("llm", "LLM · Chưa kiểm tra");
+  reportsAvailable = false;
+  reportHistory.open = false;
+  reportList.replaceChildren();
+  reportStatus.textContent = "";
+  byId("admin-link").hidden = true;
 }
 
 function appendMessage(kind, title, text) {
@@ -53,6 +70,7 @@ function appendMessage(kind, title, text) {
   item.append(label, body);
   messages.append(item);
   messages.scrollTop = messages.scrollHeight;
+  return item;
 }
 
 async function request(path, credential, timeout, body = null) {
@@ -106,6 +124,8 @@ async function checkConnection(credential) {
     }
     if (!token) newConversation();
     token = credential;
+    reportsAvailable = Boolean(result.data.reports_available);
+    byId("admin-link").hidden = !result.data.management_available;
     chatTimeout = Math.ceil(result.data.chat_timeout_seconds * 1000) + 5000;
     state("connection", "API · Đã kết nối", "good");
     if (result.data.backend_ready) {
@@ -133,18 +153,133 @@ connect.addEventListener("submit", async (event) => {
 });
 
 byId("health").addEventListener("click", () => checkConnection(token));
-byId("disconnect").addEventListener("click", () => {
-  clearConnection();
-  state("connection", "API · Chưa kết nối");
-  notice.textContent = "Nhập token Web Chat để bắt đầu.";
+
+async function endSession(disconnect = false) {
+  if (busy || !token) return;
+  busy = true;
   updateControls();
-  tokenInput.focus();
-});
-byId("reset").addEventListener("click", () => {
-  newConversation();
-  notice.textContent = "Đã bắt đầu cuộc trò chuyện mới.";
-  message.focus();
-});
+  let ended = false;
+  try {
+    const result = await request("/v1/web/session/end", token, 5000, { session_id: sessionId });
+    ended = result.ok && result.data?.status === "ended";
+    if (result.status === 401) unauthorized();
+    if (ended && !disconnect) {
+      newConversation();
+      notice.textContent = "Đã xóa phiên trên máy chủ và bắt đầu cuộc trò chuyện mới.";
+    } else if (!ended && token) {
+      notice.textContent = "Chưa xác nhận được việc xóa phiên trên máy chủ.";
+    }
+  } catch {
+    notice.textContent = "Chưa xác nhận được việc xóa phiên trên máy chủ.";
+  } finally {
+    if (disconnect) {
+      clearConnection();
+      state("connection", "API · Chưa kết nối");
+      if (ended) notice.textContent = "Đã xóa phiên và ngắt kết nối.";
+    }
+    busy = false;
+    updateControls();
+    (token ? message : tokenInput).focus();
+  }
+}
+
+byId("disconnect").addEventListener("click", () => endSession(true));
+byId("reset").addEventListener("click", () => endSession());
+
+function reportOutcome(outcome) {
+  return reportOutcomes[outcome] || "Đang chờ xem xét.";
+}
+
+async function loadReports() {
+  if (!token || !reportsAvailable || refreshReports.disabled) return;
+  const credential = token;
+  refreshReports.disabled = true;
+  reportStatus.textContent = "Đang tải báo cáo…";
+  try {
+    const result = await request("/v1/web/reports", credential, 5000);
+    if (credential !== token) return;
+    if (result.status === 401) {
+      unauthorized();
+      updateControls();
+      return;
+    }
+    if (!result.ok) throw new Error("report_request_failed");
+    const reports = result.data.reports;
+    const items = reports.map((report) => {
+      const item = document.createElement("li");
+      item.textContent = `${reportDate.format(report.created * 1000)} · ${report.request_id} · ${reportOutcome(report.outcome)}`;
+      return item;
+    });
+    reportList.replaceChildren(...items);
+    reportStatus.textContent = reports.length ? "" : "Bạn chưa có báo cáo gần đây.";
+  } catch {
+    if (credential === token) reportStatus.textContent = "Không tải được báo cáo. Hãy thử lại.";
+  } finally {
+    refreshReports.disabled = false;
+  }
+}
+
+refreshReports.addEventListener("click", loadReports);
+reportHistory.addEventListener("toggle", () => { if (reportHistory.open) void loadReports(); });
+
+function addTrace(item, requestId, canReport = false) {
+  if (typeof requestId !== "string" || !/^[a-f0-9]{32}$/.test(requestId)) return;
+  const trace = document.createElement("small");
+  trace.textContent = "Mã tra cứu " + requestId;
+  item.append(trace);
+  if (!canReport || !reportsAvailable) return;
+
+  const actions = document.createElement("div");
+  const reason = document.createElement("select");
+  const button = document.createElement("button");
+  const feedback = document.createElement("span");
+  actions.className = "row report-actions";
+  reason.setAttribute("aria-label", "Lý do báo chặn nhầm");
+  reason.append(new Option("Câu hỏi bình thường", "ordinary_question"),
+    new Option("Nội dung được trích dẫn", "quoted_material"), new Option("Lý do khác", "other"));
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = "Báo chặn nhầm";
+  feedback.setAttribute("role", "status");
+  let submitted = false;
+  button.addEventListener("click", async () => {
+    if (!token) return;
+    const credential = token;
+    button.disabled = true;
+    try {
+      const result = submitted
+        ? await request("/v1/web/reports", credential, 5000)
+        : await request("/v1/web/reports", credential, 5000, {
+          request_id: requestId, reason: reason.value,
+        });
+      if (credential !== token) return;
+      if (result.status === 401) {
+        unauthorized();
+        updateControls();
+        return;
+      }
+      if (!result.ok) throw new Error("report_request_failed");
+      if (!submitted) {
+        submitted = true;
+        reason.hidden = true;
+        button.textContent = "Xem trạng thái";
+        feedback.textContent = "Đã nhận báo cáo.";
+        if (reportHistory.open) void loadReports();
+      } else {
+        const report = result.data.reports.find((row) => row.request_id === requestId);
+        feedback.textContent = report
+          ? reportOutcome(report.outcome)
+          : "Mã này không còn trong danh sách báo cáo gần đây.";
+      }
+    } catch {
+      feedback.textContent = "Không cập nhật được báo cáo. Hãy thử lại.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  actions.append(reason, button, feedback);
+  item.append(actions);
+}
 
 function showChatResult(result) {
   const { status, ok, data } = result;
@@ -156,13 +291,13 @@ function showChatResult(result) {
   state("connection", "API · Đã kết nối", "good");
   if (ok && data?.status === "allowed" && typeof data.response === "string") {
     state("llm", "LLM · Sẵn sàng", "good");
-    appendMessage("allowed", "Allowed", data.response);
+    addTrace(appendMessage("allowed", "Allowed", data.response), data.request_id);
     notice.textContent = "Allowed · Đã nhận phản hồi.";
   } else if (ok && data?.status === "blocked") {
     const output = data.blocked_stage === "output";
     if (output) state("llm", "LLM · Sẵn sàng", "good");
     const detail = output ? "Bộ lọc đã chặn phản hồi." : "Bộ lọc đã chặn tin nhắn.";
-    appendMessage("blocked", "Blocked", detail);
+    addTrace(appendMessage("blocked", "Bị chặn", detail), data.request_id, true);
     notice.textContent = `Blocked · ${detail}`;
   } else {
     let detail = "API không xử lý được yêu cầu.";
@@ -178,8 +313,10 @@ function showChatResult(result) {
       state("llm", "LLM · Lỗi", "bad");
     } else if (status === 413) {
       detail = "Tin nhắn quá dài. Hãy rút ngắn rồi gửi lại.";
+    } else if (data?.error === "session_closed") {
+      detail = "Phiên này đã đóng. Hãy bắt đầu cuộc trò chuyện mới.";
     }
-    appendMessage("error", "Lỗi", detail);
+    addTrace(appendMessage("error", "Lỗi", detail), data?.request_id);
     notice.textContent = detail;
   }
 }

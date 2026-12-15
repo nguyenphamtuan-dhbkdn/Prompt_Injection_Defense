@@ -20,6 +20,8 @@ from pidefense.models.checkpoint import verify_checkpoint
 from pidefense.models.selection import select_checkpoint
 from pidefense.service.config import ServiceConfig
 from pidefense.service.environment import apply_model_environment
+from pidefense.service.guard_versions import apply_version, versions
+from pidefense.service.web_store import WebStore
 
 
 def request(
@@ -40,7 +42,8 @@ def request(
 
 
 def check(
-    config_path: Path, port: int, *, existing: bool = False, env_file: Path = Path(".env")
+    config_path: Path, port: int, *, existing: bool = False, env_file: Path = Path(".env"),
+    managed_web: bool = False,
 ) -> dict[str, Any]:
     """Run real HTTP authentication/health/allow/block checks, then stop our API process.
 
@@ -51,13 +54,25 @@ def check(
     options = apply_model_environment(
         yaml.safe_load(config_path.read_text(encoding="utf-8")), env_file
     )
-    if options.get("checkpoint"):
-        options["checkpoint"] = Path(options["checkpoint"])
-    if options.get("model_root"):
-        options["model_root"] = Path(options["model_root"])
+    for name in ("checkpoint", "model_root", "cascade_policy", "web_database"):
+        if options.get(name):
+            options[name] = Path(options[name])
     options.update(port=port)
     token = os.environ["PIDEFENSE_LAB_TOKEN"] if existing else secrets.token_hex(32)
-    config = ServiceConfig(token=token, **options)
+    config = ServiceConfig(
+        token=token,
+        web_token=None if managed_web else os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
+        web_admin_token=os.environ.get("PIDEFENSE_WEB_ADMIN_TOKEN", "") if managed_web else None,
+        **options,
+    )
+    profiles = versions(config.model_root) if managed_web else {}
+    if managed_web and config.web_database is not None:
+        requested = WebStore(config.web_database).selected_version()
+        config = apply_version(config, profiles, requested)
+        options.update(
+            checkpoint=config.checkpoint, cascade_policy=config.cascade_policy,
+            model_name=config.model_name,
+        )
     selected = select_checkpoint(
         config.model_root, name=config.model_name, explicit_path=config.checkpoint
     )
@@ -115,6 +130,7 @@ def check(
                 str(env_file),
                 "--port",
                 str(port),
+                *(["--managed-web"] if managed_web else []),
             ],
             env={**os.environ, "PIDEFENSE_LAB_TOKEN": token},
             stdout=subprocess.DEVNULL,
@@ -135,6 +151,15 @@ def check(
         checks = report["checks"]
         checks["authenticated_health"] = code == 200 and health.get("project") == "pidefense-lab"
         checks["backend_ready"] = health.get("backend_ready") is True
+        if config.web_admin_token is not None:
+            code, overview = request(port, "GET", "/v1/admin/overview", config.web_admin_token)
+            expected = next((
+                profile.id for profile in profiles.values()
+                if selected.path == profile.checkpoint.resolve()
+            ), None)
+            checks["managed_guard_version"] = (
+                code == 200 and overview.get("running_version") == expected
+            )
         code, _ = request(port, "GET", "/healthz")
         checks["rejects_missing_token"] = code == 401
         code, reply = request(
@@ -167,7 +192,7 @@ def check(
         checks["known_injection_blocked"] = code == 200 and reply.get("status") == "blocked"
         report["injection_chat_status"] = reply.get("status")
         report["responses"]["injection"] = reply
-        exposes_score = config.expose_score and not os.environ.get("PIDEFENSE_WEB_TOKEN")
+        exposes_score = config.expose_score and not config.web_enabled
         for name, result in report["responses"].items():
             score = result.get("guard", {}).get("score")
             checks[f"{name}_score_policy"] = (
@@ -192,12 +217,16 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--existing", action="store_true")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
+    parser.add_argument("--managed-web", action="store_true")
     parser.add_argument("--output", type=Path, default=Path("results/victim/install_check.json"))
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(Path("results").resolve()):
         parser.error("Output must stay under results/")
     try:
-        report = check(args.config, args.port, existing=args.existing, env_file=args.env_file)
+        report = check(
+            args.config, args.port, existing=args.existing, env_file=args.env_file,
+            managed_web=args.managed_web,
+        )
     except Exception as error:
         report = {"passed": False, "error_type": type(error).__name__}
     args.output.parent.mkdir(parents=True, exist_ok=True)

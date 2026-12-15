@@ -831,3 +831,16 @@
 - Dùng checkpoint A từ Colab. Chọn ngưỡng trên validation v3 theo giới hạn chặn nhầm 5% và áp dụng ngưỡng đã chọn lên tập E09 giữ riêng để đối chiếu với DistilBERT tối ưu. Runner kiểm tra digest của train/validation, E09 và báo cáo đối chứng trước khi tính chỉ số. [Runner đánh giá](../experiments/evaluate_multilingual_v3.py)
 - Victim API nạp checkpoint theo đường dẫn trong `results/victim/model.env` khi khởi động chế độ middleware bật một tầng. Đây là lựa chọn trên máy vận hành. Checkpoint mang trạng thái nghiên cứu và được chỉ định tường minh. Các lần đánh giá theo cascade dùng chính sách cascade đã khóa riêng.
 - Đọc recall và tỷ lệ chặn nhầm trên E09, nhất là nhóm tiếng Việt, trước khi diễn giải F1 validation. Bộ lọc vẫn có thể chặn nhầm câu lành và bỏ lọt tấn công. [CSV đối chiếu](../results/multilingual_v3/A/xlm-roberta-base-evaluation/e09_comparison.csv)
+
+## Tinh chỉnh bộ lọc Web Chat song ngữ
+
+- Dùng dữ liệu gốc Anh–Việt do Guard Spec biên soạn và có nhãn, với bản đã ghim trong cấu hình. Rikka có cùng chuỗi nhãn theo từng split và độ dài tương quan rất cao với deepset. Dấu hiệu này đủ để loại Rikka khỏi đợt tinh chỉnh có E09 làm đối chứng.
+- Các cụm gần trùng được giữ cùng nhau. Toàn bộ nhóm tấn công qua tài liệu từ nguồn mới được giữ sang test, cùng một phần cụm câu lành. Tập mới và tập E09 chỉ được chấm sau khi khóa ứng viên trên validation.
+- Trên CPU, giữ encoder của XLM-RoBERTa A và tinh chỉnh lớp tuyến tính cuối bằng các lịch AdamW ngắn. Ngưỡng bị ràng buộc bởi giới hạn chặn nhầm trên validation riêng tiếng Anh, tiếng Việt và toàn tập. Bộ kiểm tra hai tầng dùng mô hình TF-IDF và hồi quy logistic cho trường hợp gần ngưỡng.
+- Chỉ bật ứng viên làm mặc định khi giữ được recall của A và đáp ứng giới hạn chặn nhầm ghi trong cấu hình trên cả hai tập test, đồng thời vượt qua kiểm tra Web Chat. Dùng `-Hardening` để thử tường minh ứng viên nghiên cứu với policy đã khóa. Phép đo Web Chat dùng ASGI và backend văn bản mô phỏng cục bộ để đánh giá bộ lọc và độ trễ của ứng dụng.
+
+## Tài khoản và báo cáo Web Chat
+
+- Bật tài khoản riêng bằng `-ManageWeb`. Người dùng gửi chat và xem báo cáo của mình. Người duyệt xử lý hàng đợi. Quản trị viên cấp hoặc thu hồi tài khoản, đặt quota và chọn bộ lọc. Khởi động cục bộ mặc định trên loopback. Token cấp cho từng tài khoản được lưu dưới dạng mã băm. Token khởi tạo quản trị lưu cục bộ bằng Windows DPAPI khi đã cấp trên máy B.
+- Báo cáo gắn với mã tra cứu của một lượt bị chặn và thuộc về tài khoản gửi lượt đó. Lý do và kết luận chọn từ danh sách cố định. Người duyệt có thể chọn chưa đủ thông tin nếu dữ liệu rút gọn không đủ căn cứ. Hội thoại ở RAM và có thể xóa trên máy chủ. SQLite giữ thông tin vận hành và báo cáo 30 ngày.
+- Chọn hoặc quay về một phiên bản có hiệu lực khi khởi động lại. Phiên bản A tiếp tục chạy trên máy B. Việc chọn ứng viên kiểm tra hash của báo cáo và đọc kết quả trên các tập test giữ riêng cùng kiểm tra Web Chat.

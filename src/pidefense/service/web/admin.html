@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị · PI-Defense</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main class="admin">
+    <header class="admin-header">
+      <h1>Quản trị Web Chat</h1>
+      <a href="/">Về Web Chat</a>
+    </header>
+    <form id="admin-login" class="access" autocomplete="off">
+      <label for="admin-token">Token quản trị hoặc duyệt báo cáo</label>
+      <div class="row">
+        <input id="admin-token" type="password" autocomplete="off" required>
+        <button type="submit">Kết nối</button>
+      </div>
+    </form>
+    <p id="admin-notice" role="status"></p>
+    <div id="admin-content" hidden>
+      <div class="row admin-actions">
+        <button id="admin-refresh" type="button" class="secondary">Làm mới</button>
+        <button id="admin-disconnect" type="button" class="secondary">Ngắt kết nối</button>
+      </div>
+      <section class="access" aria-labelledby="metrics-heading">
+        <h2 id="metrics-heading">Hoạt động trong 24 giờ</h2>
+        <dl id="admin-metrics" class="metric-grid"></dl>
+      </section>
+      <section class="access" aria-labelledby="review-heading">
+        <h2 id="review-heading">Báo cáo chặn nhầm</h2>
+        <p class="section-note">Dùng mã tra cứu để đối chiếu thông tin người dùng đã cung cấp.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Mã lượt</th><th>Giai đoạn</th><th>Lý do</th><th>Kết quả duyệt</th></tr></thead>
+            <tbody id="admin-reports"></tbody>
+          </table>
+        </div>
+      </section>
+      <div id="admin-only" hidden>
+        <section class="access" aria-labelledby="accounts-heading">
+          <h2 id="accounts-heading">Tài khoản</h2>
+          <form id="create-account" class="row form-row" autocomplete="off">
+            <div><label for="account-name">Tên hiển thị</label>
+              <input id="account-name" maxlength="48" required></div>
+            <div><label for="account-role">Quyền</label>
+              <select id="account-role"><option value="user">Người dùng</option>
+                <option value="reviewer">Duyệt báo cáo</option></select></div>
+            <div><label for="account-quota">Lượt mỗi phút</label>
+              <input id="account-quota" type="number" value="60" min="1" max="10000" required></div>
+            <button type="submit">Cấp token</button>
+          </form>
+          <div id="issued-account" class="issued-account" hidden>
+            <label for="issued-token">Token mới, chỉ hiển thị tại đây một lần</label>
+            <div class="row"><input id="issued-token" readonly autocomplete="off">
+              <button id="hide-issued" type="button" class="secondary">Ẩn token</button></div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Tên</th><th>Quyền</th><th>Giới hạn</th><th>Trạng thái</th></tr></thead>
+              <tbody id="admin-accounts"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="access" aria-labelledby="versions-heading">
+          <h2 id="versions-heading">Phiên bản bộ lọc</h2>
+          <p id="version-status" class="section-note"></p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Phiên bản</th><th>Bắt tấn công</th><th>Chặn nhầm</th><th>Thao tác</th></tr></thead>
+              <tbody id="admin-versions"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="access" aria-labelledby="audit-heading">
+          <h2 id="audit-heading">Thay đổi gần đây</h2>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Thời gian</th><th>Thao tác</th><th>Mã liên quan</th></tr></thead>
+              <tbody id="admin-audit"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+    <noscript>Vui lòng bật JavaScript để dùng trang quản trị.</noscript>
+  </main>
+</body>
+</html>

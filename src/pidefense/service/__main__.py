@@ -3,6 +3,7 @@
 import argparse
 import ipaddress
 import os
+import sqlite3
 import warnings
 from importlib import import_module
 from pathlib import Path
@@ -23,6 +24,7 @@ def main() -> None:
     parser.add_argument("--cascade-policy", type=Path)
     parser.add_argument("--model-name")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
+    parser.add_argument("--managed-web", action="store_true")
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
     parser.add_argument("--middleware", choices=("on", "off"))
@@ -33,7 +35,7 @@ def main() -> None:
     args = parser.parse_args()
     options = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if not isinstance(options, dict) or set(options) - (
-        set(ServiceConfig.__dataclass_fields__) - {"token", "web_token"}
+        set(ServiceConfig.__dataclass_fields__) - {"token", "web_token", "web_admin_token"}
     ):
         parser.exit(1, "Invalid nonsecret service configuration\n")
     try:
@@ -59,14 +61,16 @@ def main() -> None:
     if args.allow_wildcard:
         options["allow_wildcard"] = True
     try:
-        for name in ("checkpoint", "model_root", "cascade_policy"):
+        for name in ("checkpoint", "model_root", "cascade_policy", "web_database"):
             if options.get(name) is not None:
                 if not isinstance(options[name], str | Path):
                     raise ValueError("Expected a local path in service configuration")
                 options[name] = Path(options[name])
         config = ServiceConfig(
             token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""),
-            web_token=os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
+            web_token=None if args.managed_web else os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
+            web_admin_token=os.environ.get("PIDEFENSE_WEB_ADMIN_TOKEN", "") if args.managed_web
+            else None,
             **options,
         )
         if ipaddress.ip_address(
@@ -82,7 +86,7 @@ def main() -> None:
             uvicorn = import_module("uvicorn")
         except ImportError:
             raise ImportError("Install optional service extra") from None
-    except (ValueError, OSError, ImportError):
+    except (ValueError, OSError, ImportError, sqlite3.Error):
         parser.exit(1, "Service setup failed: check local checkpoint, token and lab config\n")
     configure_terminal_logging()
     uvicorn.run(

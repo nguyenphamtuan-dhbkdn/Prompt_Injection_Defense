@@ -48,6 +48,8 @@ class RequestSummary:
     score: float | None = None
     fired: str = "error"
     source: ClientSource = "pentest"
+    http_status: int = 500
+    stage: str | None = None
 
     def capture(self, result: Mapping[str, object]) -> None:
         """Copy only decision fields; never retain response text or arbitrary error details."""

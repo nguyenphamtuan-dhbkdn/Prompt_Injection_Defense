@@ -47,6 +47,13 @@ class ServiceConfig:
     seed: int = 20260119
     web_token: str | None = field(default=None, repr=False)
     cascade_policy: Path | None = None
+    web_database: Path | None = None
+    web_admin_token: str | None = field(default=None, repr=False)
+
+    @property
+    def web_enabled(self) -> bool:
+        """Enable Web Chat through either its shared token or managed accounts."""
+        return self.web_token is not None or self.web_admin_token is not None
 
     def __post_init__(self) -> None:
         """Reject public/default-wildcard binds, weak/missing auth and unbounded resources."""
@@ -55,8 +62,15 @@ class ServiceConfig:
         if self.web_token is not None:
             if not _valid_token(self.web_token) or self.web_token == self.token:
                 raise ValueError("Web Bearer token must be valid and distinct from the lab token")
-            if not self.middleware or not self.output_filter:
-                raise ValueError("Web Chat requires input and output filtering")
+        if self.web_admin_token is not None and (
+            not _valid_token(self.web_admin_token)
+            or self.web_admin_token == self.token
+            or self.web_token is not None
+            or self.web_database is None
+        ):
+            raise ValueError("Managed Web Chat requires its own administrator token and database")
+        if self.web_enabled and (not self.middleware or not self.output_filter):
+            raise ValueError("Web Chat requires input and output filtering")
         validate_seed(self.seed)
         from pidefense.models.selection import model_kind
 

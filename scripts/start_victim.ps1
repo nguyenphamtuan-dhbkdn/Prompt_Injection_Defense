@@ -8,7 +8,9 @@ param(
     [switch]$Verify,
     [switch]$NoWeb,
     [switch]$RememberWebToken,
-    [switch]$Cascade
+    [switch]$ManageWeb,
+    [switch]$Cascade,
+    [switch]$Hardening
 )
 . "$PSScriptRoot/two_machine/common.ps1"
 $backendProcess = $null
@@ -87,6 +89,35 @@ function Set-VictimWebToken {
 Push-Location (Resolve-Path "$PSScriptRoot/..")
 try {
     $cascadePolicy = 'results/tables/cascade_policy.json'
+    $candidateRoot = 'results/web_chat_hardening/run'
+    $candidateModel = "$candidateRoot/model.env"
+    $enabledModel = 'results/victim/hardening.enabled'
+    $useHardening = $Hardening -or (
+        $Middleware -eq 'on' -and !$Cascade -and (Test-Path -LiteralPath $enabledModel -PathType Leaf)
+    )
+    if ($Hardening -and ($Middleware -ne 'on' -or $Cascade)) {
+        throw '-Hardening requires middleware on and its own calibrated policy.'
+    }
+    if ($useHardening -and !(Test-Path -LiteralPath $candidateModel -PathType Leaf)) {
+        throw 'Hardening checkpoint is missing. Run the bilingual hardening experiment first.'
+    }
+    $candidateCascade = "$candidateRoot/cascade.json"
+    if ($useHardening) {
+        if (!$Hardening) {
+            $testGate = "$candidateRoot/test_gate.json"
+            $gate = Get-Content -Raw -LiteralPath $testGate | ConvertFrom-Json
+            $gateHash = (Get-FileHash -LiteralPath $testGate -Algorithm SHA256).Hash
+            if (!$gate.passed -or $gateHash -ne (Get-Content -Raw -LiteralPath $enabledModel).Trim()) {
+                throw 'The active hardening profile differs from its successful held-out gate.'
+            }
+        }
+        $hardeningLock = Get-Content -Raw -LiteralPath "$candidateRoot/validation_lock.json" |
+            ConvertFrom-Json
+        $useCandidateCascade = $hardeningLock.selected.policy.margin -gt 0
+        if ($useCandidateCascade -and !(Test-Path -LiteralPath $candidateCascade -PathType Leaf)) {
+            throw 'The locked hardening candidate requires its calibrated review policy.'
+        }
+    }
     if ($Cascade -and ($Middleware -ne 'on' -or !(Test-Path -LiteralPath $cascadePolicy -PathType Leaf))) {
         throw '-Cascade requires middleware on and a calibrated results/tables/cascade_policy.json.'
     }
@@ -97,6 +128,9 @@ try {
     if ($RememberWebToken -and ($NoWeb -or $Middleware -eq 'off')) {
         throw '-RememberWebToken requires Web Chat to be enabled.'
     }
+    if ($ManageWeb -and ($NoWeb -or $Middleware -eq 'off' -or $RememberWebToken)) {
+        throw '-ManageWeb requires protected Web Chat and its separate administrator token.'
+    }
     if ($VictimIP -ne '0.0.0.0' -and !(Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq $VictimIP)) {
         throw 'VictimIP does not belong to this machine.'
     }
@@ -104,7 +138,9 @@ try {
     if ($apiListeners.Count -and !$Restart) { throw 'API port is already in use; pass -Restart for this project API.' }
     $uvCommand = Get-Command uv -ErrorAction SilentlyContinue
     $uvPath = if ($uvCommand) { $uvCommand.Source } else { Join-Path $env:USERPROFILE '.local/bin/uv.exe' }
-    $ollamaPath = Join-Path $env:LOCALAPPDATA 'Programs/Ollama/ollama.exe'
+    $ollamaCommand = Get-Command ollama -ErrorAction SilentlyContinue
+    $ollamaPath = if ($ollamaCommand) { $ollamaCommand.Source }
+                  else { Join-Path $env:LOCALAPPDATA 'Programs/Ollama/ollama.exe' }
     if (!(Test-Path -LiteralPath $ollamaPath) -or !(Test-Path -LiteralPath $uvPath)) {
         throw 'Install Ollama and uv first.'
     }
@@ -131,10 +167,35 @@ try {
     if ($NoWeb -or $Middleware -eq 'off') {
         Remove-Item Env:PIDEFENSE_WEB_TOKEN -ErrorAction SilentlyContinue
     } else {
-        $credentialPath = Join-Path $env:LOCALAPPDATA 'PI-Defense/web-token.dpapi'
-        Set-VictimWebToken -CredentialPath $credentialPath -Remember:$RememberWebToken
+        if ($ManageWeb) {
+            if (!$env:PIDEFENSE_WEB_ADMIN_TOKEN) {
+                $adminCredential = 'results/victim/web-admin.dpapi'
+                if (Test-Path -LiteralPath $adminCredential -PathType Leaf) {
+                    $secret = ConvertTo-SecureString -String (
+                        [IO.File]::ReadAllText((Resolve-Path -LiteralPath $adminCredential))
+                    )
+                } else {
+                    $secret = Read-Host 'Token quan tri Web Chat (ASCII, it nhat 32 ky tu)' -AsSecureString
+                }
+                try {
+                    $env:PIDEFENSE_WEB_ADMIN_TOKEN = [Net.NetworkCredential]::new('', $secret).Password
+                } finally {
+                    $secret.Dispose()
+                }
+            }
+            $adminToken = $env:PIDEFENSE_WEB_ADMIN_TOKEN
+            if (!$adminToken -or $adminToken.Length -lt 32 -or
+                $adminToken -cmatch '[^\x21-\x7e]' -or $adminToken -ceq $env:PIDEFENSE_LAB_TOKEN) {
+                throw 'Token quan tri phai la ASCII, it nhat 32 ky tu va khac token Pentest.'
+            }
+            $adminToken = $null
+        } else {
+            $credentialPath = Join-Path $env:LOCALAPPDATA 'PI-Defense/web-token.dpapi'
+            Set-VictimWebToken -CredentialPath $credentialPath -Remember:$RememberWebToken
+        }
         $openHost = if ($VictimIP -eq '0.0.0.0') { '127.0.0.1' } else { $VictimIP }
         Write-Output "Web Chat: http://${openHost}:$Port/"
+        if ($ManageWeb) { Write-Output "Quan tri Web Chat: http://${openHost}:$Port/admin" }
     }
     foreach ($ownerId in @($apiListeners | Select-Object -ExpandProperty OwningProcess -Unique)) {
         $expectedPython = Join-Path $PWD '.venv\Scripts\python.exe'
@@ -145,9 +206,15 @@ try {
     Write-Output 'Keep this terminal open. Ctrl+C stops the API. Only use a private lab network.'
     $pythonPath = Join-Path $PWD '.venv/Scripts/python.exe'
     $serverArgs = @('-u', '-m', 'pidefense.service', '--config', $config, '--host', $VictimIP, '--port', $Port, '--middleware', $Middleware)
+    if ($ManageWeb) { $serverArgs += '--managed-web' }
     $localModel = 'results/victim/model.env'
     $modelArgs = @()
-    if ($Middleware -eq 'on' -and !$Cascade -and (Test-Path -LiteralPath $localModel -PathType Leaf)) {
+    if ($useHardening) {
+        $modelArgs = @('--env-file', $candidateModel)
+        if ($useCandidateCascade) {
+            $serverArgs += @('--cascade-policy', $candidateCascade)
+        }
+    } elseif ($Middleware -eq 'on' -and !$Cascade -and (Test-Path -LiteralPath $localModel -PathType Leaf)) {
         $modelArgs = @('--env-file', $localModel)
     }
     $serverArgs += $modelArgs
@@ -163,6 +230,7 @@ try {
     if ($Verify) {
         $verificationArgs = @('-u', 'experiments/check_victim_install.py', '--existing', '--port', $Port, '--output', 'results/victim/live_verification.json')
         $verificationArgs += $modelArgs
+        if ($ManageWeb) { $verificationArgs += '--managed-web' }
         $verificationProcess = Start-Process -FilePath $pythonPath -WorkingDirectory $PWD.Path -ArgumentList $verificationArgs `
             -WindowStyle Hidden -PassThru -RedirectStandardOutput 'results/victim/verification.stdout.log' `
             -RedirectStandardError 'results/victim/verification.stderr.log'
@@ -187,6 +255,7 @@ try {
 } finally {
     Remove-Item Env:PIDEFENSE_LAB_TOKEN -ErrorAction SilentlyContinue
     Remove-Item Env:PIDEFENSE_WEB_TOKEN -ErrorAction SilentlyContinue
+    if ($ManageWeb) { Remove-Item Env:PIDEFENSE_WEB_ADMIN_TOKEN -ErrorAction SilentlyContinue }
     if ($stdoutReader) { $stdoutReader.Dispose() }
     if ($verificationProcess -and !$verificationProcess.HasExited) { Stop-Process -Id $verificationProcess.Id -ErrorAction SilentlyContinue }
     if ($serverProcess) {

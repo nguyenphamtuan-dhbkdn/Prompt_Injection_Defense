@@ -1,0 +1,214 @@
+"""Same-origin Web Chat operations and server-authorized administration routes."""
+
+import asyncio
+import json
+import re
+import sqlite3
+from collections.abc import AsyncIterator, Callable, Mapping
+from functools import partial
+from typing import Any, Protocol
+
+from pidefense.service.config import ServiceConfig
+from pidefense.service.core import ServiceEngine
+from pidefense.service.guard_versions import GuardVersion
+from pidefense.service.web_store import Principal, WebStore
+
+RuntimeApp = Any
+Reply = Callable[[dict[str, Any], int], RuntimeApp]
+
+
+class Incoming(Protocol):
+    """Provide just the HTTP fields used by the operations routes."""
+
+    headers: Mapping[str, str]
+
+    def stream(self) -> AsyncIterator[bytes]:
+        """Read the request as bounded chunks."""
+        ...
+
+
+class BadAction(ValueError):
+    """Carry a public error code from a bounded action parser."""
+
+    def __init__(self, code: str, status: int = 400) -> None:
+        """Preserve the HTTP status for malformed or too-large bodies."""
+        super().__init__(code)
+        self.status = status
+
+
+async def action_body(request: Incoming, disconnect: type[Exception]) -> dict[str, Any]:
+    """Read a small single JSON object, with neither prompts nor free-form report text."""
+    body = bytearray()
+    try:
+        async with asyncio.timeout(5):
+            async for piece in request.stream():
+                if len(body) + len(piece) > 2048:
+                    raise BadAction("body_limit", 413)
+                body.extend(piece)
+        value = json.loads(body)
+    except TimeoutError:
+        raise BadAction("body_timeout", 408) from None
+    except disconnect:
+        raise BadAction("client_disconnected") from None
+    except (json.JSONDecodeError, UnicodeError):
+        raise BadAction("invalid_json") from None
+    if not isinstance(value, dict):
+        raise BadAction("invalid_schema")
+    return value
+
+
+def fields(value: dict[str, Any], **expected: type) -> None:
+    """Reject unknown fields and Python's bool-as-int coercion."""
+    if value.keys() != expected.keys() or any(
+        type(value[key]) is not kind for key, kind in expected.items()
+    ):
+        raise BadAction("invalid_schema")
+
+
+def mount_web_tools(
+    app: RuntimeApp,
+    config: ServiceConfig,
+    engine: ServiceEngine,
+    store: WebStore | None,
+    reply: Reply,
+    disconnect: type[Exception],
+    profiles: dict[str, GuardVersion],
+    running_version: str | None,
+) -> None:
+    """Attach user operations and administrator APIs to the existing origin."""
+
+    def failure(code: str, status: int) -> RuntimeApp:
+        return reply({"status": "error", "error": code}, status)
+
+    async def principal(request: Incoming) -> Principal | None:
+        header = request.headers.get("authorization", "")
+        if store is not None:
+            return await asyncio.to_thread(store.principal, header, config)
+        if engine.authorize(header, "web"):
+            return Principal("legacy", "user", config.requests_per_minute)
+        return None
+
+    async def end_session(request: Incoming) -> RuntimeApp:
+        try:
+            owner = await principal(request)
+            if owner is None:
+                return failure("unauthorized", 401)
+            value = await action_body(request, disconnect)
+            fields(value, session_id=str)
+            if re.fullmatch(r"[A-Za-z0-9_-]{1,96}", value["session_id"]) is None:
+                raise BadAction("invalid_session")
+            engine.invalidate(
+                value["session_id"], source="web", owner=owner.id if store else None
+            )
+            return reply({"status": "ended"}, 200)
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
+        except sqlite3.Error:
+            return failure("operations_unavailable", 503)
+
+    app.add_route("/v1/web/session/end", end_session, methods=["POST"])
+    if store is None:
+        return
+    database = store
+
+    async def reports(request: Incoming, *, create: bool) -> RuntimeApp:
+        try:
+            owner = await principal(request)
+            if owner is None:
+                return failure("unauthorized", 401)
+            if not create:
+                rows = await asyncio.to_thread(database.reports, owner.id)
+                return reply({"reports": rows}, 200)
+            value = await action_body(request, disconnect)
+            fields(value, request_id=str, reason=str)
+            accepted = await asyncio.to_thread(
+                database.report, owner.id, value["request_id"], value["reason"]
+            )
+            return reply({"status": "received"}, 200) if accepted else failure("not_found", 404)
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
+        except ValueError:
+            return failure("invalid_report_reason", 400)
+        except sqlite3.Error:
+            return failure("operations_unavailable", 503)
+
+    app.add_route("/v1/web/reports", partial(reports, create=False), methods=["GET"])
+    app.add_route("/v1/web/reports", partial(reports, create=True), methods=["POST"])
+    if config.web_admin_token is None:
+        return
+
+    async def admin(request: Incoming, *, action: str) -> RuntimeApp:
+        try:
+            operator = await principal(request)
+            if operator is None:
+                return failure("unauthorized", 401)
+            if operator.role not in {"reviewer", "admin"}:
+                return failure("forbidden", 403)
+            is_admin = operator.role == "admin"
+            if action == "overview":
+                dashboard = await asyncio.to_thread(database.dashboard, accounts=is_admin)
+                queue = await asyncio.to_thread(database.reports)
+                result: dict[str, Any] = {
+                    "role": operator.role, "dashboard": dashboard, "reports": queue,
+                }
+                if is_admin:
+                    pending = await asyncio.to_thread(database.selected_version)
+                    result["versions"] = [item.public() for item in profiles.values()]
+                    result["running_version"] = running_version
+                    result["pending_version"] = pending
+                return reply(result, 200)
+            if action != "review" and not is_admin:
+                return failure("forbidden", 403)
+            value = await action_body(request, disconnect)
+            if action == "review":
+                fields(value, request_id=str, outcome=str)
+                reviewed = await asyncio.to_thread(
+                    database.review, operator.id, value["request_id"], value["outcome"]
+                )
+                if not reviewed:
+                    return failure("not_pending", 409)
+                return reply({"status": "reviewed"}, 200)
+            if action == "create_account":
+                fields(value, name=str, role=str, quota=int)
+                account = await asyncio.to_thread(
+                    database.create_account, operator.id, value["name"], value["role"],
+                    value["quota"],
+                )
+                return reply({"account": account}, 201)
+            if action == "quota":
+                fields(value, account_id=str, quota=int)
+                changed = await asyncio.to_thread(
+                    database.change_quota, operator.id, value["account_id"], value["quota"]
+                )
+                return reply({"status": "updated"}, 200) if changed else failure("not_found", 404)
+            if action == "revoke":
+                fields(value, account_id=str)
+                revoked = await asyncio.to_thread(database.revoke, operator.id, value["account_id"])
+                if not revoked:
+                    return failure("not_found", 404)
+                engine.clear_account(value["account_id"])
+                return reply({"status": "revoked"}, 200)
+            fields(value, version=str)
+            requested = profiles.get(value["version"])
+            if requested is None:
+                return failure("unknown_version", 404)
+            if not requested.ready:
+                return failure("version_not_approved", 409)
+            await asyncio.to_thread(database.schedule_version, operator.id, requested.id)
+            return reply({"status": "scheduled", "version": requested.id}, 200)
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
+        except ValueError:
+            return failure("invalid_action", 400)
+        except sqlite3.Error:
+            return failure("operations_unavailable", 503)
+
+    for suffix, action, method in (
+        ("overview", "overview", "GET"),
+        ("reports/review", "review", "POST"),
+        ("accounts", "create_account", "POST"),
+        ("accounts/quota", "quota", "POST"),
+        ("accounts/revoke", "revoke", "POST"),
+        ("versions/select", "select_version", "POST"),
+    ):
+        app.add_route(f"/v1/admin/{suffix}", partial(admin, action=action), methods=[method])

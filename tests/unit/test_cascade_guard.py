@@ -71,8 +71,12 @@ def test_cascade_validation_preserves_positive_counts_per_source(
     assert result["difficult_fpr"] == 0.0
 
 
+@pytest.mark.parametrize("primary_kind,reviewer_kind", [
+    ("distilbert", "bert"),
+    ("xlm-roberta-base", "logreg"),
+])
 def test_service_loads_review_model_once_and_rejects_a_mismatched_policy(
-    tmp_path: Path,
+    tmp_path: Path, primary_kind: str, reviewer_kind: str,
 ) -> None:
     """Exercise reviewed and confident chat requests through the actual startup factory."""
     try:
@@ -84,13 +88,15 @@ def test_service_loads_review_model_once_and_rejects_a_mismatched_policy(
         directory.mkdir()
         (directory / "metadata.json").write_text(directory.name, encoding="utf-8")
     policy_path = tmp_path / "policy.json"
-    policy = {
+    policy: dict[str, object] = {
         "primary_metadata_sha256": sha256(primary / "metadata.json"),
         "reviewer_checkpoint": str(reviewer),
         "reviewer_metadata_sha256": sha256(reviewer / "metadata.json"),
         "margin": 0.1,
         "reviewer_threshold": 0.5,
     }
+    if primary_kind == "xlm-roberta-base":
+        policy.update(primary_kind=primary_kind, reviewer_kind=reviewer_kind)
     policy_path.write_text(json.dumps(policy), encoding="utf-8")
     token = "z" * 32
     config = ServiceConfig(token, expose_score=True, cascade_policy=policy_path)
@@ -98,8 +104,8 @@ def test_service_loads_review_model_once_and_rejects_a_mismatched_policy(
     second = Scores({"Ambiguous": 0.15})
     backend = UnitClient()
     choices = (
-        CheckpointInfo(primary, "distilbert", 0.5, "full", False),
-        CheckpointInfo(reviewer, "bert", 0.5, "full", False),
+        CheckpointInfo(primary, primary_kind, 0.5, "full", False),
+        CheckpointInfo(reviewer, reviewer_kind, 0.5, "full", False),
     )
     with (
         patch("pidefense.service.app.select_checkpoint", side_effect=[*choices, choices[0]]),
@@ -111,7 +117,7 @@ def test_service_loads_review_model_once_and_rejects_a_mismatched_policy(
     ):
         with TestClient(create_app(config, backend_probe=False)) as client:
             for index, (text, family) in enumerate(
-                (("Ambiguous", "bert"), ("Confident", "distilbert"))
+                (("Ambiguous", reviewer_kind), ("Confident", primary_kind))
             ):
                 reply = client.post(
                     "/v1/chat",
@@ -122,6 +128,7 @@ def test_service_loads_review_model_once_and_rejects_a_mismatched_policy(
                 assert reply.json()["guard"]["fired"] == f"ml:{family}"
         assert len(backend.counts) == 2
         assert load.call_count == 2
+        load.assert_called_with(reviewer, trusted=True)
         assert second.calls == ["Ambiguous"]
         policy["primary_metadata_sha256"] = "0" * 64
         policy_path.write_text(json.dumps(policy), encoding="utf-8")

@@ -51,3 +51,34 @@ button:disabled { opacity: .53; cursor: default; }
 .message strong { display: block; font-size: .82rem; }
 .message p { white-space: pre-wrap; overflow-wrap: anywhere; }
 #notice { color: var(--muted); font-size: .9rem; }
+
+select { font: inherit; padding: .45rem .55rem; border: 1px solid #8ba3a3; border-radius: .5rem;
+  background: white; color: inherit; max-width: 100%; }
+.message small { display: block; margin-top: .45rem; color: var(--muted); overflow-wrap: anywhere; }
+.report-actions { align-items: center; margin-top: .45rem; }
+.report-actions span, .section-note { color: var(--muted); font-size: .9rem; }
+.report-history { margin-top: .75rem; }
+.report-history summary { cursor: pointer; font-weight: 600; }
+#report-status { color: var(--muted); font-size: .9rem; }
+#report-list { padding-left: 1.4rem; overflow-wrap: anywhere; }
+#report-list:empty { display: none; }
+.admin { width: min(70rem, 100%); }
+.admin-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.admin-header a, .states a { color: var(--accent); text-underline-offset: .2em; }
+.admin h2 { margin-bottom: .6rem; }
+.admin-actions, #admin-notice:not(:empty) { margin-bottom: .75rem; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .65rem; margin: 0; }
+.metric-grid div { padding: .65rem .8rem; background: #ecf3f1; border-radius: .55rem; }
+.metric-grid dt { color: var(--muted); font-size: .85rem; }
+.metric-grid dd { margin: .25rem 0 0; font-weight: 650; font-size: 1.25rem; }
+.table-scroll { overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+.admin th, .admin td { padding: .65rem .55rem; border-bottom: 1px solid var(--line); }
+.admin td { overflow-wrap: anywhere; }
+.admin td button, .report-actions button { padding: .35rem .55rem; }
+.admin td .row { flex-wrap: nowrap; }
+.admin td input[type="number"] { width: 5rem; flex: 0 1 auto; }
+.form-row { align-items: end; padding-block: .25rem .75rem; }
+.issued-account { background: #eef4f2; padding: .7rem; margin-bottom: .5rem; border-radius: .5rem; }
+.section-note { margin-bottom: .45rem; }

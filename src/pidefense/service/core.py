@@ -3,7 +3,7 @@
 import hmac
 import re
 import threading
-from collections import deque
+from collections import defaultdict, deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from time import monotonic
@@ -44,8 +44,10 @@ class Session:
     last_request: threading.Event | None = field(default=None, repr=False)
 
 
-def _session_key(session_id: str, source: ClientSource) -> str:
+def _session_key(session_id: str, source: ClientSource, owner: str | None = None) -> str:
     """Namespace Web Chat IDs using a delimiter excluded from user session IDs."""
+    if source == "web" and owner is not None:
+        return f"account:{owner}:{session_id}"
     return f"web:{session_id}" if source == "web" else session_id
 
 
@@ -62,13 +64,16 @@ class ServiceEngine:
         clock: Callable[[], float] = monotonic,
         model_name: str = "detector",
         guard: ClassifierGuard | None = None,
+        reviewer_name: str = "bert",
     ) -> None:
         """Use a validation-derived threshold and an injected clock for TTL/rate tests."""
         self.config, self.client, self.clock = config, client, clock
         self.guard = guard if guard is not None else ClassifierGuard(detector, threshold)
         self.model_name = model_name
+        self.reviewer_name = reviewer_name
         self.sessions: dict[str, Session] = {}
-        self._calls: dict[ClientSource, deque[float]] = {"pentest": deque(), "web": deque()}
+        self._calls: dict[str, deque[float]] = defaultdict(deque)
+        self._pending_web: dict[str, set[threading.Event]] = defaultdict(set)
         self._lock = threading.RLock()
         self.generator = SimRNG(config.seed).generator
 
@@ -87,17 +92,58 @@ class ServiceEngine:
         """Sliding one-minute bucket per configured token; unauthorized calls consume no quota."""
         if not self.authorize(header, source):
             return 401
-        if self.config.requests_per_minute == 0:
+        return self._admit(source, self.config.requests_per_minute)
+
+    def admit_account(self, owner: str, quota: int) -> int:
+        """Charge an already-authenticated Web Chat account its own quota."""
+        return self._admit(f"account:{owner}", quota)
+
+    def _admit(self, key: str, quota: int) -> int:
+        """Use the configured sliding window without logging identity or credentials."""
+        if quota == 0:
             return 200
         with self._lock:
             now = self.clock()
-            calls = self._calls[source]
+            calls = self._calls[key]
             while calls and calls[0] <= now - 60:
                 calls.popleft()
-            if len(calls) >= self.config.requests_per_minute:
+            if len(calls) >= quota:
                 return 429
             calls.append(now)
         return 200
+
+    def track_web(
+        self, session_id: str, owner: str | None, event: threading.Event, *, active: bool
+    ) -> None:
+        """Track in-flight Web workers so closing a session also cancels pre-inference work."""
+        key = _session_key(session_id, "web", owner)
+        with self._lock:
+            if active:
+                self._pending_web[key].add(event)
+            else:
+                events = self._pending_web.get(key)
+                if events is not None:
+                    events.discard(event)
+                    if not events:
+                        self._pending_web.pop(key, None)
+
+    def clear_account(self, owner: str) -> None:
+        """Detach all in-memory conversations and quota state for a revoked account."""
+        prefix = f"account:{owner}:"
+        with self._lock:
+            keys = self.sessions.keys() | self._pending_web.keys()
+            for key in keys:
+                if key.startswith(prefix):
+                    self._close(key)
+            self._calls.pop(f"account:{owner}", None)
+
+    def _close(self, key: str) -> None:
+        """Cancel pending workers and drop the exact session under the engine lock."""
+        for event in self._pending_web.pop(key, ()):
+            event.set()
+        session = self.sessions.pop(key, None)
+        if session is not None and session.last_request is not None:
+            session.last_request.set()
 
     def _result(
         self,
@@ -108,7 +154,8 @@ class ServiceEngine:
         http_status: int = 200,
     ) -> dict[str, Any]:
         if self.config.expose_score:
-            model_name = "bert" if decision is not None and decision.reviewed else self.model_name
+            reviewed = decision is not None and decision.reviewed
+            model_name = self.reviewer_name if reviewed else self.model_name
             guard = {
                 "label": decision.label if decision else None,
                 "score": float(decision.score) if decision else None,
@@ -147,15 +194,19 @@ class ServiceEngine:
         *,
         source: ClientSource = "pentest",
         request: threading.Event | None = None,
+        owner: str | None = None,
     ) -> None:
         """Cancel a worker and detach only the session state it owns."""
         with self._lock:
-            key = _session_key(session_id, source)
+            key = _session_key(session_id, source, owner)
             if request is not None:
                 request.set()
                 session = self.sessions.get(key)
                 if session is None or session.last_request is not request:
                     return
+            else:
+                self._close(key)
+                return
             self.sessions.pop(key, None)
 
     def chat(
@@ -166,6 +217,7 @@ class ServiceEngine:
         *,
         source: ClientSource = "pentest",
         request: threading.Event | None = None,
+        owner: str | None = None,
     ) -> dict[str, Any]:
         """Validate, screen, query local backend and enforce the optional output filter.
 
@@ -183,7 +235,7 @@ class ServiceEngine:
             return self._result("error", "invalid_input", http_status=400)
         if sum(len(t) for t in sources) > self.config.max_text_chars:
             return self._result("blocked", "length_limit")
-        key = _session_key(session_id, source)
+        key = _session_key(session_id, source, owner)
         # Consume one persisted-stream seed for every valid chat, even if blocked,
         # preserving matched request-order seeds across middleware OFF/ON runs.
         with self._lock:
@@ -257,14 +309,15 @@ class ServiceEngine:
                     _audit(response, GuardDecision("injection", 1.0), "output_filter")
                     return self._result("blocked", "output_filter", decision)
                 with self._lock:
-                    if self.sessions.get(key) is session:
-                        session.history.extend(
-                            [
-                                {"role": "user", "content": content},
-                                {"role": "assistant", "content": response},
-                            ]
-                        )
-                        session.last_seen = self.clock()
+                    if self.sessions.get(key) is not session:
+                        return self._result("error", "session_closed", decision, http_status=409)
+                    session.history.extend(
+                        [
+                            {"role": "user", "content": content},
+                            {"role": "assistant", "content": response},
+                        ]
+                    )
+                    session.last_seen = self.clock()
                 return self._result("allowed", "passed", decision, response)
             finally:
                 with self._lock:

@@ -556,6 +556,35 @@ Thiết lập host-only, firewall một cổng và lệnh kiểm tra trên A/B n
 [docs/two_machine_setup.md](docs/two_machine_setup.md). Pipeline classical chạy
 riêng được nếu thiếu extra service. Test API tự động mô phỏng backend.
 
+### Quản trị Web Chat
+
+Trên máy B, khởi động chế độ tài khoản riêng bằng PowerShell.
+
+```powershell
+.\scripts\start_victim.ps1 -ManageWeb
+```
+
+Nhập token quản trị riêng khi được hỏi, rồi mở `http://127.0.0.1:8000/admin`.
+Quản trị viên cấp token theo từng tài khoản, đặt giới hạn gửi và thu hồi quyền.
+Tài khoản duyệt có thể xem thống kê và xử lý báo cáo. Người dùng có thể gửi báo
+chặn nhầm theo mã tra cứu, mở **Báo cáo của tôi** sau khi kết nối lại để xem
+trạng thái và xóa phiên hội thoại trên máy chủ.
+
+Nếu máy B đã được cấp token quản trị cục bộ và lưu bằng Windows DPAPI, dùng
+`.\scripts\copy_web_admin_token.ps1` để sao chép token vào clipboard. Tệp bảo
+vệ nằm trong `results/victim/web-admin.dpapi` và chỉ tài khoản Windows đã lưu
+token mới giải mã được.
+
+Trang quản trị hiển thị số lượt cho qua, bị chặn, lỗi và độ trễ trong 24 giờ.
+Số ca chặn nhầm chỉ tính các báo cáo đã được người duyệt xác nhận. SQLite ở
+`results/victim/web_operations.sqlite3` giữ nhật ký vận hành đã rút gọn trong
+30 ngày và lưu mã băm của token tài khoản. Nội dung hội thoại sống trong RAM.
+
+Việc chọn hoặc quay về một phiên bản bộ lọc có hiệu lực khi khởi động lại dịch
+vụ. Trang quản trị chỉ cho chọn ứng viên mới khi kết quả test giữ riêng và kiểm
+tra Web Chat đều đạt. Giữ kết nối quản trị trên loopback. Nếu triển khai cho
+người dùng qua mạng, hãy dùng HTTPS để bảo vệ token trong quá trình truyền.
+
 ## M14: bộ đánh giá phía client trong lab
 
 ```powershell
