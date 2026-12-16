@@ -850,3 +850,9 @@
 - Dùng Isolation Forest, One-Class SVM và LOF novelty của scikit-learn trên CPU. Chọn ngưỡng theo giới hạn FPR trên validation sau khi fit đặc trưng và mô hình bằng các mẫu lành trong train.
 - Cache M9 không có nhãn họ tấn công thống nhất. E10 giữ riêng nguồn deepset theo mặc định để kiểm tra thay đổi miền. Giao thức này có thể phản ánh khác biệt về nguồn và văn phong của cả hai nhãn.
 - Chế độ kết hợp mặc định dùng OR giữa các ngưỡng validation độc lập. FPR của tổ hợp có thể cao hơn FPR của từng guard. Ghi kết quả bằng tên chạy mới để giữ lịch sử.
+
+## Giao thức cho luật kết hợp
+
+- Giới hạn từ vựng theo số văn bản train có chứa token hoặc bigram. Mỗi giao dịch train có item nhãn. Bộ lọc dùng dấu hiệu cấu trúc và từ vựng theo cùng bộ chuẩn hóa, không thêm nhãn khi suy luận.
+- Dùng cùng support, confidence và lift cho FP-Growth và Apriori. Giới hạn độ dài vế trái để giữ chi phí CPU. Validation xác định ngưỡng điểm của guard dùng luật, còn thứ hạng top luật dựa trên train.
+- Checkpoint JSON dùng FP-Growth và có giới hạn số luật. CSV held-out vẫn đo từng luật tìm được, kể cả luật ngoài checkpoint. Đếm số lỗi của classifier mà từng luật khớp và số block mới của tổ hợp trên test.

@@ -63,6 +63,7 @@ def main() -> None:
     try:
         for name in (
             "checkpoint", "model_root", "cascade_policy", "web_database", "anomaly_checkpoint",
+            "rule_checkpoint",
         ):
             if options.get(name) is not None:
                 if not isinstance(options[name], str | Path):

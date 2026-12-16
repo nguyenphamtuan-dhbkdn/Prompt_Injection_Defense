@@ -56,6 +56,8 @@ class ServiceConfig:
     anomaly_threshold: float | None = None
     anomaly_weight: float | None = None
     ensemble_threshold: float = 0.5
+    rule_checkpoint: Path | None = None
+    rule_threshold: float | None = None
 
     @property
     def web_enabled(self) -> bool:
@@ -82,6 +84,12 @@ class ServiceConfig:
             raise ValueError("Unknown input_mode")
         if self.input_mode != "classifier_only" and not isinstance(self.anomaly_checkpoint, Path):
             raise ValueError("Anomaly input mode requires a local anomaly_checkpoint")
+        if self.rule_checkpoint is not None and not isinstance(self.rule_checkpoint, Path):
+            raise ValueError("rule_checkpoint must be a local JSON path")
+        if self.rule_threshold is not None and (
+            type(self.rule_threshold) not in (float, int) or not 0 < self.rule_threshold <= 1
+        ):
+            raise ValueError("rule_threshold must be in (0, 1]")
         for key in ("anomaly_threshold", "anomaly_weight", "ensemble_threshold"):
             value = getattr(self, key)
             if value is None and key != "ensemble_threshold":

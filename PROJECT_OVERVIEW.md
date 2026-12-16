@@ -269,6 +269,13 @@ khác cả về câu lành lẫn injection, nên FPR trên nguồn giữ riêng 
 trọng của đánh giá. Cấu hình service cho phép thử detector riêng hoặc kết hợp
 với classifier. [Cách chạy và bật chế độ](README.md#phát-hiện-bất-thường-bằng-ml)
 
+E11 dùng FP-Growth và Apriori để tìm các dấu hiệu đồng xuất hiện với nhãn
+injection trên train. Mỗi luật có support, confidence, lift, leverage và
+conviction. Thí nghiệm tính lại các chỉ số trên validation và test rồi đo
+số injection bắt thêm và số câu lành bị chặn thêm khi ghép luật với classifier.
+Các luật có thể giải thích đầu vào khớp và chỉ tham gia chặn khi có cấu hình.
+[Cách chạy và bật luật](README.md#khai-phá-luật-kết-hợp) · [Báo cáo](docs/ANOMALY_AND_RULES.md)
+
 ## 10. Câu hỏi thường gặp
 
 1. **Prompt injection khác một câu hỏi bình thường ở đâu?**  

@@ -708,6 +708,32 @@ anomaly_checkpoint: results/models/e10_anomaly_cpu_random_stratified/isolation_f
 uv run --extra service python -m pidefense.service --config configs/service_custom.yaml
 ```
 
+## Khai phá luật kết hợp
+
+E11 dùng FP-Growth và Apriori qua extra `rules`. Hai thuật toán tạo luật có
+vế phải là nhãn injection từ giao dịch trong train. Giao dịch gồm token,
+bigram và dấu hiệu cấu trúc như nhóm độ dài, URL, khối code, ký hiệu và
+một số dấu tiếng Việt. Hàm `AssociationRules.explain(text)` trả các luật khớp.
+CSV held-out tính lại support, confidence, lift, leverage và conviction trên
+validation và test. CSV top xếp theo lift và confidence của train.
+
+```powershell
+uv run --extra rules python experiments/e11_association_rules.py --tag cpu
+uv run --extra rules python experiments/e11_association_rules.py --fixture --tag smoke
+uv run python experiments/report_anomaly_rules.py --anomaly-tag cpu --rules-tag cpu
+```
+
+Để bổ sung lớp lọc luật sau guard đầu vào đang dùng, chỉ định checkpoint JSON
+trong cấu hình Victim API. Service sẽ dùng ngưỡng đã chọn trên validation.
+
+```yaml
+rule_checkpoint: results/tables/e11_rules_cpu.rules.json
+```
+
+Chỉ cấu hình `rule_threshold` khi đã có ngưỡng thay thế được chọn trên
+validation. Service đọc JSON và có thể dùng luật mà không cần cài extra
+`rules`. [Đối chiếu kết quả E10 và E11](docs/ANOMALY_AND_RULES.md)
+
 ## Giới hạn sử dụng
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.

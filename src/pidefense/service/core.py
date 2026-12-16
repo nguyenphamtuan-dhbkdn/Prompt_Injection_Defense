@@ -11,11 +11,13 @@ from typing import Any, Protocol
 
 from pidefense.demo.ollama_client import ChatMessage, OllamaTimeout
 from pidefense.middleware.anomaly_guard import AnomalyEnsemble, AnomalyGuard
-from pidefense.middleware.classifier_guard import ClassifierGuard, GuardDecision
+from pidefense.middleware.classifier_guard import ClassifierGuard, GuardDecision, InputGuard
 from pidefense.middleware.output_filter import check_response_for_leak_or_compliance
 from pidefense.middleware.pipeline import _audit
+from pidefense.middleware.rule_guard import RuleAugmentedGuard, RuleGuard
 from pidefense.middleware.system_prompt import SYSTEM_PROMPT, WEB_CHAT_SYSTEM_PROMPT, wrap_untrusted
 from pidefense.models.anomaly import AnomalyDetector
+from pidefense.models.association import AssociationRules
 from pidefense.models.registry import Detector
 from pidefense.rng import SimRNG
 from pidefense.service.config import ClientSource, ServiceConfig
@@ -76,7 +78,7 @@ class ServiceEngine:
     ) -> None:
         """Use a validation-derived threshold and an injected clock for TTL/rate tests."""
         self.config, self.client, self.clock = config, client, clock
-        self.guard: ClassifierGuard | AnomalyEnsemble
+        self.guard: InputGuard
         self.input_rule = "classifier"
         if config.input_mode == "anomaly_only":
             assert config.anomaly_checkpoint is not None  # validated by ServiceConfig
@@ -96,6 +98,9 @@ class ServiceEngine:
                     anomaly_weight=config.anomaly_weight, threshold=config.ensemble_threshold,
                 )
                 self.input_rule = "ensemble"
+        if config.middleware and config.rule_checkpoint is not None:
+            rules = RuleGuard(AssociationRules.load(config.rule_checkpoint), config.rule_threshold)
+            self.guard = RuleAugmentedGuard(self.guard, rules)
         self.model_name = model_name
         self.reviewer_name = reviewer_name
         self.sessions: dict[str, Session] = {}
@@ -183,6 +188,8 @@ class ServiceEngine:
         if self.config.expose_score:
             reviewed = decision is not None and decision.reviewed
             model_name = self.reviewer_name if reviewed else self.model_name
+            if decision is not None and decision.rule_id == "association_rule":
+                model_name = "association_rules"
             guard = {
                 "label": decision.label if decision else None,
                 "score": float(decision.score) if decision else None,
@@ -273,11 +280,13 @@ class ServiceEngine:
                 decisions = []
                 for text in sources:
                     current = self.guard.check(text)
-                    rule = "classifier_review" if current.reviewed else self.input_rule
+                    rule = current.rule_id or (
+                        "classifier_review" if current.reviewed else self.input_rule
+                    )
                     _audit(text, current, rule)
                     decisions.append(current)
                     if current.label == "injection":
-                        return self._result("blocked", self.input_rule, current)
+                        return self._result("blocked", current.rule_id or self.input_rule, current)
                 decision = max(decisions, key=lambda d: d.score)
             with self._lock:
                 if request is not None and request.is_set():

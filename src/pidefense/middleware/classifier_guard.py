@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, replace
 from math import isfinite
-from typing import Literal
+from typing import Literal, Protocol
 
 from pidefense.models.registry import Detector
 
@@ -25,6 +25,15 @@ class GuardDecision:
     score: float
     technique_guess: str | None = None
     reviewed: bool = False
+    rule_id: str | None = None
+
+
+class InputGuard(Protocol):
+    """Contract for a fitted input guard or composition of guards."""
+
+    def check(self, text: str) -> GuardDecision:
+        """Classify a single untrusted input and return the decision."""
+        ...
 
 
 class ClassifierGuard:

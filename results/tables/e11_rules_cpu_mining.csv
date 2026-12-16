@@ -1,0 +1,3 @@
+algorithm,rules,seconds,same_rules_and_train_metrics
+fpgrowth,1418,317.79848639999545,True
+apriori,1418,2.493268400001398,True
