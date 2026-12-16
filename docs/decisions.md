@@ -844,3 +844,9 @@
 - Bật tài khoản riêng bằng `-ManageWeb`. Người dùng gửi chat và xem báo cáo của mình. Người duyệt xử lý hàng đợi. Quản trị viên cấp hoặc thu hồi tài khoản, đặt quota và chọn bộ lọc. Khởi động cục bộ mặc định trên loopback. Token cấp cho từng tài khoản được lưu dưới dạng mã băm. Token khởi tạo quản trị lưu cục bộ bằng Windows DPAPI khi đã cấp trên máy B.
 - Báo cáo gắn với mã tra cứu của một lượt bị chặn và thuộc về tài khoản gửi lượt đó. Lý do và kết luận chọn từ danh sách cố định. Người duyệt có thể chọn chưa đủ thông tin nếu dữ liệu rút gọn không đủ căn cứ. Hội thoại ở RAM và có thể xóa trên máy chủ. SQLite giữ thông tin vận hành và báo cáo 30 ngày.
 - Chọn hoặc quay về một phiên bản có hiệu lực khi khởi động lại. Phiên bản A tiếp tục chạy trên máy B. Việc chọn ứng viên kiểm tra hash của báo cáo và đọc kết quả trên các tập test giữ riêng cùng kiểm tra Web Chat.
+
+## Giao thức cho detector novelty
+
+- Dùng Isolation Forest, One-Class SVM và LOF novelty của scikit-learn trên CPU. Chọn ngưỡng theo giới hạn FPR trên validation sau khi fit đặc trưng và mô hình bằng các mẫu lành trong train.
+- Cache M9 không có nhãn họ tấn công thống nhất. E10 giữ riêng nguồn deepset theo mặc định để kiểm tra thay đổi miền. Giao thức này có thể phản ánh khác biệt về nguồn và văn phong của cả hai nhãn.
+- Chế độ kết hợp mặc định dùng OR giữa các ngưỡng validation độc lập. FPR của tổ hợp có thể cao hơn FPR của từng guard. Ghi kết quả bằng tên chạy mới để giữ lịch sử.

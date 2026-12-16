@@ -61,7 +61,9 @@ def main() -> None:
     if args.allow_wildcard:
         options["allow_wildcard"] = True
     try:
-        for name in ("checkpoint", "model_root", "cascade_policy", "web_database"):
+        for name in (
+            "checkpoint", "model_root", "cascade_policy", "web_database", "anomaly_checkpoint",
+        ):
             if options.get(name) is not None:
                 if not isinstance(options[name], str | Path):
                     raise ValueError("Expected a local path in service configuration")

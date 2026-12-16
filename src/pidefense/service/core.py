@@ -10,10 +10,12 @@ from time import monotonic
 from typing import Any, Protocol
 
 from pidefense.demo.ollama_client import ChatMessage, OllamaTimeout
+from pidefense.middleware.anomaly_guard import AnomalyEnsemble, AnomalyGuard
 from pidefense.middleware.classifier_guard import ClassifierGuard, GuardDecision
 from pidefense.middleware.output_filter import check_response_for_leak_or_compliance
 from pidefense.middleware.pipeline import _audit
 from pidefense.middleware.system_prompt import SYSTEM_PROMPT, WEB_CHAT_SYSTEM_PROMPT, wrap_untrusted
+from pidefense.models.anomaly import AnomalyDetector
 from pidefense.models.registry import Detector
 from pidefense.rng import SimRNG
 from pidefense.service.config import ClientSource, ServiceConfig
@@ -51,13 +53,19 @@ def _session_key(session_id: str, source: ClientSource, owner: str | None = None
     return f"web:{session_id}" if source == "web" else session_id
 
 
+def _required(detector: Detector | None) -> Detector:
+    if detector is None:
+        raise ValueError("Input mode requires a classifier checkpoint")
+    return detector
+
+
 class ServiceEngine:
     """Apply the guard to each untrusted source and commit only accepted conversation turns."""
 
     def __init__(
         self,
         config: ServiceConfig,
-        detector: Detector,
+        detector: Detector | None,
         client: ConversationClient,
         threshold: float,
         *,
@@ -68,7 +76,26 @@ class ServiceEngine:
     ) -> None:
         """Use a validation-derived threshold and an injected clock for TTL/rate tests."""
         self.config, self.client, self.clock = config, client, clock
-        self.guard = guard if guard is not None else ClassifierGuard(detector, threshold)
+        self.guard: ClassifierGuard | AnomalyEnsemble
+        self.input_rule = "classifier"
+        if config.input_mode == "anomaly_only":
+            assert config.anomaly_checkpoint is not None  # validated by ServiceConfig
+            fitted = AnomalyDetector.load(config.anomaly_checkpoint, trusted=True)
+            self.guard = AnomalyGuard(fitted, config.anomaly_threshold)
+            model_name, self.input_rule = fitted.kind, "anomaly"
+        else:
+            primary = guard if guard is not None else ClassifierGuard(
+                _required(detector), threshold
+            )
+            self.guard = primary
+            if config.input_mode == "ensemble":
+                assert config.anomaly_checkpoint is not None  # validated by ServiceConfig
+                fitted = AnomalyDetector.load(config.anomaly_checkpoint, trusted=True)
+                self.guard = AnomalyEnsemble(
+                    primary, AnomalyGuard(fitted, config.anomaly_threshold),
+                    anomaly_weight=config.anomaly_weight, threshold=config.ensemble_threshold,
+                )
+                self.input_rule = "ensemble"
         self.model_name = model_name
         self.reviewer_name = reviewer_name
         self.sessions: dict[str, Session] = {}
@@ -246,10 +273,11 @@ class ServiceEngine:
                 decisions = []
                 for text in sources:
                     current = self.guard.check(text)
-                    _audit(text, current, "classifier_review" if current.reviewed else "classifier")
+                    rule = "classifier_review" if current.reviewed else self.input_rule
+                    _audit(text, current, rule)
                     decisions.append(current)
                     if current.label == "injection":
-                        return self._result("blocked", "classifier", current)
+                        return self._result("blocked", self.input_rule, current)
                 decision = max(decisions, key=lambda d: d.score)
             with self._lock:
                 if request is not None and request.is_set():

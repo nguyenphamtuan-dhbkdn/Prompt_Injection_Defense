@@ -84,6 +84,9 @@ def probe_ollama(config: ServiceConfig) -> bool:
 
 def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
     """Require own trusted checkpoint hashes and its validation operating threshold."""
+    client = OllamaClient(config.ollama_host, config.ollama_model, config.timeout_seconds)
+    if config.input_mode == "anomaly_only":
+        return ServiceEngine(config, None, client, 0.5)
     selected = select_checkpoint(
         config.model_root, name=config.model_name, explicit_path=config.checkpoint
     )
@@ -113,7 +116,6 @@ def engine_from_checkpoint(config: ServiceConfig) -> ServiceEngine:
             ),
             policy.margin,
         )
-    client = OllamaClient(config.ollama_host, config.ollama_model, config.timeout_seconds)
     return ServiceEngine(
         config, detector, client, selected.threshold, model_name=selected.kind, guard=guard,
         reviewer_name=reviewer_name,

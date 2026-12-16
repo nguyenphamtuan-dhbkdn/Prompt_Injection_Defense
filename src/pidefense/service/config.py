@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from pidefense.config import MiddlewareConfig, validate_seed
+from pidefense.middleware.anomaly_guard import InputMode
 
 ClientSource = Literal["pentest", "web"]
 
@@ -50,6 +51,12 @@ class ServiceConfig:
     web_database: Path | None = None
     web_admin_token: str | None = field(default=None, repr=False)
 
+    input_mode: InputMode = "classifier_only"
+    anomaly_checkpoint: Path | None = None
+    anomaly_threshold: float | None = None
+    anomaly_weight: float | None = None
+    ensemble_threshold: float = 0.5
+
     @property
     def web_enabled(self) -> bool:
         """Enable Web Chat through either its shared token or managed accounts."""
@@ -71,6 +78,16 @@ class ServiceConfig:
             raise ValueError("Managed Web Chat requires its own administrator token and database")
         if self.web_enabled and (not self.middleware or not self.output_filter):
             raise ValueError("Web Chat requires input and output filtering")
+        if self.input_mode not in ("classifier_only", "anomaly_only", "ensemble"):
+            raise ValueError("Unknown input_mode")
+        if self.input_mode != "classifier_only" and not isinstance(self.anomaly_checkpoint, Path):
+            raise ValueError("Anomaly input mode requires a local anomaly_checkpoint")
+        for key in ("anomaly_threshold", "anomaly_weight", "ensemble_threshold"):
+            value = getattr(self, key)
+            if value is None and key != "ensemble_threshold":
+                continue
+            if type(value) not in (int, float) or not 0 <= value <= 1:
+                raise ValueError(f"{key} must be in [0, 1]")
         validate_seed(self.seed)
         from pidefense.models.selection import model_kind
 

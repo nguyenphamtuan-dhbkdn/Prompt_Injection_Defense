@@ -674,6 +674,40 @@ Tên `_overnight` là budget CPU cấu hình, `_full` mới là full theo config
 truy cập tài liệu chính thức. Nhãn heuristic luôn pending review. Ollama live,
 hai process HTTP và hai VM chưa chạy trong lượt này. Xem [tổng kết qua đêm](docs/OVERNIGHT_REPORT.md).
 
+## Phát hiện bất thường bằng ML
+
+E10 mới so sánh hồi quy logistic với Isolation Forest, One-Class SVM và Local
+Outlier Factor chạy ở chế độ novelty. TF-IDF từ/ký tự, TruncatedSVD và detector
+chỉ fit trên câu lành của train. Điểm novelty được chuẩn hóa trên train và chọn
+ngưỡng trên validation theo giới hạn FPR. Chế độ giữ riêng nguồn dùng dữ liệu từ
+một dataset chưa xuất hiện trong train hoặc validation.
+
+```powershell
+uv run python experiments/e10_anomaly_detection.py --tag cpu
+uv run python experiments/e10_anomaly_detection.py --fixture --tag smoke
+```
+
+Tùy chọn `--fixture` dùng dữ liệu nhỏ có sẵn trong repo. Lượt thường cần cache
+M9 cục bộ. CSV, hình và metadata nằm trong `results/tables` và
+`results/figures`. Chọn một checkpoint joblib đáng tin cậy từ
+`results/models/e10_anomaly_<tag>_<protocol>/`.
+
+Trong một bản sao cấu hình Victim API, thêm các khóa sau để bật chế độ kết hợp.
+
+```yaml
+input_mode: ensemble
+anomaly_checkpoint: results/models/e10_anomaly_cpu_random_stratified/isolation_forest.joblib
+```
+
+`classifier_only` là mặc định. `anomaly_only` chỉ nạp checkpoint novelty.
+`ensemble` mặc định chặn khi một trong hai guard báo injection. Nếu đặt
+`anomaly_weight`, chế độ này dùng tổng điểm có trọng số và `ensemble_threshold`.
+`anomaly_threshold` ghi đè ngưỡng đã lưu. Chọn mọi ngưỡng ghi đè trên validation.
+
+```powershell
+uv run --extra service python -m pidefense.service --config configs/service_custom.yaml
+```
+
 ## Giới hạn sử dụng
 
 Đây là dự án nghiên cứu, chưa phải hệ thống an toàn dùng trong sản phẩm.

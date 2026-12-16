@@ -263,6 +263,12 @@ Các gói học sâu và service là thành phần cài thêm. Dự án có bằ
 
 Hình có sẵn để dùng cùng số đo đúng phạm vi. [Loss của XLM-RoBERTa A](results/multilingual_v3/A/xlm-roberta-base-evaluation/loss.png) · [Ma trận nhầm lẫn E09 phân tầng](results/figures/e09_random_stratified_confusion_cpufull.png) · [Ma trận nhầm lẫn E09 giữ riêng nguồn](results/figures/e09_source_held_out_confusion_cpufull.png)
 
+E10 bổ sung phép đối chiếu với Isolation Forest, One-Class SVM và Local Outlier
+Factor. Các detector học phân phối của câu lành. Dữ liệu nguồn chưa thấy có thể
+khác cả về câu lành lẫn injection, nên FPR trên nguồn giữ riêng là một phần quan
+trọng của đánh giá. Cấu hình service cho phép thử detector riêng hoặc kết hợp
+với classifier. [Cách chạy và bật chế độ](README.md#phát-hiện-bất-thường-bằng-ml)
+
 ## 10. Câu hỏi thường gặp
 
 1. **Prompt injection khác một câu hỏi bình thường ở đâu?**  
