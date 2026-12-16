@@ -12,6 +12,7 @@ from uuid import uuid4
 from pidefense.middleware.classifier_guard import GuardDecision
 from pidefense.service.file_config import FileUploadConfig
 from pidefense.service.file_scan import FileRejected, extract_file, safe_filename, scan_file
+from pidefense.service.telemetry import note_error
 
 FILE_ID = re.compile(r"[a-f0-9]{32}")
 
@@ -90,7 +91,8 @@ class FileStore:
             return result, 200
         except FileRejected as exc:
             return {**info, "status": "error", "error": exc.code}, exc.http_status
-        except Exception:
+        except Exception as exc:
+            note_error("file_scan_failed", exc)
             return {**info, "status": "error", "error": "file_scan_failed"}, 500
         finally:
             with self._lock:

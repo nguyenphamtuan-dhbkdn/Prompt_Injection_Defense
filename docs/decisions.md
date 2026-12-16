@@ -876,3 +876,21 @@
 - PDF được giữ ngắn hạn trong thư mục tạm ngoài web root với tên UUID. Tệp văn bản được đọc trong RAM. Giới hạn bộ nhớ dùng Windows Job Object hoặc `RLIMIT_AS` trên nền tảng hỗ trợ. Nếu không áp được giới hạn, tiến trình trả lỗi trước khi đọc PDF. Quét nội dung các trường ẩn đã trích xuất và ghi số ký tự ẩn phát hiện. Chỉ thân tài liệu đã chuẩn hóa được dùng làm tham khảo cho LLM. [Windows Job Objects](https://learn.microsoft.com/windows/win32/procthread/job-objects)
 - ID có hạn dùng theo chủ sở hữu và tồn tại trong tiến trình dịch vụ. Chế độ token dùng chung chia sẻ một hạn mức. Tệp bị chặn chỉ giữ bản ghi rút gọn gồm mã băm, tên đã làm sạch, kích thước, thời điểm và lý do. File đã dùng chỉ được đưa vào lượt chat gắn tệp. Khi mở lại lịch sử, tên và trạng thái đã quét vẫn có thể hiển thị trong chế độ tài khoản.
 - E13 xác thực ID và hash của tập test theo manifest checkpoint. Hai định dạng dùng cùng văn bản chuẩn hóa có thể biểu diễn bằng WinAnsi để PDF mẫu dùng phông chuẩn. Phạm vi này giới hạn mức độ đại diện về ngôn ngữ. Độ trễ gồm trích xuất và quét, còn tạo tệp và gọi LLM nằm ngoài phép đo.
+
+## Bảng điều khiển và nhật ký quản trị
+
+- Dùng JSON Lines xoay vòng theo từng luồng để đọc được bằng công cụ hệ điều hành.
+  Mỗi thế hệ có tên cố định sau khi tạo. Con trỏ giữ thế hệ và vị trí byte để
+  tiếp tục đọc khi phát sinh bản ghi mới hoặc khi tệp hiện hành xoay vòng.
+- Dùng múi giờ Việt Nam khi gom giờ/ngày. So sánh với khoảng ngay trước có cùng
+  độ dài. Khi kỳ trước chưa có quan sát, giao diện để trống chênh lệch.
+- Ghi quyết định từ khi bật giám sát. Các bản ghi chat SQLite cũ thiếu nguồn và
+  detector, nên giữ nguyên thống kê Web Chat 24 giờ và dùng nhật ký mới cho
+  biểu đồ có bộ lọc thời gian. Nguồn ngữ cảnh của lượt chặn là lớp hoặc đầu vào
+  kích hoạt quyết định. Tệp được đếm một lần trên mỗi lượt quét hoàn tất.
+- Lưu mã lỗi và khung stack trace từ các trường đã chọn. Thông điệp tự do từ
+  thư viện và giá trị ngoại lệ có thể chứa dữ liệu nên được thay bằng mã ổn định.
+  Lọc URL/access theo mẫu tuyến đường đã đăng ký; các tuyến không khớp dùng
+  một nhãn chung. Audit giữ giá trị bộ lọc cố định và dấu băm của đầu vào tự do.
+- Dùng sidebar indigo, SVG nội bộ và bảng thay thế cho biểu đồ. Thiết kế bám theo
+  phần mô tả bằng chữ vì không có ảnh mẫu trong phiên triển khai.

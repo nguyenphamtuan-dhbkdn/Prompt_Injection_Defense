@@ -109,7 +109,29 @@ Nguồn huấn luyện. [TF-IDF](src/pidefense/features/tfidf.py) · [Mô hình 
 3. **Kiểm phản hồi.** Bộ lọc đầu ra dùng quy tắc và độ trùng văn bản để tìm dấu hiệu lộ chỉ dẫn nội bộ hoặc chatbot tuyên bố làm theo chỉ dẫn gây nhiễu. Khi qua các lớp đang bật, câu trả lời mới được trả về và lưu vào lịch sử phiên.
 4. **Ghi nhận vận hành.** Điểm bộ lọc mặc định chỉ dùng phía máy chủ. Log bộ lọc ghi độ dài, mã băm rút gọn, nhãn, điểm và lớp xử lý. Chế độ quản trị Web Chat có tài khoản theo vai trò, hạn mức, báo chặn nhầm theo mã lượt và nhật ký SQLite rút gọn. Lịch sử hội thoại ở RAM.
 
-Nguồn triển khai. [Middleware](src/pidefense/middleware/) · [Service engine](src/pidefense/service/core.py) · [Cấu hình máy B](configs/service_victim.yaml) · [Quản trị Web Chat](README.md#quản-trị-web-chat)
+Nguồn triển khai. [Middleware](src/pidefense/middleware/) · [Service engine](src/pidefense/service/core.py) · [Cấu hình máy B](configs/service_victim.yaml) · [Quản trị Web Chat](README.md#bảng-điều-khiển-và-nhật-ký-quản-trị)
+
+### Giám sát và quản trị
+
+Trang `/admin` có Tổng quan, Nhật ký truy cập, Nhật ký lỗi, Người dùng, Báo cáo
+chặn nhầm, Phiên bản bộ lọc và Lịch sử thay đổi. Bảng tổng quan dùng bản ghi
+HTTP, lỗi và quyết định bộ lọc còn lưu. Người duyệt tiếp tục dùng số liệu Web
+Chat 24 giờ và hàng đợi báo cáo. Log hỗ trợ tìm theo bộ lọc, mở chi tiết, đối
+chiếu mã yêu cầu, theo dõi trực tiếp và xuất CSV.
+
+Access log JSON Lines ghi thời gian UTC, UUID yêu cầu, phương thức, mẫu đường
+dẫn, trạng thái, thời gian xử lý, kích thước phản hồi, người dùng, IP và họ trình
+duyệt. Error log ghi mức, trình ghi log, mã lỗi, loại ngoại lệ, tên tệp và số
+dòng trong stack trace, UUID và người dùng khi có. Audit ghi ai đã tra cứu hoặc
+xuất loại log nào. Nội dung chat/tệp, query string, mật khẩu, token, cookie,
+Authorization và khóa API không được ghi.
+
+Thông số trong khối YAML `telemetry` điều khiển đường dẫn, dung lượng xoay vòng,
+số thế hệ giữ lại, số ngày lưu, giới hạn quét và xuất CSV. Chính sách IP hỗ trợ
+`mask`, `hash` và `full`; IP và tên đăng nhập là dữ liệu cá nhân. API GET
+`/api/admin/stats/*` và `/api/admin/logs/*` chỉ mở cho quản trị viên ở phía máy
+chủ. Mã kiểm thử chạy được với extra service, không tải mô hình lớn.
+[Cấu hình, quyền và lệnh kiểm thử](README.md#bảng-điều-khiển-và-nhật-ký-quản-trị)
 
 **Các phương án hai tầng.** Một thử nghiệm dùng DistilBERT trước, rồi BERT xét những ca gần ngưỡng. Vòng hardening khác đóng băng encoder XLM-RoBERTa A, tinh chỉnh đầu phân loại và dùng TF-IDF + Logistic Regression để xét lại vùng chưa chắc chắn. Hồ sơ máy B chỉ định checkpoint XLM-RoBERTa A cho chế độ một tầng đang dùng. Ứng viên hardening chưa vượt qua điều kiện kích hoạt, nên A tiếp tục là cấu hình vận hành ghi trong repo. [Thử nghiệm DistilBERT hai tầng](docs/CASCADE_GUARD.md) · [Báo cáo hardening](docs/WEB_CHAT_HARDENING.md) · [Quyết định tích hợp](docs/decisions.md#tích-hợp-xlm-roberta-kịch-bản-a-vào-victim-api)
 

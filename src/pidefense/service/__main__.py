@@ -1,7 +1,8 @@
-"""PowerShell-friendly authenticated victim service launcher; no access/request logs."""
+"""PowerShell-friendly authenticated victim service launcher."""
 
 import argparse
 import ipaddress
+import logging
 import os
 import sqlite3
 import warnings
@@ -15,6 +16,8 @@ from pidefense.service.config import ServiceConfig
 from pidefense.service.environment import apply_model_environment, web_credentials
 from pidefense.service.file_config import FileUploadConfig
 from pidefense.service.request_log import configure_terminal_logging
+from pidefense.service.telemetry import OperationalLogHandler
+from pidefense.service.telemetry_config import TelemetryConfig
 
 
 def main() -> None:
@@ -75,6 +78,16 @@ def main() -> None:
         except ValueError as exc:
             parser.exit(1, f"{exc}\n")
     try:
+        log_options = options.pop("telemetry", {})
+        if not isinstance(log_options, dict) or "ip_salt" in log_options or set(log_options) - set(
+            TelemetryConfig.__dataclass_fields__
+        ):
+            raise ValueError("Invalid nonsecret telemetry configuration")
+        if log_options.get("directory") is not None:
+            log_options["directory"] = Path(log_options["directory"])
+        options["telemetry"] = TelemetryConfig(
+            ip_salt=os.environ.get("PIDEFENSE_LOG_IP_SALT", ""), **log_options
+        )
         for name in (
             "checkpoint", "model_root", "cascade_policy", "web_database", "anomaly_checkpoint",
             "rule_checkpoint",
@@ -104,6 +117,10 @@ def main() -> None:
     except (ValueError, OSError, ImportError, sqlite3.Error):
         parser.exit(1, "Service setup failed: check local checkpoint, token and lab config\n")
     configure_terminal_logging()
+    telemetry = getattr(app.state, "telemetry", None)
+    if telemetry is not None:
+        logging.getLogger().addHandler(OperationalLogHandler(telemetry))
+        logging.captureWarnings(True)
     uvicorn.run(
         app,
         host=config.host,
@@ -111,7 +128,8 @@ def main() -> None:
         access_log=False,
         proxy_headers=False,
         server_header=False,
-        log_level="critical",
+        log_level="warning" if telemetry is not None else "critical",
+        log_config=None if telemetry is not None else uvicorn.config.LOGGING_CONFIG,
         limit_concurrency=config.session_limit,
     )
 

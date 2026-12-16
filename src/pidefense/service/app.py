@@ -3,9 +3,12 @@
 import asyncio
 import json
 import sqlite3
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import partial
 from hashlib import sha256
 from importlib import import_module
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from secrets import token_hex
 from threading import Event
@@ -20,6 +23,7 @@ from pidefense.models.checkpoint import load_checkpoint
 from pidefense.models.neural import torch_backend
 from pidefense.models.selection import NEURAL_KINDS, select_checkpoint
 from pidefense.provenance import sha256 as file_sha256
+from pidefense.service.admin_queries import mount_admin_queries
 from pidefense.service.cascade import CascadePolicy
 from pidefense.service.config import ClientSource, ServiceConfig
 from pidefense.service.core import ServiceEngine
@@ -27,6 +31,13 @@ from pidefense.service.file_routes import SHARED_OWNER, mount_files
 from pidefense.service.file_scan import FileRejected
 from pidefense.service.guard_versions import apply_version, versions
 from pidefense.service.request_log import RequestSummary, safe_session_id
+from pidefense.service.telemetry import (
+    AccessCapture,
+    Telemetry,
+    note_error,
+    observe_result,
+    request_key,
+)
 from pidefense.service.web_auth import WebAuth, browser_write
 from pidefense.service.web_routes import (
     Incoming,
@@ -141,8 +152,55 @@ def create_app(
         and config.checkpoint.resolve() == profile.checkpoint.resolve()
     ), None)
     engine = engine if engine is not None else engine_from_checkpoint(config)
-    app = fastapi.FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    try:
+        app_version = version("pidefense")
+    except PackageNotFoundError:
+        app_version = "v1"
+    directory = config.telemetry.directory
+    if directory is None and config.managed_web and store is not None:
+        directory = store.path.with_name(store.path.stem + "-logs")
+    secrets = tuple(value for value in (
+        config.token, config.web_token, config.web_admin_token, config.super_admin_password,
+        config.telemetry.ip_salt,
+    ) if value)
+    telemetry = Telemetry(directory, config.telemetry, secrets) if directory is not None else None
+
+    @asynccontextmanager
+    async def lifespan(_: RuntimeApp) -> AsyncIterator[None]:
+        if telemetry is None:
+            yield
+            return
+
+        async def expire() -> None:
+            while True:
+                await asyncio.sleep(60)
+                await asyncio.to_thread(telemetry.journal.prune)
+
+        await asyncio.to_thread(telemetry.journal.prune)
+        task = asyncio.create_task(expire())
+        try:
+            yield
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    app = fastapi.FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.engine = engine
+    if telemetry is not None:
+        app.state.telemetry = telemetry
+
+        async def resolve(scope: dict[str, Any]) -> None:
+            if store is None:
+                return
+            request = fastapi.Request(scope)
+            if request.headers.get("cookie" if auth is not None else "authorization"):
+                try:
+                    await web_principal(request, config, store, auth)
+                except sqlite3.Error:
+                    pass
+
+        app.add_middleware(AccessCapture, telemetry=telemetry, routes=app.router.routes,
+                           resolve=resolve)
 
     def reply(value: dict[str, Any], status: int = 200) -> RuntimeApp:
         """Return sanitized structured fields, never arbitrary exception messages."""
@@ -154,6 +212,9 @@ def create_app(
             value, status_code=status, headers={"Cache-Control": "no-store"}
         )
 
+    if config.managed_web and store is not None and telemetry is not None:
+        mount_admin_queries(app, config, store, auth, telemetry, reply)
+
     async def health(request: Incoming, *, source: ClientSource = "pentest") -> RuntimeApp:
         header = request.headers.get("authorization", "")
         principal = None
@@ -163,7 +224,8 @@ def create_app(
                 authorized = principal is not None
             else:
                 authorized = engine.authorize(header, source)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return reply({"status": "error", "error": "operations_unavailable"}, 503)
         if not authorized:
             return reply({"status": "error", "error": "unauthorized"}, 401)
@@ -173,6 +235,7 @@ def create_app(
                 "status": "ok",
                 "project": "pidefense-lab",
                 "api_version": "v1",
+                "app_version": app_version,
                 "backend_ready": ready,
                 "backend_checked": backend_probe,
                 "chat_timeout_seconds": config.timeout_seconds,
@@ -202,6 +265,7 @@ def create_app(
             """Capture selected response metadata before building the unchanged JSON response."""
             summary.capture(value)
             summary.http_status = status
+            observe_result(value, source="user_message", screening=config.middleware)
             stage = value.get("blocked_stage")
             if stage in ("input", "output"):
                 summary.stage = stage
@@ -278,7 +342,8 @@ def create_app(
                 ),
                 timeout=max(0.001, deadline - asyncio.get_running_loop().time()),
             )
-        except TimeoutError:
+        except TimeoutError as exc:
+            note_error("timeout", exc)
             engine.invalidate(session_id, source=source, request=cancelled, owner=owner)
             return finish({"status": "error", "error": "timeout"}, 504)
         except asyncio.CancelledError:
@@ -306,25 +371,28 @@ def create_app(
                     return reply({"status": "error", "error": "invalid_origin"}, 403)
                 principal = await web_principal(request, config, store, auth)
                 if principal is not None:
-                    request_id = token_hex(16)
+                    request_id = request_key() or token_hex(16)
             return await handle_chat(request, summary, principal, request_id)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             summary.http_status = 503
             return reply({"status": "error", "error": "operations_unavailable"}, 503)
-        except Exception:
+        except Exception as exc:
+            note_error("internal_error", exc)
             summary.http_status = 500
             return reply({"status": "error", "error": "internal_error"}, 500)
         finally:
             latency_ms = (perf_counter() - started) * 1000
-            summary.emit(latency_ms)
+            peer = (telemetry.ip(summary.client_ip) or "-") if telemetry is not None else None
+            summary.emit(latency_ms, stored_ip=peer)
             if store is not None and principal is not None and request_id is not None:
                 try:
                     await asyncio.to_thread(
                         store.record, request_id, principal.id, summary.status, summary.http_status,
                         summary.stage, latency_ms,
                     )
-                except sqlite3.Error:
-                    pass
+                except sqlite3.Error as exc:
+                    note_error("operations_unavailable", exc)
 
     app.add_route("/healthz", health, methods=["GET"])
     app.add_route("/v1/chat", chat, methods=["POST"])
@@ -351,9 +419,12 @@ def create_app(
         mount_files(app, config, engine, store, auth, reply, client_disconnect)
         if config.managed_web:
             app.add_route("/admin", partial(asset, "admin.html", "text/html"), methods=["GET"])
-            app.add_route(
-                "/admin.js", partial(asset, "admin.js", "text/javascript"), methods=["GET"]
-            )
+            for filename, media in (
+                ("admin.css", "text/css"), ("admin.js", "text/javascript"),
+                ("admin-charts.js", "text/javascript"), ("admin-logs.js", "text/javascript"),
+                ("admin-ui.js", "text/javascript"),
+            ):
+                app.add_route("/" + filename, partial(asset, filename, media), methods=["GET"])
         mount_web_tools(
             app, config, engine, store, auth, reply, client_disconnect, profiles, running_version
         )

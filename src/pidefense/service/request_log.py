@@ -80,12 +80,14 @@ class RequestSummary:
             else "error"
         )
 
-    def emit(self, latency_ms: float) -> None:
+    def emit(self, latency_ms: float, *, stored_ip: str | None = None) -> None:
         """Emit one line using monotonic elapsed milliseconds and validated metadata only."""
         try:
             peer = str(ipaddress.ip_address(self.client_ip))
         except ValueError:
             peer = "-"
+        if stored_ip is not None:
+            peer = stored_ip
         _LOGGER.info(
             SUMMARY_FORMAT,
             peer,

@@ -10,6 +10,7 @@ from typing import Literal
 from pidefense.config import MiddlewareConfig, validate_seed
 from pidefense.middleware.anomaly_guard import InputMode
 from pidefense.service.file_config import FileUploadConfig
+from pidefense.service.telemetry_config import TelemetryConfig
 
 ClientSource = Literal["pentest", "web"]
 ContextSource = Literal["user_message", "context_document", "uploaded_file"]
@@ -77,6 +78,7 @@ class ServiceConfig:
     rule_checkpoint: Path | None = None
     rule_threshold: float | None = None
     uploads: FileUploadConfig = field(default_factory=FileUploadConfig)
+    telemetry: TelemetryConfig = field(default_factory=TelemetryConfig)
 
     @property
     def account_web(self) -> bool:
@@ -97,6 +99,8 @@ class ServiceConfig:
         """Reject public/default-wildcard binds, weak/missing auth and unbounded resources."""
         if not isinstance(self.uploads, FileUploadConfig):
             raise ValueError("uploads must be a FileUploadConfig")
+        if not isinstance(self.telemetry, TelemetryConfig):
+            raise ValueError("telemetry must be a TelemetryConfig")
         if not _valid_token(self.token):
             raise ValueError("Lab Bearer token must contain at least 32 characters")
         if self.account_web or self.super_admin_password is not None:

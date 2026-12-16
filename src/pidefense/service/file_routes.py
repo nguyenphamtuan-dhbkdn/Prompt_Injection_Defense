@@ -11,6 +11,7 @@ from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
 from pidefense.service.file_scan import FileRejected
 from pidefense.service.file_store import FILE_ID
+from pidefense.service.telemetry import note_error, observe_result
 from pidefense.service.web_auth import WebAuth, browser_write
 from pidefense.service.web_routes import Incoming, Reply, RuntimeApp, web_principal
 from pidefense.service.web_store import WebStore
@@ -123,10 +124,12 @@ def mount_files(
             task.add_done_callback(lambda _: slots.release())
             release = False
             value, status = await asyncio.shield(task)
+            observe_result(value, source="uploaded_file")
             return reply(value, status)
         except FileRejected as exc:
             return reply({"status": "error", "error": exc.code}, exc.http_status)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return reply({"status": "error", "error": "operations_unavailable"}, 503)
         finally:
             if release:
@@ -142,7 +145,8 @@ def mount_files(
             return reply({"status": "deleted"}, 200)
         except FileRejected as exc:
             return reply({"status": "error", "error": exc.code}, exc.http_status)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return reply({"status": "error", "error": "operations_unavailable"}, 503)
 
     app.add_route("/api/files", upload, methods=["POST"])

@@ -128,7 +128,7 @@ def test_config_rejects_unsafe_or_unbounded_settings(overrides: dict[str, Any]) 
 
 
 def test_every_service_module_has_no_raw_log_sinks() -> None:
-    """Allow only the reviewed fixed-format metadata sink and the fixed wildcard warning."""
+    """Allow only reviewed metadata serializers, the terminal summary and fixed warning."""
     banned = {
         "print",
         "debug",
@@ -164,6 +164,11 @@ def test_every_service_module_has_no_raw_log_sinks() -> None:
                 assert isinstance(node.args[0], ast.Name) and node.args[0].id == "SUMMARY_FORMAT"
                 assert len(node.args) == 9 and not node.keywords
                 assert SUMMARY_FORMAT.startswith("[VICTIM] client_ip=")
+            elif name == "dumps" and path.name in {"json_journal.py", "admin_queries.py"}:
+                assert isinstance(node.func, ast.Attribute)
+                assert isinstance(node.func.value, ast.Name) and node.func.value.id == "json"
+                expected = "row" if path.name == "json_journal.py" else "record"
+                assert isinstance(node.args[0], ast.Name) and node.args[0].id == expected
             else:
                 assert name not in banned, path
             if name == "warn":

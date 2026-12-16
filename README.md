@@ -609,6 +609,108 @@ vụ. Trang quản trị chỉ cho chọn ứng viên mới khi kết quả test
 tra Web Chat đều đạt. Giữ kết nối quản trị trên loopback. Nếu triển khai cho
 người dùng qua mạng, hãy dùng HTTPS để bảo vệ token trong quá trình truyền.
 
+### Bảng điều khiển và nhật ký quản trị
+
+Mở [trang quản trị cục bộ](http://127.0.0.1:8000/admin) sau khi khởi động Web Chat
+với `-ManageWeb`. Tổng quan có khoảng hôm nay, 7 ngày, 30 ngày hoặc khoảng tự
+chọn, tự làm mới mỗi 30 giây và bản in. Các trang Người dùng, Báo cáo chặn nhầm,
+Phiên bản bộ lọc và Lịch sử thay đổi dùng cùng các quyền và thao tác trước đây.
+Người duyệt vẫn xem thống kê Web Chat 24 giờ và hàng đợi báo cáo.
+
+**Nhật ký truy cập** và **Nhật ký lỗi** có lọc, tải thêm từ mới đến cũ, theo dõi
+trực tiếp mỗi 5 giây, chi tiết và tải CSV. Bộ lọc chia sẻ qua phần sau dấu `#`
+của URL. Bấm một dòng và dùng mã yêu cầu để chuyển sang các bản ghi liên quan ở
+nhật ký kia. Đường dẫn chậm dùng trung bình số ms của các yêu cầu khớp bộ lọc.
+Lượt đọc, xem tóm tắt và xuất CSV tạo sự kiện audit riêng.
+
+| Tệp JSON Lines | Các trường |
+| --- | --- |
+| `access.<thế-hệ>.jsonl` | `time` UTC ISO 8601, `request_id` UUID v4, `method`, `path`, `status`, `latency_ms`, `response_bytes`, `username`, `ip`, `user_agent` |
+| `error.<thế-hệ>.jsonl` | `time`, `level`, `logger`, `message` là mã lỗi ổn định, `exception`, `stack_trace`, `request_id`, `username` |
+| `guard.<thế-hệ>.jsonl` | `time`, `request_id`, `username`, `source`, `detector`, `decision`, `label`, `score`, `latency_ms` |
+| `audit.<thế-hệ>.jsonl` | `time`, `actor`, `action`, `log`, `filters`. Từ khóa và bộ lọc dạng văn bản chỉ lưu dấu băm rút gọn. |
+
+Phản hồi HTTP trong ứng dụng kèm `X-Request-ID` do máy chủ tạo. Access log dùng
+mẫu đường dẫn của router, bỏ query string và tham số đường dẫn. User-Agent chỉ
+giữ các họ trình duyệt hoặc máy khách đã biết và phiên bản chính. Stack trace chỉ
+giữ tên tệp và dòng trong mã, không giữ giá trị biến, dòng mã hay thông điệp ngoại
+lệ gốc. Tin nhắn, phản hồi chat, nội dung tải lên, mật khẩu, token, cookie,
+Authorization và khóa API không đi vào các nhật ký này. Lỗi phát sinh trước ASGI,
+log của proxy, hệ điều hành và dịch vụ Ollama nằm ngoài phạm vi nhật ký.
+
+**Lưu giữ.** IP và tên đăng nhập là dữ liệu cá nhân. Giới hạn quyền đọc thư mục
+log ở cấp hệ điều hành, nhất là khi tải xuống CSV. Chế độ mặc định che IP thành
+mạng IPv4 /24 hoặc IPv6 /64. Chế độ `hash` dùng HMAC với muối bí mật
+`PIDEFENSE_LOG_IP_SALT` từ môi trường, tối thiểu 16 ký tự. Chế độ `full` giữ IP
+chính xác. Ứng dụng xóa thế hệ quá hạn khi khởi động và định kỳ trong khi chạy,
+đồng thời xoay vòng theo kích thước và số bản giữ lại. Dữ liệu có thể mất sớm hơn
+thời hạn nếu vượt hạn mức lưu trữ. Các tiến trình cùng máy khóa tệp khi ghi. Phiên
+đăng nhập mật khẩu vẫn nằm trong bộ nhớ của từng tiến trình.
+
+Mặc định ở chế độ quản trị, thư mục log nằm cạnh DB vận hành và có tên
+`<tên-DB-không-đuôi>-logs`, ví dụ `results/victim/web_operations-logs`.
+Có thể thêm cấu hình sau vào YAML dịch vụ. `directory` là đường dẫn cục bộ do
+người vận hành chọn, và cũng bật ghi log khi chạy ngoài chế độ quản trị.
+
+```yaml
+telemetry:
+  directory: results/victim/web_operations-logs
+  max_file_bytes: 2097152
+  backups: 7
+  retention_days: 30
+  scan_bytes: 8388608
+  export_limit: 10000
+  calls_per_minute: 120
+  ip_mode: mask
+  mask_top_users: true
+```
+
+| API GET dành riêng cho quản trị viên | Tham số và kết quả |
+| --- | --- |
+| `/api/admin/stats/{overview,summary,timeseries,breakdown}` | `start`, `end` ISO 8601 có múi giờ, mốc bắt đầu tính vào khoảng và mốc kết thúc loại trừ. `resolution=hour\|day`. Tối đa 31 ngày hoặc 7 ngày khi gom theo giờ. |
+| `/api/admin/logs/{access,error}` | `start`, `end`, `username`, `request_id`, `q`. Truy cập thêm `status`, `method`, `path`, `ip`. Lỗi thêm `level`, `logger`. `limit` mặc định 50, tối đa 100, truyền lại `next_cursor` qua `cursor` để đọc tiếp. |
+| `/api/admin/logs/{access,error}/summary` và `/export` | Cùng bộ lọc. CSV trả `X-Log-Truncated: true` nếu chạm giới hạn dòng hoặc quét. |
+
+API mới trả 401 cho khách, 403 cho người dùng và người duyệt, 429 khi vượt ngân
+sách đọc theo tiến trình. Khi thế hệ của con trỏ hết hạn, API trả 409 để làm mới
+từ đầu. Thao tác sửa dữ liệu bằng cookie vẫn yêu cầu header AJAX cùng origin.
+Tóm tắt và thống kê được cache 5 giây. Log được quét ngược từng khối qua các bản
+xoay vòng và bỏ qua dòng hỏng. Nếu chạm giới hạn quét, giao diện nêu phạm vi dữ liệu.
+
+Tổng số yêu cầu, trạng thái HTTP, người dùng có hoạt động và độ trễ được tính từ
+access log. Người dùng hoạt động là số định danh đã xác thực khác nhau trong
+khoảng chọn. Biểu đồ quyết định lấy lượt chat hoặc tệp quét có quyết định cuối
+cùng. Tỷ lệ chặn bằng lượt bị chặn chia cho tổng lượt cho qua và bị chặn. p95
+chọn mẫu hạng `ceil(0,95 × n)`. Thời gian gom nhóm theo Việt Nam. Khác biệt kỳ
+trước dùng khoảng thời gian liền trước cùng độ dài khi có quan sát. Số lỗi hệ
+thống gồm mức ERROR và CRITICAL; biểu đồ lỗi thêm chuỗi cảnh báo. Chưa có dữ liệu
+lịch sử access/error/guard từ trước lần nâng cấp. Web Chat hiện không truy xuất
+qua RAG, nên nguồn tài liệu ngữ cảnh chỉ xuất hiện khi API nhận tài liệu thực.
+
+Ảnh chụp dưới đây dùng các yêu cầu chạy trên localhost với checkpoint sẵn có và
+kho dữ liệu kiểm tra riêng.
+[Tổng quan desktop](docs/ui/admin/desktop.png) ·
+[Truy cập](docs/ui/admin/access-desktop.png) ·
+[Chi tiết lỗi](docs/ui/admin/error-detail-desktop.png) ·
+[Tổng quan mobile](docs/ui/admin/mobile.png) ·
+[Menu mobile](docs/ui/admin/mobile-drawer.png)
+
+```powershell
+uv sync --extra dev --extra service
+uv run pytest tests/integration/test_admin_queries.py tests/unit/test_operational_journal.py --no-cov
+uv run pytest
+uv run ruff check .
+uv run mypy --strict src
+```
+
+Nếu phiên PowerShell đang dùng không tự nạp được mô-đun DPAPI cho bài kiểm thử
+Windows, chạy bằng Windows PowerShell và nạp mô-đun trước khi gọi pytest.
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -Command 'Import-Module Microsoft.PowerShell.Security -ErrorAction Stop; uv run pytest'
+```
+
+
 ### Đính kèm tệp trong Web Chat
 
 Đăng nhập, bấm nút **+** bên trái ô nhập để chọn tệp, kéo tệp vào khu chat hoặc dán tệp vào ô nhập. Sau khi tệp qua bước quét, gửi câu hỏi để dùng văn bản tệp làm tài liệu tham khảo cho lượt đó. Nếu tệp bị chặn, giao diện hiển thị vị trí và điểm nghi ngờ khi bộ phát hiện cung cấp các thông tin này. Xóa tệp khỏi bản nháp để gửi câu hỏi riêng.

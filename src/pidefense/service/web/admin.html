@@ -4,98 +4,175 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản trị · PI-Defense</title>
-  <link rel="stylesheet" href="/chat.css">
+  <link rel="stylesheet" href="/admin.css">
   <script src="/admin.js" type="module"></script>
 </head>
 <body>
-  <main class="admin">
-    <header class="admin-header">
-      <h1>Quản trị Web Chat</h1>
-      <a href="/">Về Web Chat</a>
+<a class="skip" href="#main-admin">Đến nội dung chính</a>
+<main id="login-shell" class="login-shell">
+  <section class="card login-card" aria-labelledby="login-title">
+    <div class="brand"><span class="brand-mark" data-icon="shield"></span><span>PI-DEFENSE <small>QUẢN TRỊ</small></span></div>
+    <h1 id="login-title">Đăng nhập quản trị</h1>
+    <form id="admin-login" class="token-only" autocomplete="off">
+      <label for="admin-token">Mã truy cập quản trị hoặc duyệt báo cáo</label>
+      <input id="admin-token" type="password" autocomplete="off" required><button>Kết nối</button>
+    </form>
+    <form id="admin-account-login" class="account-only">
+      <label for="admin-username">Tên đăng nhập</label>
+      <input id="admin-username" name="username" autocomplete="username" maxlength="32" required>
+      <label for="admin-password">Mật khẩu</label>
+      <input id="admin-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <button>Đăng nhập</button>
+    </form>
+    <p id="login-notice" role="status"></p><a href="/">Về trang chat</a>
+  </section>
+</main>
+<div class="admin-shell" id="admin-content" hidden>
+  <aside id="sidebar" class="sidebar" aria-label="Điều hướng quản trị">
+    <div class="sidebar-head">
+      <div class="brand"><span class="brand-mark" data-icon="shield"></span><span class="nav-text">PI-DEFENSE <small>QUẢN TRỊ</small></span></div>
+      <button class="icon-button sidebar-toggle" id="collapse-sidebar" type="button" aria-label="Thu gọn thanh bên" aria-expanded="true" data-icon="sidebar"></button>
+      <button class="icon-button mobile-only" id="close-sidebar" type="button" aria-label="Đóng thanh bên" data-icon="close"></button>
+    </div>
+    <div class="profile"><span class="avatar" id="profile-avatar" aria-hidden="true"></span>
+      <div class="nav-text"><strong id="profile-name"></strong><small id="profile-role"></small></div></div>
+    <nav id="admin-nav">
+      <p class="nav-group">GIÁM SÁT</p>
+      <a href="#tong-quan" data-page="tong-quan"><span data-icon="dashboard"></span><span class="nav-text">Tổng quan</span></a>
+      <a href="#truy-cap" data-page="truy-cap" data-admin hidden><span data-icon="list"></span><span class="nav-text">Nhật ký truy cập</span></a>
+      <a href="#loi" data-page="loi" data-admin hidden><span data-icon="alert"></span><span class="nav-text">Nhật ký lỗi</span></a>
+      <p class="nav-group">QUẢN LÝ</p>
+      <a href="#nguoi-dung" data-page="nguoi-dung" data-admin hidden><span data-icon="users"></span><span class="nav-text">Người dùng</span></a>
+      <a href="#bao-cao" data-page="bao-cao"><span data-icon="flag"></span><span class="nav-text">Báo cáo chặn nhầm</span></a>
+      <a href="#bo-loc" data-page="bo-loc" data-admin hidden><span data-icon="layers"></span><span class="nav-text">Phiên bản bộ lọc</span></a>
+      <a href="#thay-doi" data-page="thay-doi" data-admin hidden><span data-icon="clock"></span><span class="nav-text">Lịch sử thay đổi</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="/"><span data-icon="chat"></span><span class="nav-text">Về trang chat</span></a>
+      <button id="admin-disconnect" type="button"><span data-icon="exit"></span><span class="nav-text account-only">Đăng xuất</span><span class="nav-text token-only">Ngắt kết nối</span></button>
+      <small class="nav-text" id="app-version"></small>
+    </div>
+  </aside>
+  <button type="button" id="nav-scrim" aria-label="Đóng thanh bên" tabindex="-1" hidden></button>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-button secondary mobile-only" type="button" id="open-sidebar" aria-controls="sidebar" aria-expanded="false" aria-label="Mở thanh bên" data-icon="menu"></button>
+      <button class="icon-button secondary" type="button" id="admin-back" aria-label="Về trang chat" data-icon="arrow"></button>
+      <span class="breadcrumb">Quản trị <span aria-hidden="true">/</span> <strong id="breadcrumb-page">Tổng quan</strong></span>
+      <span class="health" id="system-health" role="status">Đang kiểm tra hệ thống</span>
     </header>
-    <form id="admin-login" class="access token-only" autocomplete="off">
-      <label for="admin-token">Token quản trị hoặc duyệt báo cáo</label>
-      <div class="row"><input id="admin-token" type="password" autocomplete="off" required>
-        <button type="submit">Kết nối</button></div>
-    </form>
-    <form id="admin-account-login" class="access account-only row form-row">
-      <div><label for="admin-username">Tên đăng nhập</label>
-        <input id="admin-username" name="username" autocomplete="username"
-          maxlength="32" autocapitalize="none" spellcheck="false" required></div>
-      <div><label for="admin-password">Mật khẩu</label>
-        <input id="admin-password" name="password" type="password"
-          autocomplete="current-password" maxlength="128" required></div>
-      <button type="submit">Đăng nhập</button>
-    </form>
-    <p id="admin-notice" role="status"></p>
-    <div id="admin-content" hidden>
-      <div class="row admin-actions">
-        <button id="admin-refresh" type="button" class="secondary">Làm mới</button>
-        <button id="admin-disconnect" type="button" class="secondary">
-          <span class="account-only">Đăng xuất</span><span class="token-only">Ngắt kết nối</span>
-        </button>
+    <main class="main-admin" id="main-admin" tabindex="-1">
+      <div class="page-head">
+        <div><h1 id="page-title" tabindex="-1">Tổng quan</h1><p id="page-description"></p></div>
+        <div class="toolbar">
+          <label class="sr-only" for="period">Khoảng thời gian</label>
+          <select id="period"><option value="today">Hôm nay</option><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="custom">Tùy chọn</option></select>
+          <button class="icon-button secondary" type="button" id="admin-refresh" aria-label="Làm mới" title="Làm mới" data-icon="refresh"></button>
+          <button class="secondary" type="button" id="auto-refresh" aria-pressed="false"><span data-icon="clock"></span>Tự làm mới</button>
+          <button class="secondary" type="button" id="print-admin"><span data-icon="print"></span>In</button>
+        </div>
       </div>
-      <section class="access" aria-labelledby="metrics-heading">
-        <h2 id="metrics-heading">Hoạt động trong 24 giờ</h2>
-        <dl id="admin-metrics" class="metric-grid"></dl>
+      <form class="card custom-period row" id="custom-period" hidden>
+        <div><label for="date-start">Từ ngày</label><input type="date" id="date-start" required></div>
+        <div><label for="date-end">Đến hết ngày</label><input type="date" id="date-end" required></div>
+        <button>Áp dụng</button><p role="status" id="period-notice"></p>
+      </form>
+      <section id="view-tong-quan" aria-label="Tổng quan">
+        <dl id="admin-metrics" class="metric-grid" aria-live="polite"></dl>
+        <p id="data-note" class="section-note" role="status"></p>
+        <div class="chart-grid" id="chart-grid"></div>
+        <details id="legacy-stats" class="card management legacy-stats" hidden>
+          <summary>Hoạt động Web Chat trong 24 giờ</summary>
+          <dl id="legacy-metrics" class="metric-grid"></dl>
+        </details>
       </section>
-      <section class="access" aria-labelledby="review-heading">
-        <h2 id="review-heading">Báo cáo chặn nhầm</h2>
-        <p class="section-note">Dùng mã tra cứu để đối chiếu thông tin người dùng đã cung cấp.</p>
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th>Mã lượt</th><th>Giai đoạn</th><th>Lý do</th><th>Kết quả duyệt</th></tr></thead>
-            <tbody id="admin-reports"></tbody>
-          </table>
+      <section id="view-logs" hidden aria-label="Nhật ký hệ thống">
+        <div id="log-summary" class="log-summary" aria-live="polite"></div>
+        <form id="log-filters" class="card filters">
+          <div data-log-filter="access"><label for="log-status">Trạng thái HTTP</label>
+            <select id="log-status" name="status"><option value="">Tất cả</option><option>2xx</option><option>3xx</option><option>4xx</option><option>5xx</option></select></div>
+          <div data-log-filter="access"><label for="log-method">Phương thức</label>
+            <select id="log-method" name="method"><option value="">Tất cả</option><option>GET</option><option>POST</option><option>DELETE</option><option>PUT</option><option>PATCH</option><option>HEAD</option><option>OPTIONS</option><option value="OTHER">Khác</option></select></div>
+          <div data-log-filter="access"><label for="log-path">Đường dẫn chứa</label><input id="log-path" name="path" maxlength="128"></div>
+          <div data-log-filter="access"><label for="log-ip">IP đã lưu</label><input id="log-ip" name="ip" maxlength="128"></div>
+          <div data-log-filter="error"><label for="log-level">Mức</label><select id="log-level" name="level"><option value="">Tất cả</option><option value="WARNING">Cảnh báo</option><option value="ERROR">Lỗi</option><option value="CRITICAL">Nghiêm trọng</option></select></div>
+          <div data-log-filter="error"><label for="log-logger">Trình ghi log chứa</label><input id="log-logger" name="logger" maxlength="128"></div>
+          <div><label for="log-username">Người dùng chứa</label><input id="log-username" name="username" maxlength="128"></div>
+          <div><label for="log-id">Mã yêu cầu</label><input id="log-id" name="request_id" maxlength="36" spellcheck="false"></div>
+          <div><label for="log-query">Tìm trong nhật ký</label><input id="log-query" name="q" maxlength="128"></div>
+          <div class="row filter-actions"><button><span data-icon="search"></span>Lọc</button><button class="secondary" id="clear-filters" type="button">Xóa bộ lọc</button></div>
+        </form>
+        <div class="card log-card">
+          <div class="card-heading row"><h2>Bản ghi</h2>
+            <div class="row"><button id="live-log" class="secondary" type="button" aria-pressed="false"><span data-icon="activity"></span><span>Theo dõi trực tiếp</span></button>
+            <button id="export-log" class="secondary" type="button"><span data-icon="download"></span>Xuất CSV</button></div>
+          </div>
+          <p class="section-note log-notice" id="log-notice" role="status"></p>
+          <div class="table-scroll" role="region" aria-label="Bảng nhật ký" tabindex="0">
+            <table><thead id="log-head"></thead><tbody id="log-body"></tbody></table>
+          </div>
+          <div class="pagination"><button class="secondary" id="log-more" type="button" hidden>Tải thêm</button></div>
         </div>
       </section>
-      <div id="admin-only" hidden>
-        <section class="access" aria-labelledby="accounts-heading">
-          <h2 id="accounts-heading">Tài khoản</h2>
-          <form id="create-account" class="token-only row form-row" autocomplete="off">
-            <div><label for="account-name">Tên hiển thị</label>
-              <input id="account-name" maxlength="48" required></div>
-            <div><label for="account-role">Quyền</label>
-              <select id="account-role"><option value="user">Người dùng</option>
-                <option value="reviewer">Duyệt báo cáo</option></select></div>
-            <div><label for="account-quota">Lượt mỗi phút</label>
-              <input id="account-quota" type="number" value="60" min="1" max="10000" required></div>
-            <button type="submit">Cấp token</button>
-          </form>
-          <div id="issued-account" class="issued-account token-only" hidden>
-            <label for="issued-token">Token mới, chỉ hiển thị tại đây một lần</label>
-            <div class="row"><input id="issued-token" readonly autocomplete="off">
-              <button id="hide-issued" type="button" class="secondary">Ẩn token</button></div>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Tên</th><th>Quyền</th><th>Giới hạn</th><th>Trạng thái</th></tr></thead>
-              <tbody id="admin-accounts"></tbody>
-            </table>
-          </div>
-        </section>
-        <section class="access" aria-labelledby="versions-heading">
-          <h2 id="versions-heading">Phiên bản bộ lọc</h2>
-          <p id="version-status" class="section-note"></p>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Phiên bản</th><th>Bắt tấn công</th><th>Chặn nhầm</th><th>Thao tác</th></tr></thead>
-              <tbody id="admin-versions"></tbody>
-            </table>
-          </div>
-        </section>
-        <section class="access" aria-labelledby="audit-heading">
-          <h2 id="audit-heading">Thay đổi gần đây</h2>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Thời gian</th><th>Thao tác</th><th>Mã liên quan</th></tr></thead>
-              <tbody id="admin-audit"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </div>
-    <noscript>Vui lòng bật JavaScript để dùng trang quản trị.</noscript>
-  </main>
+      <section id="view-bao-cao" class="card management" hidden aria-labelledby="heading-bao-cao">
+  <h2 id="heading-bao-cao">Hàng đợi báo cáo</h2><p class="section-note">Dùng mã yêu cầu để đối chiếu thông tin người dùng đã cung cấp.</p>
+  <div class="table-scroll" role="region" aria-label="Hàng đợi báo cáo" tabindex="0"><table>
+    <thead><tr><th scope="col">Mã yêu cầu</th><th scope="col">Giai đoạn</th><th scope="col">Lý do</th><th scope="col">Kết quả duyệt</th></tr></thead>
+    <tbody id="admin-reports"></tbody>
+  </table></div>
+</section>
+<section id="view-nguoi-dung" class="card management" hidden aria-labelledby="heading-nguoi-dung">
+  <h2 id="heading-nguoi-dung">Danh sách tài khoản</h2>
+  <form id="create-account" class="token-only row form-row" autocomplete="off">
+    <div><label for="account-name">Tên hiển thị</label><input id="account-name" maxlength="48" required></div>
+    <div><label for="account-role">Quyền</label><select id="account-role"><option value="user">Người dùng</option><option value="reviewer">Duyệt báo cáo</option></select></div>
+    <div><label for="account-quota">Lượt mỗi phút</label><input id="account-quota" type="number" value="60" min="1" max="10000" required></div>
+    <button>Cấp mã truy cập</button>
+  </form>
+  <div id="issued-account" class="issued-account token-only" hidden>
+    <label for="issued-token">Mã truy cập mới, chỉ hiển thị một lần</label>
+    <div class="row"><input id="issued-token" readonly autocomplete="off"><button id="hide-issued" type="button" class="secondary">Ẩn mã</button></div>
+  </div>
+  <div class="row form-row">
+    <div><label for="account-search">Tìm tài khoản</label><input id="account-search" type="search" placeholder="Tên hoặc vai trò"></div>
+    <div><label for="account-sort">Sắp xếp</label><select id="account-sort"><option value="name">Tên (A–Z)</option><option value="name-desc">Tên (Z–A)</option><option value="role">Vai trò</option><option value="quota">Giới hạn cao nhất</option><option value="lifecycle">Trạng thái</option></select></div>
+  </div>
+  <div class="table-scroll" role="region" aria-label="Danh sách tài khoản" tabindex="0"><table>
+    <thead><tr><th scope="col">Tên</th><th scope="col">Vai trò</th><th scope="col">Giới hạn gửi</th><th scope="col">Trạng thái</th></tr></thead>
+    <tbody id="admin-accounts"></tbody>
+  </table></div><div class="pagination"><button id="account-prev" type="button" class="secondary">Trang trước</button><span id="account-page" role="status"></span><button id="account-next" type="button" class="secondary">Trang sau</button></div>
+</section>
+<section id="view-bo-loc" class="card management" hidden aria-labelledby="heading-bo-loc">
+  <h2 id="heading-bo-loc">Phiên bản bộ lọc</h2><p id="version-status" class="section-note"></p>
+  <div class="table-scroll" role="region" aria-label="Phiên bản bộ lọc" tabindex="0"><table>
+    <thead><tr><th scope="col">Phiên bản</th><th scope="col">Bắt tấn công</th><th scope="col">Chặn nhầm</th><th scope="col">Thao tác</th></tr></thead>
+    <tbody id="admin-versions"></tbody>
+  </table></div>
+</section>
+<section id="view-thay-doi" class="card management" hidden aria-labelledby="heading-thay-doi">
+  <h2 id="heading-thay-doi">Thay đổi gần đây</h2>
+  <div class="table-scroll" role="region" aria-label="Thay đổi gần đây" tabindex="0"><table>
+    <thead><tr><th scope="col">Thời gian</th><th scope="col">Thao tác</th><th scope="col">Mã liên quan</th></tr></thead>
+    <tbody id="admin-audit"></tbody>
+  </table></div>
+</section>
+    </main>
+  </div>
+</div>
+<dialog id="log-detail" class="detail-dialog" aria-labelledby="detail-heading">
+  <div class="card-heading row"><h2 id="detail-heading">Chi tiết bản ghi</h2><form method="dialog"><button class="icon-button secondary" aria-label="Đóng chi tiết" data-icon="close"></button></form></div>
+  <dl id="detail-fields"></dl>
+  <section id="detail-trace" hidden>
+    <div class="card-heading row"><h3>Dấu vết ngăn xếp</h3><button id="copy-trace" type="button" class="secondary">Sao chép</button></div>
+    <pre id="trace-content"></pre>
+  </section>
+  <a id="detail-related" class="related-link" href="#truy-cap">Xem các bản ghi cùng mã yêu cầu</a>
+</dialog>
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Xác nhận thao tác</h2><p id="confirm-message"></p>
+  <form method="dialog" class="row"><button class="secondary" value="cancel" autofocus>Hủy</button><button class="danger-button" value="confirm">Xác nhận</button></form>
+</dialog>
+<p class="toast" id="admin-notice" role="status" hidden></p>
+<noscript>Vui lòng bật JavaScript để dùng trang quản trị.</noscript>
 </body>
 </html>

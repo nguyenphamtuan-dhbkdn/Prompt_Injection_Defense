@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
 from pidefense.service.guard_versions import GuardVersion
+from pidefense.service.telemetry import identify, note_error
 from pidefense.service.web_auth import COOKIE, SESSION_AGE, AuthLimited, WebAuth, browser_write
 from pidefense.service.web_store import Principal, UsernameTaken, WebStore
 
@@ -24,6 +25,7 @@ class Incoming(Protocol):
     headers: Mapping[str, str]
     cookies: Mapping[str, str]
     url: Any
+    query_params: Mapping[str, str]
 
     def stream(self) -> AsyncIterator[bytes]:
         """Read the request as bounded chunks."""
@@ -73,9 +75,12 @@ async def web_principal(
 ) -> Principal | None:
     """Resolve the configured Web Chat credential on a worker thread."""
     if auth is not None:
-        return await asyncio.to_thread(auth.principal, request.cookies.get(COOKIE, ""))
-    header = request.headers.get("authorization", "")
-    return await asyncio.to_thread(store.principal, header, config)
+        principal = await asyncio.to_thread(auth.principal, request.cookies.get(COOKIE, ""))
+    else:
+        header = request.headers.get("authorization", "")
+        principal = await asyncio.to_thread(store.principal, header, config)
+    identify(principal)
+    return principal
 
 
 def mount_account_routes(
@@ -98,6 +103,7 @@ def mount_account_routes(
             )
             if principal is None:
                 return failure("invalid_credentials", 401)
+            identify(principal)
             token = auth.issue(principal, request.cookies.get(COOKIE, ""))
             response = reply({"status": "ok", "role": principal.role}, 201 if register else 200)
             response.set_cookie(
@@ -113,7 +119,8 @@ def mount_account_routes(
             return failure("rate_limited", 429)
         except ValueError:
             return failure("invalid_credentials", 400)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return failure("operations_unavailable", 503)
 
     async def logout(request: Incoming) -> RuntimeApp:
@@ -172,7 +179,8 @@ def mount_web_tools(
             return reply({"status": "ended"}, 200)
         except BadAction as exc:
             return failure(str(exc), exc.status)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return failure("operations_unavailable", 503)
 
     app.add_route("/v1/web/session/end", end_session, methods=["POST"])
@@ -200,7 +208,8 @@ def mount_web_tools(
             return failure(str(exc), exc.status)
         except ValueError:
             return failure("invalid_report_reason", 400)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return failure("operations_unavailable", 503)
 
     app.add_route("/v1/web/reports", partial(reports, create=False), methods=["GET"])
@@ -221,6 +230,7 @@ def mount_web_tools(
                 queue = await asyncio.to_thread(database.reports)
                 result: dict[str, Any] = {
                     "role": operator.role, "dashboard": dashboard, "reports": queue,
+                    "username": operator.username,
                 }
                 if is_admin:
                     pending = await asyncio.to_thread(database.selected_version)
@@ -279,7 +289,8 @@ def mount_web_tools(
             return failure(str(exc), exc.status)
         except ValueError:
             return failure("invalid_action", 400)
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
             return failure("operations_unavailable", 503)
 
     legacy_route = ("accounts", "create_account", "POST")
