@@ -12,12 +12,13 @@ import yaml
 
 from pidefense.service.app import create_app
 from pidefense.service.config import ServiceConfig
-from pidefense.service.environment import apply_model_environment
+from pidefense.service.environment import apply_model_environment, web_credentials
+from pidefense.service.file_config import FileUploadConfig
 from pidefense.service.request_log import configure_terminal_logging
 
 
 def main() -> None:
-    """Load nonsecret YAML/CLI options; take Bearer token exclusively from environment."""
+    """Load nonsecret YAML and CLI options, with credentials drawn from the environment."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/service_lab.yaml"))
     parser.add_argument("--checkpoint", type=Path)
@@ -34,8 +35,11 @@ def main() -> None:
     parser.add_argument("--allow-wildcard", action="store_true")
     args = parser.parse_args()
     options = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    credential_fields = {
+        "token", "web_token", "web_admin_token", "super_admin_username", "super_admin_password",
+    }
     if not isinstance(options, dict) or set(options) - (
-        set(ServiceConfig.__dataclass_fields__) - {"token", "web_token", "web_admin_token"}
+        set(ServiceConfig.__dataclass_fields__) - credential_fields
     ):
         parser.exit(1, "Invalid nonsecret service configuration\n")
     try:
@@ -60,6 +64,16 @@ def main() -> None:
         options["expose_score"] = True
     if args.allow_wildcard:
         options["allow_wildcard"] = True
+    if "uploads" in options:
+        upload_options = options["uploads"]
+        if not isinstance(upload_options, dict) or set(upload_options) - set(
+            FileUploadConfig.__dataclass_fields__
+        ):
+            parser.exit(1, "Invalid uploads configuration keys\n")
+        try:
+            options["uploads"] = FileUploadConfig(**upload_options)
+        except ValueError as exc:
+            parser.exit(1, f"{exc}\n")
     try:
         for name in (
             "checkpoint", "model_root", "cascade_policy", "web_database", "anomaly_checkpoint",
@@ -71,9 +85,7 @@ def main() -> None:
                 options[name] = Path(options[name])
         config = ServiceConfig(
             token=os.environ.get("PIDEFENSE_LAB_TOKEN", ""),
-            web_token=None if args.managed_web else os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
-            web_admin_token=os.environ.get("PIDEFENSE_WEB_ADMIN_TOKEN", "") if args.managed_web
-            else None,
+            **web_credentials(args.managed_web),
             **options,
         )
         if ipaddress.ip_address(

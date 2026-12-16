@@ -1,61 +1,164 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-auth-mode="token">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#c9d9f2">
   <title>Web Chat · PI-Defense</title>
   <link rel="stylesheet" href="/chat.css">
-  <script src="/chat.js" defer></script>
+  <script src="/chat.js" type="module"></script>
 </head>
-<body>
-  <main>
-    <header>
-      <h1>PI-Defense <span>Web Chat</span></h1>
-      <div class="states" aria-live="polite">
-        <span id="connection" class="state">API · Chưa kết nối</span>
-        <span id="llm" class="state">LLM · Chưa kiểm tra</span>
-        <a id="admin-link" href="/admin" hidden>Quản trị</a>
-      </div>
-    </header>
-
-    <section class="access" aria-label="Kết nối Web Chat">
-      <form id="connect" autocomplete="off">
-        <label for="token">Token Web Chat</label>
-        <div class="row">
-          <input id="token" type="password" autocomplete="off" required>
-          <button id="connect-button" type="submit">Kết nối</button>
-        </div>
+<body class="chat-page">
+  <main class="workspace">
+    <section id="access" class="login-card" aria-labelledby="access-title">
+      <div class="brand"><span class="brand-mark" data-icon="logo"></span><span>PI<span class="brand-divider">·</span>DEFENSE</span></div>
+      <h1 id="access-title"><span class="account-only" id="account-title">Đăng nhập</span><span class="token-only">Kết nối trò chuyện</span></h1>
+      <form id="connect" class="token-only login-form" autocomplete="off">
+        <label for="token">Mã truy cập</label>
+        <input id="token" type="password" autocomplete="off" required>
+        <button id="connect-button" type="submit" class="primary">Kết nối</button>
       </form>
-      <div id="connected-actions" class="row" hidden>
-        <button id="health" type="button" class="secondary">Kiểm tra kết nối</button>
-        <button id="disconnect" type="button" class="secondary">Ngắt kết nối</button>
-      </div>
+      <form id="account-login" class="account-only login-form">
+        <label for="username">Tên đăng nhập</label>
+        <input id="username" name="username" autocomplete="username" minlength="3"
+          maxlength="32" autocapitalize="none" spellcheck="false" required>
+        <label for="password">Mật khẩu</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+          maxlength="128" required>
+        <button id="account-submit" type="submit" class="primary">Đăng nhập</button>
+        <button id="account-switch" type="button" class="link-button">Đăng ký</button>
+      </form>
+      <p id="login-notice" class="login-notice" role="status"></p>
+      <noscript>Vui lòng bật JavaScript để dùng giao diện trò chuyện.</noscript>
     </section>
 
-    <section class="chat" aria-label="Hội thoại">
-      <div class="chat-heading">
-        <h2>Hội thoại</h2>
-        <button id="reset" type="button" class="secondary" disabled>Cuộc trò chuyện mới</button>
-      </div>
-      <ol id="messages" role="log" aria-label="Tin nhắn" aria-live="polite"></ol>
-      <form id="compose" autocomplete="off">
-        <label for="message">Tin nhắn</label>
-        <textarea id="message" rows="3" required disabled></textarea>
-        <div class="compose-actions">
-          <p id="notice" role="status">Nhập token Web Chat để bắt đầu.</p>
-          <button id="send" type="submit" disabled>Gửi</button>
+    <div id="chat-shell" class="chat-shell" hidden>
+      <aside id="sidebar" class="sidebar" aria-label="Cuộc trò chuyện">
+        <div class="sidebar-brand">
+          <div class="brand"><span class="brand-mark" data-icon="logo"></span><span>PI<span class="brand-divider">·</span>DEFENSE</span></div>
+          <button id="close-drawer" class="icon-button drawer-close" type="button" aria-label="Đóng danh sách" data-icon="close"></button>
+        </div>
+        <div class="sidebar-tools">
+          <button id="reset" class="primary new-chat" type="button"><span data-icon="plus"></span>Cuộc trò chuyện mới</button>
+          <button id="toggle-search" class="icon-button search-toggle" type="button" aria-label="Tìm cuộc trò chuyện"
+            aria-controls="search" aria-expanded="false" data-icon="search"></button>
+        </div>
+        <input id="search" type="search" aria-label="Tìm theo tiêu đề" placeholder="Tìm theo tiêu đề…" hidden>
+        <div class="history-heading">
+          <h2>Các cuộc trò chuyện</h2>
+          <button id="clear-history" class="link-button" type="button">Xóa tất cả</button>
+        </div>
+        <nav id="history" aria-label="Lịch sử trò chuyện"></nav>
+        <footer class="sidebar-footer">
+          <button id="settings-button" class="pill" type="button"><span data-icon="settings"></span>Cài đặt</button>
+          <details id="profile" class="profile">
+            <summary class="pill profile-pill"><span class="avatar" id="profile-avatar" aria-hidden="true">B</span>
+              <span id="signed-in-user">Bạn</span><span class="profile-chevron" data-icon="chevron"></span>
+            </summary>
+            <div class="popover profile-menu">
+              <button id="health" type="button"><span data-icon="activity"></span>Kiểm tra kết nối</button>
+              <a id="admin-link" href="/admin" hidden><span data-icon="shield"></span>Quản trị</a>
+              <button id="disconnect" type="button"><span data-icon="logout"></span>
+                <span class="account-only">Đăng xuất</span><span class="token-only">Ngắt kết nối</span>
+              </button>
+            </div>
+          </details>
+        </footer>
+      </aside>
+
+      <section class="chat-panel" aria-labelledby="chat-title">
+        <div id="file-drop" class="file-drop" aria-hidden="true" hidden>Thả tệp để tải lên</div>
+        <header class="chat-header">
+          <button id="open-drawer" class="icon-button drawer-open" type="button" aria-label="Mở danh sách cuộc trò chuyện"
+            aria-haspopup="dialog" aria-controls="drawer" data-icon="menu"></button>
+          <h1 id="chat-title">Cuộc trò chuyện mới</h1>
+          <div class="connection-states" aria-live="polite">
+            <span id="connection" class="state" tabindex="0"></span>
+            <span id="llm" class="state" tabindex="0"></span>
+          </div>
+        </header>
+
+        <div id="thread" class="thread" tabindex="0" aria-label="Nội dung hội thoại">
+          <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+            <div class="welcome-mark" data-icon="logo"></div>
+            <h2 id="welcome-title">Mình có thể giúp gì cho bạn?</h2>
+            <p>Bắt đầu bằng một câu hỏi hoặc chọn gợi ý bên dưới.</p>
+            <div class="suggestions">
+              <button type="button"><span data-icon="sparkle"></span>Giải thích một khái niệm<span data-icon="arrow-up-right"></span></button>
+              <button type="button"><span data-icon="book"></span>Gợi ý cách học hiệu quả<span data-icon="arrow-up-right"></span></button>
+              <button type="button"><span data-icon="code"></span>Viết một ví dụ Python<span data-icon="arrow-up-right"></span></button>
+            </div>
+          </section>
+          <p id="context-notice" class="context-notice thread-content" hidden>Lịch sử đã được mở. Tin nhắn tiếp theo sẽ bắt đầu phiên mới trên máy chủ.</p>
+          <div id="message-log" role="log" aria-label="Tin nhắn" aria-live="polite" aria-relevant="additions text">
+            <ol id="messages" class="thread-content"></ol>
+          </div>
+        </div>
+
+        <div class="composer-dock">
+          <button id="scroll-bottom" class="icon-button scroll-bottom" type="button" aria-label="Cuộn xuống cuối" data-icon="arrow-down" hidden></button>
+          <div class="composer-wrap">
+            <p id="notice" class="notice" role="status"></p>
+            <div id="file-chips" class="file-chips" hidden></div>
+            <p id="file-status" class="sr-only" role="status" aria-live="polite"></p>
+            <div id="edit-note" class="edit-note" hidden><span>Đang sửa tin nhắn</span>
+              <button id="cancel-edit" class="link-button" type="button">Hủy sửa</button>
+            </div>
+            <form id="compose" autocomplete="off">
+              <label for="message" class="sr-only">Tin nhắn</label>
+              <input id="file-picker" type="file" multiple hidden>
+              <button id="attach-file" class="icon-button attach-button" type="button"
+                aria-label="Đính kèm tệp" title="Đính kèm tệp" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+              <textarea id="message" rows="1" placeholder="Bạn đang nghĩ gì?" required disabled></textarea>
+              <button id="cancel-send" class="icon-button stop-button" type="button" aria-label="Hủy yêu cầu"
+                data-icon="stop" hidden></button>
+              <button id="send" class="icon-button primary send-button" type="submit" aria-label="Gửi tin nhắn" data-icon="send" disabled></button>
+            </form>
+          </div>
+        </div>
+      </section>
+      <dialog id="drawer" class="drawer" aria-label="Danh sách cuộc trò chuyện"></dialog>
+    </div>
+
+    <dialog id="settings" class="dialog-card" aria-labelledby="settings-title">
+      <header class="dialog-header"><h2 id="settings-title">Cài đặt</h2>
+        <form method="dialog"><button class="icon-button" aria-label="Đóng cài đặt" data-icon="close"></button></form>
+      </header>
+      <section aria-labelledby="storage-heading">
+        <h3 id="storage-heading">Lịch sử trên trình duyệt</h3>
+        <label id="archive-option" class="checkbox"><input id="archive-content" type="checkbox">
+          Lưu nội dung trò chuyện đã được cho phép
+        </label>
+        <p id="storage-note" class="section-note"></p>
+      </section>
+      <details id="my-reports" class="report-history" hidden>
+        <summary>Báo cáo của tôi</summary>
+        <div class="row report-actions">
+          <button id="refresh-reports" type="button" class="secondary">Cập nhật</button>
+          <p id="report-status" role="status"></p>
+        </div>
+        <ul id="report-list" aria-label="Báo cáo gần đây"></ul>
+      </details>
+    </dialog>
+
+    <dialog id="history-dialog" class="dialog-card" aria-labelledby="history-dialog-title">
+      <form id="history-form" method="dialog">
+        <h2 id="history-dialog-title"></h2>
+        <p id="history-dialog-description" class="section-note"></p>
+        <label id="rename-field" for="rename-title">Tiêu đề mới
+          <input id="rename-title" maxlength="80" required>
+        </label>
+        <div class="dialog-actions">
+          <button id="history-cancel" value="cancel" type="submit" formnovalidate class="secondary">Hủy</button>
+          <button id="history-confirm" value="confirm" type="submit" class="primary">Lưu</button>
         </div>
       </form>
-    </section>
-    <details id="my-reports" class="access report-history" hidden>
-      <summary>Báo cáo của tôi</summary>
-      <div class="row report-actions">
-        <button id="refresh-reports" type="button" class="secondary">Cập nhật</button>
-        <p id="report-status" role="status"></p>
-      </div>
-      <ul id="report-list" aria-label="Báo cáo gần đây"></ul>
-    </details>
-    <noscript>Vui lòng bật JavaScript để dùng Web Chat.</noscript>
+    </dialog>
   </main>
 </body>
 </html>

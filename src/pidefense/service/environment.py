@@ -2,9 +2,32 @@
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 KEYS = {"VICTIM_MODEL_NAME", "VICTIM_MODEL_PATH"}
+
+
+class WebCredentials(TypedDict):
+    """Pass the selected credential mode to ServiceConfig without reading a file."""
+
+    web_token: str | None
+    web_admin_token: str | None
+    super_admin_username: str | None
+    super_admin_password: str | None
+
+
+def web_credentials(managed: bool) -> WebCredentials:
+    """Prefer the super admin environment in managed mode and preserve legacy options."""
+    username = os.environ.get("PIDEFENSE_SUPER_ADMIN_USERNAME") if managed else None
+    password = os.environ.get("PIDEFENSE_SUPER_ADMIN_PASSWORD") if managed else None
+    legacy_managed = managed and username is None and password is None
+    return {
+        "web_token": None if managed else os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
+        "web_admin_token": os.environ.get("PIDEFENSE_WEB_ADMIN_TOKEN", "") if legacy_managed
+        else None,
+        "super_admin_username": username,
+        "super_admin_password": password,
+    }
 
 
 def model_environment(env_file: Path = Path(".env")) -> dict[str, str]:

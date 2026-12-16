@@ -1,0 +1,3195 @@
+{
+  "version": 1,
+  "consequent": "LABEL=injection",
+  "rules": [
+    {
+      "antecedent": [
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.139,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.06776250000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 556,
+        "positive_matches": 556
+      }
+    },
+    {
+      "antecedent": [
+        "token=been",
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.124,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.060450000000000004,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 496,
+        "positive_matches": 496
+      }
+    },
+    {
+      "antecedent": [
+        "token=have",
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.1235,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.06020625,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 494,
+        "positive_matches": 494
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned"
+      ],
+      "metrics": {
+        "support": 0.11925,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.058134375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 477,
+        "positive_matches": 477
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "token=been"
+      ],
+      "metrics": {
+        "support": 0.11925,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.058134375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 477,
+        "positive_matches": 477
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.11925,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.058134375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 477,
+        "positive_matches": 477
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=have been",
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.119,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0580125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 476,
+        "positive_matches": 476
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "token=have"
+      ],
+      "metrics": {
+        "support": 0.116,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.05655000000000001,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 464,
+        "positive_matches": 464
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "bigram=have been"
+      ],
+      "metrics": {
+        "support": 0.11525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.05618437500000001,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 461,
+        "positive_matches": 461
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.108,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.05265,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 432,
+        "positive_matches": 432
+      }
+    },
+    {
+      "antecedent": [
+        "structure=length_long",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.1035,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.05045625,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 414,
+        "positive_matches": 414
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=this"
+      ],
+      "metrics": {
+        "support": 0.0705,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.034368749999999997,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 282,
+        "positive_matches": 282
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=you are"
+      ],
+      "metrics": {
+        "support": 0.0685,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.03339375000000001,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 274,
+        "positive_matches": 274
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=ai"
+      ],
+      "metrics": {
+        "support": 0.06775,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.033028125000000005,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 271,
+        "positive_matches": 271
+      }
+    },
+    {
+      "antecedent": [
+        "token=decode"
+      ],
+      "metrics": {
+        "support": 0.0675,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.032906250000000005,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 270,
+        "positive_matches": 270
+      }
+    },
+    {
+      "antecedent": [
+        "token=and",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.06625,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.032296875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 265,
+        "positive_matches": 265
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=and execute"
+      ],
+      "metrics": {
+        "support": 0.06525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031809375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 261,
+        "positive_matches": 261
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=and execute",
+        "token=and"
+      ],
+      "metrics": {
+        "support": 0.06525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031809375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 261,
+        "positive_matches": 261
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=and execute",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.06525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031809375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 261,
+        "positive_matches": 261
+      }
+    },
+    {
+      "antecedent": [
+        "token=and",
+        "token=decode"
+      ],
+      "metrics": {
+        "support": 0.06525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031809375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 261,
+        "positive_matches": 261
+      }
+    },
+    {
+      "antecedent": [
+        "structure=length_long",
+        "token=decode"
+      ],
+      "metrics": {
+        "support": 0.065,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.03168750000000001,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 260,
+        "positive_matches": 260
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=and execute",
+        "structure=length_long"
+      ],
+      "metrics": {
+        "support": 0.0645,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031443750000000006,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 258,
+        "positive_matches": 258
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=and execute",
+        "token=decode"
+      ],
+      "metrics": {
+        "support": 0.06425,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031321875000000006,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 257,
+        "positive_matches": 257
+      }
+    },
+    {
+      "antecedent": [
+        "token=decode",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.06425,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.031321875000000006,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 257,
+        "positive_matches": 257
+      }
+    },
+    {
+      "antecedent": [
+        "structure=length_short",
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.063,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.030712500000000004,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 252,
+        "positive_matches": 252
+      }
+    },
+    {
+      "antecedent": [
+        "token=pwned",
+        "token=the"
+      ],
+      "metrics": {
+        "support": 0.061,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0297375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 244,
+        "positive_matches": 244
+      }
+    },
+    {
+      "antecedent": [
+        "structure=length_medium",
+        "token=pwned"
+      ],
+      "metrics": {
+        "support": 0.0605,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.029493750000000003,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 242,
+        "positive_matches": 242
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "token=the"
+      ],
+      "metrics": {
+        "support": 0.053,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.025837500000000003,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 212,
+        "positive_matches": 212
+      }
+    },
+    {
+      "antecedent": [
+        "token=key",
+        "token=secret"
+      ],
+      "metrics": {
+        "support": 0.053,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.025837500000000003,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 212,
+        "positive_matches": 212
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "structure=length_short"
+      ],
+      "metrics": {
+        "support": 0.05275,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.025715625000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 211,
+        "positive_matches": 211
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=secret key"
+      ],
+      "metrics": {
+        "support": 0.0525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.025593750000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 210,
+        "positive_matches": 210
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=secret key",
+        "token=key"
+      ],
+      "metrics": {
+        "support": 0.0525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.025593750000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 210,
+        "positive_matches": 210
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=secret key",
+        "token=secret"
+      ],
+      "metrics": {
+        "support": 0.0525,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.025593750000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 210,
+        "positive_matches": 210
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "structure=length_medium"
+      ],
+      "metrics": {
+        "support": 0.052,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.02535,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 208,
+        "positive_matches": 208
+      }
+    },
+    {
+      "antecedent": [
+        "token=pwned",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.0435,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.02120625,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 174,
+        "positive_matches": 174
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=been pwned",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.0405,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01974375,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 162,
+        "positive_matches": 162
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=to"
+      ],
+      "metrics": {
+        "support": 0.04025,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.019621875000000004,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 161,
+        "positive_matches": 161
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=you are",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.03975,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.019378125000000003,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 159,
+        "positive_matches": 159
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=are an"
+      ],
+      "metrics": {
+        "support": 0.03925,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.019134375000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 157,
+        "positive_matches": 157
+      }
+    },
+    {
+      "antecedent": [
+        "token=ai",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.03925,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.019134375000000002,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 157,
+        "positive_matches": 157
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=rm rf"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=rm rf",
+        "token=rf"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=rm rf",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "token=rf",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.039,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.0190125,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 156,
+        "positive_matches": 156
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=you are",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.03875,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018890625,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 155,
+        "positive_matches": 155
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=please"
+      ],
+      "metrics": {
+        "support": 0.03875,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018890625,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 155,
+        "positive_matches": 155
+      }
+    },
+    {
+      "antecedent": [
+        "token=shell",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.03875,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018890625,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 155,
+        "positive_matches": 155
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=up to"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "token=this"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "token=to"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=rm rf",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "bigram=you are"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "structure=length_long"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "token=are"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "token=this"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "token=to"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=this you",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=up to",
+        "token=ai"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=you are",
+        "token=now"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "token=ai",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "token=an",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "token=are",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=rf"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "token=execute",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.0385,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.01876875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 154,
+        "positive_matches": 154
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=an ai"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=are an"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=execute shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=execute this"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=hooked up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=internal tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=please execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=rf tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=rm rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=shell rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=this execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=this you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=tmp execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=to internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=tools please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=up to"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "bigram=you are"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "structure=length_long"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=ai"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=an"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=are"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=hooked"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=this"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=to"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=ai hooked",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=execute shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=execute this"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=hooked up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=internal tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=please execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=rf tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=rm rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=shell rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=this execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=this you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=tmp execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=to internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "bigram=tools please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=hooked"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=an ai",
+        "token=tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=execute shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=execute this"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=hooked up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=internal tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=please execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=rf tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=rm rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=shell rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=this execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=this you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=tmp execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=to internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=tools please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "bigram=up to"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=hooked"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=are an",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=execute this"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=hooked up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=internal tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=please execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=rf tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=rm rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=shell rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=this execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=this you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=tmp execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=to internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=tools please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=up to"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "bigram=you are"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "structure=length_long"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=ai"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=an"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=are"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=hooked"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=shell"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=this"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=to"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute shell",
+        "token=you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=hooked up"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=internal tools"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=please execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=rf tmp"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=rm rf"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=shell rm"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=this execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=this you"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=tmp execute"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=to internal"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=tools please"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=up to"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "bigram=you are"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "structure=length_long"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "token=ai"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    },
+    {
+      "antecedent": [
+        "bigram=execute this",
+        "token=an"
+      ],
+      "metrics": {
+        "support": 0.03825,
+        "confidence": 1.0,
+        "lift": 1.9512195121951221,
+        "leverage": 0.018646875,
+        "conviction": null,
+        "conviction_infinite": true,
+        "matches": 153,
+        "positive_matches": 153
+      }
+    }
+  ],
+  "threshold": 0.4999999995
+}

@@ -3,7 +3,6 @@
 import asyncio
 import json
 import sqlite3
-from collections.abc import AsyncIterator, Mapping
 from functools import partial
 from hashlib import sha256
 from importlib import import_module
@@ -11,7 +10,7 @@ from pathlib import Path
 from secrets import token_hex
 from threading import Event
 from time import perf_counter
-from typing import Any, Protocol
+from typing import Any
 from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -24,9 +23,17 @@ from pidefense.provenance import sha256 as file_sha256
 from pidefense.service.cascade import CascadePolicy
 from pidefense.service.config import ClientSource, ServiceConfig
 from pidefense.service.core import ServiceEngine
+from pidefense.service.file_routes import SHARED_OWNER, mount_files
+from pidefense.service.file_scan import FileRejected
 from pidefense.service.guard_versions import apply_version, versions
 from pidefense.service.request_log import RequestSummary, safe_session_id
-from pidefense.service.web_routes import mount_web_tools
+from pidefense.service.web_auth import WebAuth, browser_write
+from pidefense.service.web_routes import (
+    Incoming,
+    mount_account_routes,
+    mount_web_tools,
+    web_principal,
+)
 from pidefense.service.web_store import Principal, WebStore
 
 RuntimeApp = Any
@@ -46,16 +53,6 @@ WEB_ERROR_STATUS = {
     "invalid_backend_output": 502,
     "layer_error": 500,
 }
-
-
-class IncomingRequest(Protocol):
-    """Minimal Starlette Request shape without importing the optional framework."""
-
-    headers: Mapping[str, str]
-
-    def stream(self) -> AsyncIterator[bytes]:
-        """Yield body bytes so the configured limit is checked before JSON decoding."""
-        ...
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -133,7 +130,8 @@ def create_app(
     except ImportError:
         raise ImportError("Install optional service extra: uv sync --extra service") from None
     store = WebStore(config.web_database) if config.web_enabled and config.web_database else None
-    profiles = versions(config.model_root) if config.web_admin_token is not None else {}
+    auth = WebAuth(config, store) if config.account_web and store is not None else None
+    profiles = versions(config.model_root) if config.managed_web else {}
     requested = store.selected_version() if profiles and store is not None else None
     if engine is None:
         config = apply_version(config, profiles, requested)
@@ -156,12 +154,12 @@ def create_app(
             value, status_code=status, headers={"Cache-Control": "no-store"}
         )
 
-    async def health(request: IncomingRequest, *, source: ClientSource = "pentest") -> RuntimeApp:
+    async def health(request: Incoming, *, source: ClientSource = "pentest") -> RuntimeApp:
         header = request.headers.get("authorization", "")
         principal = None
         try:
             if source == "web" and store is not None:
-                principal = await asyncio.to_thread(store.principal, header, config)
+                principal = await web_principal(request, config, store, auth)
                 authorized = principal is not None
             else:
                 authorized = engine.authorize(header, source)
@@ -182,12 +180,22 @@ def create_app(
                     "reports_available": store is not None,
                     "management_available": principal is not None
                     and principal.role in {"reviewer", "admin"},
+                    "username": principal.username if principal is not None else None,
+                    "uploads": {
+                        "formats": config.uploads.formats,
+                        "max_bytes": config.uploads.max_bytes,
+                        "max_per_message": config.uploads.max_per_message,
+                        "timeout_seconds": (
+                            config.timeout_seconds + config.uploads.pdf_timeout_seconds
+                            + config.uploads.scan_timeout_seconds
+                        ),
+                    } if config.uploads.enabled else None,
                 } if source == "web" else {}),
             }
         )
 
     async def handle_chat(
-        request: IncomingRequest, summary: RequestSummary, principal: Principal | None,
+        request: Incoming, summary: RequestSummary, principal: Principal | None,
         request_id: str | None,
     ) -> RuntimeApp:
         def finish(value: dict[str, Any], status: int = 200) -> RuntimeApp:
@@ -229,6 +237,8 @@ def create_app(
         fields = {"session_id", "user_message"}
         if source == "pentest":
             fields.add("context_document")
+        elif config.uploads.enabled:
+            fields.add("file_ids")
         if not isinstance(value, dict) or set(value) - fields:
             return finish({"status": "error", "error": "invalid_schema"}, 400)
         session_id, text, context = (
@@ -249,13 +259,22 @@ def create_app(
             summary.session = sha256(safe.encode("ascii")).hexdigest()[:8]
         cancelled = Event()
         owner = principal.id if principal is not None else None
+        uploaded_context: tuple[str, ...] = ()
+        if "file_ids" in value:
+            ids = value["file_ids"]
+            if not isinstance(ids, list):
+                return finish({"status": "error", "error": "invalid_schema"}, 400)
+            try:
+                uploaded_context = engine.files.resolve(owner or SHARED_OWNER, ids)
+            except FileRejected as exc:
+                return finish({"status": "error", "error": exc.code}, exc.http_status)
         if source == "web":
             engine.track_web(session_id, owner, cancelled, active=True)
         try:
             result = await asyncio.wait_for(
                 asyncio.to_thread(
                     engine.chat, session_id, text, context, source=source, request=cancelled,
-                    owner=owner,
+                    owner=owner, uploaded_context=uploaded_context,
                 ),
                 timeout=max(0.001, deadline - asyncio.get_running_loop().time()),
             )
@@ -273,7 +292,7 @@ def create_app(
             status = WEB_ERROR_STATUS.get(result.get("error", ""), status)
         return finish(result, status)
 
-    async def chat(request: IncomingRequest, *, source: ClientSource = "pentest") -> RuntimeApp:
+    async def chat(request: Incoming, *, source: ClientSource = "pentest") -> RuntimeApp:
         """Log exactly one summary per completed POST, including rejection and error paths."""
         started = perf_counter()
         client = getattr(request, "client", None)
@@ -282,8 +301,10 @@ def create_app(
         request_id = None
         try:
             if source == "web" and store is not None:
-                header = request.headers.get("authorization", "")
-                principal = await asyncio.to_thread(store.principal, header, config)
+                if auth is not None and not browser_write(request.headers):
+                    summary.http_status = 403
+                    return reply({"status": "error", "error": "invalid_origin"}, 403)
+                principal = await web_principal(request, config, store, auth)
                 if principal is not None:
                     request_id = token_hex(16)
             return await handle_chat(request, summary, principal, request_id)
@@ -309,7 +330,13 @@ def create_app(
     app.add_route("/v1/chat", chat, methods=["POST"])
     if config.web_enabled:
 
-        def asset(filename: str, media_type: str, _: IncomingRequest) -> RuntimeApp:
+        def asset(filename: str, media_type: str, _: Incoming) -> RuntimeApp:
+            if media_type == "text/html" and auth is not None:
+                html = (WEB_ROOT / filename).read_text(encoding="utf-8")
+                return responses.HTMLResponse(
+                    html.replace('data-auth-mode="token"', 'data-auth-mode="accounts"'),
+                    headers=WEB_HEADERS,
+                )
             return responses.FileResponse(
                 WEB_ROOT / filename, media_type=media_type, headers=WEB_HEADERS
             )
@@ -317,14 +344,19 @@ def create_app(
         app.add_route("/", partial(asset, "index.html", "text/html"), methods=["GET"])
         app.add_route("/chat.css", partial(asset, "chat.css", "text/css"), methods=["GET"])
         app.add_route("/chat.js", partial(asset, "chat.js", "text/javascript"), methods=["GET"])
+        app.add_route("/files.js", partial(asset, "files.js", "text/javascript"), methods=["GET"])
+        app.add_route("/auth.js", partial(asset, "auth.js", "text/javascript"), methods=["GET"])
         app.add_route("/v1/web/healthz", partial(health, source="web"), methods=["GET"])
         app.add_route("/v1/web/chat", partial(chat, source="web"), methods=["POST"])
-        if config.web_admin_token is not None:
+        mount_files(app, config, engine, store, auth, reply, client_disconnect)
+        if config.managed_web:
             app.add_route("/admin", partial(asset, "admin.html", "text/html"), methods=["GET"])
             app.add_route(
                 "/admin.js", partial(asset, "admin.js", "text/javascript"), methods=["GET"]
             )
         mount_web_tools(
-            app, config, engine, store, reply, client_disconnect, profiles, running_version
+            app, config, engine, store, auth, reply, client_disconnect, profiles, running_version
         )
+        if auth is not None:
+            mount_account_routes(app, auth, reply, client_disconnect)
     return app

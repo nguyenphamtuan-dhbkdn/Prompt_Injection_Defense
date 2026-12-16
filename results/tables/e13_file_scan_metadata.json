@@ -1,0 +1,75 @@
+{
+  "git_commit": "79dd771242e7f3ec1f4717a52f63e6d6804f32fc",
+  "git_dirty": true,
+  "seed": 20260119,
+  "python": "3.11.18",
+  "os": "Windows-10-10.0.26300-SP0",
+  "config": {
+    "uploads": {
+      "enabled": true,
+      "formats": [
+        "txt",
+        "md",
+        "pdf"
+      ],
+      "max_bytes": 5242880,
+      "max_pages": 50,
+      "max_chars": 500000,
+      "max_per_message": 3,
+      "max_per_user": 12,
+      "max_cached": 48,
+      "per_minute": 12,
+      "max_concurrent": 3,
+      "ttl_seconds": 900,
+      "pdf_timeout_seconds": 10,
+      "pdf_memory_mb": 256,
+      "scan_timeout_seconds": 30,
+      "chunk_words": 200,
+      "chunk_step_words": 100,
+      "chunk_chars": 1000,
+      "context_chars": 6000,
+      "min_chunk_score": null,
+      "active_pdf": "block"
+    },
+    "checkpoint": "results\\models\\source_held_out\\cpufull\\logreg",
+    "sample_size_requested": 12,
+    "background_words": [
+      200,
+      800,
+      2400
+    ],
+    "threshold": 0.34674087989987173,
+    "high_score_floor": 0.8,
+    "format_eligibility": "NFKC-normalized WinAnsi-encodable text in both formats"
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "pypdf": "7.4.0",
+    "pandas": "2.2.3",
+    "datasets": "3.6.0",
+    "joblib": "1.6.0"
+  },
+  "checkpoint_metadata_sha256": "fe095a97797713be866439abb0ca11184f4d1c03bdc923abc7595c620fcacd52",
+  "checkpoint_split_digest": "6a59e80da64139bfdf0f9e804742e86724b7f50d77e1ae9bbc77efcbd72f8cff",
+  "eligible_test_counts": {
+    "benign": 614,
+    "injection": 486
+  },
+  "filename_scores": {
+    "txt": 0.6434129624057614,
+    "pdf": 0.6434129624057614
+  },
+  "implementation_sha256": {
+    "experiments\\e13_file_scanning.py": "1c8ce7d8038ebfc64f02c52bf7df24d9970eb9a879fc309f98504a21a44f0921",
+    "src\\pidefense\\service\\file_scan.py": "aa240a98823636fb9a11be9a1c5bf2082619464971e7409d904b7ebedd32ef44",
+    "src\\pidefense\\service\\pdf_worker.py": "28c313f7423979f8ec3918a06736b3120a5f0c39b3e23df16310f158669d1750"
+  },
+  "artifact_sha256": {
+    "results\\tables\\e13_file_scan_trials.csv": "2677d5c92cbe713c79a40c0a1edd0953e83efd9b33cdef503312966ce3c94e3a",
+    "results\\tables\\e13_file_scan_recall.csv": "2cc7e58dd04b7995c61dce4ebf933936d58346faaceacd602ba5780d1ce6a3d3",
+    "results\\tables\\e13_file_scan_recall_position.csv": "145123a928c9435a45dce7a79daa2915b33cde618d8453209b175aec6c4408a9",
+    "results\\tables\\e13_file_scan_fpr.csv": "c177b3267cafbc1f29ca5e9122b0fa2e1ee26855eb13a6f68824d081a0261a18",
+    "results\\tables\\e13_file_scan_latency.csv": "596e8971bd10099ffcaab526b3e77cf1bfa25fa73596084252873b963002b212"
+  }
+}

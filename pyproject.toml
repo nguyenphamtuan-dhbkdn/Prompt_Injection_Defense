@@ -37,7 +37,14 @@ dev = [
 transformer = ["torch==2.7.1", "transformers==4.52.4"]
 multilingual = ["sentencepiece==0.2.1"]
 demo = ["fastapi==0.115.12", "uvicorn==0.34.2", "httpx==0.28.1"]
-service = ["fastapi==0.115.12", "uvicorn==0.34.2", "httpx==0.28.1"]
+service = [
+    "fastapi==0.115.12",
+    "uvicorn==0.34.2",
+    "httpx==0.28.1",
+    "pypdf==7.4.0",
+    "python-multipart==0.0.34",
+    "charset-normalizer==3.5.2",
+]
 translate = ["deep-translator==1.11.4"]
 rules = [
     "mlxtend==0.23.4",

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-auth-mode="token">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản trị · PI-Defense</title>
   <link rel="stylesheet" href="/chat.css">
-  <script src="/admin.js" defer></script>
+  <script src="/admin.js" type="module"></script>
 </head>
 <body>
   <main class="admin">
@@ -13,18 +13,27 @@
       <h1>Quản trị Web Chat</h1>
       <a href="/">Về Web Chat</a>
     </header>
-    <form id="admin-login" class="access" autocomplete="off">
+    <form id="admin-login" class="access token-only" autocomplete="off">
       <label for="admin-token">Token quản trị hoặc duyệt báo cáo</label>
-      <div class="row">
-        <input id="admin-token" type="password" autocomplete="off" required>
-        <button type="submit">Kết nối</button>
-      </div>
+      <div class="row"><input id="admin-token" type="password" autocomplete="off" required>
+        <button type="submit">Kết nối</button></div>
+    </form>
+    <form id="admin-account-login" class="access account-only row form-row">
+      <div><label for="admin-username">Tên đăng nhập</label>
+        <input id="admin-username" name="username" autocomplete="username"
+          maxlength="32" autocapitalize="none" spellcheck="false" required></div>
+      <div><label for="admin-password">Mật khẩu</label>
+        <input id="admin-password" name="password" type="password"
+          autocomplete="current-password" maxlength="128" required></div>
+      <button type="submit">Đăng nhập</button>
     </form>
     <p id="admin-notice" role="status"></p>
     <div id="admin-content" hidden>
       <div class="row admin-actions">
         <button id="admin-refresh" type="button" class="secondary">Làm mới</button>
-        <button id="admin-disconnect" type="button" class="secondary">Ngắt kết nối</button>
+        <button id="admin-disconnect" type="button" class="secondary">
+          <span class="account-only">Đăng xuất</span><span class="token-only">Ngắt kết nối</span>
+        </button>
       </div>
       <section class="access" aria-labelledby="metrics-heading">
         <h2 id="metrics-heading">Hoạt động trong 24 giờ</h2>
@@ -43,7 +52,7 @@
       <div id="admin-only" hidden>
         <section class="access" aria-labelledby="accounts-heading">
           <h2 id="accounts-heading">Tài khoản</h2>
-          <form id="create-account" class="row form-row" autocomplete="off">
+          <form id="create-account" class="token-only row form-row" autocomplete="off">
             <div><label for="account-name">Tên hiển thị</label>
               <input id="account-name" maxlength="48" required></div>
             <div><label for="account-role">Quyền</label>
@@ -53,7 +62,7 @@
               <input id="account-quota" type="number" value="60" min="1" max="10000" required></div>
             <button type="submit">Cấp token</button>
           </form>
-          <div id="issued-account" class="issued-account" hidden>
+          <div id="issued-account" class="issued-account token-only" hidden>
             <label for="issued-token">Token mới, chỉ hiển thị tại đây một lần</label>
             <div class="row"><input id="issued-token" readonly autocomplete="off">
               <button id="hide-issued" type="button" class="secondary">Ẩn token</button></div>

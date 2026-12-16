@@ -1,7 +1,7 @@
-"use strict";
+import { accountMode, logoutBrowser, request, submitCredentials } from "/auth.js";
 
 const byId = (id) => document.getElementById(id);
-const login = byId("admin-login");
+const login = byId(accountMode ? "admin-account-login" : "admin-login");
 const notice = byId("admin-notice");
 let credential = "";
 let busy = false;
@@ -21,6 +21,7 @@ const actions = {
   account_created: "Cấp tài khoản",
   account_revoked: "Thu hồi tài khoản",
   account_quota_changed: "Đổi giới hạn gửi",
+  account_role_changed: "Đổi quyền tài khoản",
   report_reviewed: "Duyệt báo cáo",
   guard_version_requested: "Đặt phiên bản lần chạy tới",
 };
@@ -30,7 +31,7 @@ function hideIssued() {
   byId("issued-account").hidden = true;
 }
 
-function disconnect() {
+function disconnect(focus = true) {
   credential = "";
   hideIssued();
   byId("admin-content").hidden = true;
@@ -39,34 +40,24 @@ function disconnect() {
     "admin-versions", "admin-audit", "version-status"]) byId(id).replaceChildren();
   login.hidden = false;
   notice.textContent = "";
-  byId("admin-token").focus();
+  if (focus) byId(accountMode ? "admin-username" : "admin-token").focus();
 }
 
 async function api(path, body) {
-  const options = {
-    headers: { Authorization: "Bearer " + credential },
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(8000),
-  };
-  if (body !== undefined) {
-    options.method = "POST";
-    options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
-  }
-  const response = await fetch("/v1/admin/" + path, options);
-  const value = await response.json();
-  if (response.ok) return value;
-  if (response.status === 401) disconnect();
+  const { data, ok, status } = await request("/v1/admin/" + path, credential, 8000, body);
+  if (ok) return data;
+  if (status === 401 || status === 403) disconnect(false);
   const messages = {
-    unauthorized: "Token không hợp lệ hoặc đã bị thu hồi.",
+    unauthorized: accountMode ? "Hãy đăng nhập để tiếp tục."
+      : "Token không hợp lệ hoặc đã bị thu hồi.",
     forbidden: "Tài khoản này chưa được cấp quyền quản trị hoặc duyệt báo cáo.",
     not_pending: "Báo cáo đã được xử lý. Hãy làm mới danh sách.",
     invalid_action: "Dữ liệu nhập chưa hợp lệ. Hãy kiểm tra và thử lại.",
     version_not_approved: "Phiên bản này chưa đạt điều kiện kiểm thử.",
   };
-  const error = new Error(messages[value.error] || "Máy chủ không xử lý được thao tác.");
+  const error = new Error(messages[data?.error] || "Máy chủ không xử lý được thao tác.");
   error.publicMessage = error.message;
+  error.status = status;
   throw error;
 }
 
@@ -149,8 +140,20 @@ function render(data) {
   if (data.role !== "admin") return;
   const accounts = byId("admin-accounts");
   accounts.replaceChildren();
-  if (!data.dashboard.accounts.length) empty(accounts, 4, "Chưa cấp tài khoản.");
+  if (!data.dashboard.accounts.length) empty(accounts, 4, "Chưa có tài khoản.");
   for (const account of data.dashboard.accounts) {
+    let role = roles[account.role];
+    if (accountMode && account.password_login && !account.revoked) {
+      const current = document.createElement("span");
+      current.textContent = role;
+      role = document.createElement("div");
+      role.className = "row";
+      const reviewer = account.role === "reviewer";
+      role.append(current, button(reviewer ? "Gỡ quyền duyệt" : "Cấp quyền duyệt", async () => {
+        await api("accounts/role", { account_id: account.id, role: reviewer ? "user" : "reviewer" });
+        await refresh("Đã đổi quyền tài khoản.");
+      }));
+    }
     let quota = account.quota + " lượt/phút";
     if (!account.revoked) {
       quota = document.createElement("div");
@@ -172,7 +175,7 @@ function render(data) {
       await api("accounts/revoke", { account_id: account.id });
       await refresh("Đã thu hồi tài khoản.");
     });
-    row(accounts, [account.name, roles[account.role], quota, lifecycle]);
+    row(accounts, [account.name, role, quota, lifecycle]);
   }
 
   const versions = byId("admin-versions");
@@ -226,10 +229,13 @@ async function run(action, control) {
 login.addEventListener("submit", (event) => {
   event.preventDefault();
   run(async () => {
-    credential = byId("admin-token").value.trim();
-    byId("admin-token").value = "";
+    if (accountMode) await submitCredentials(login);
+    else {
+      credential = byId("admin-token").value.trim();
+      byId("admin-token").value = "";
+    }
     try {
-      await refresh("Đã kết nối.");
+      await refresh(accountMode ? "Đã đăng nhập." : "Đã kết nối.");
     } catch (error) {
       disconnect();
       throw error;
@@ -237,7 +243,10 @@ login.addEventListener("submit", (event) => {
   }, login.querySelector("button"));
 });
 byId("admin-refresh").addEventListener("click", (event) => run(() => refresh(), event.currentTarget));
-byId("admin-disconnect").addEventListener("click", () => { if (!busy) disconnect(); });
+byId("admin-disconnect").addEventListener("click", (event) => run(async () => {
+  if (accountMode) await logoutBrowser();
+  disconnect();
+}, event.currentTarget));
 byId("hide-issued").addEventListener("click", hideIssued);
 byId("create-account").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -255,3 +264,11 @@ byId("create-account").addEventListener("submit", (event) => {
     await refresh("Đã cấp tài khoản.");
   }, event.currentTarget.querySelector("button"));
 });
+
+if (accountMode) void run(async () => {
+  try {
+    await refresh();
+  } catch (error) {
+    if (error.status !== 401) throw error;
+  }
+}, login.querySelector("button"));

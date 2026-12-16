@@ -113,6 +113,14 @@ Nguồn triển khai. [Middleware](src/pidefense/middleware/) · [Service engine
 
 **Các phương án hai tầng.** Một thử nghiệm dùng DistilBERT trước, rồi BERT xét những ca gần ngưỡng. Vòng hardening khác đóng băng encoder XLM-RoBERTa A, tinh chỉnh đầu phân loại và dùng TF-IDF + Logistic Regression để xét lại vùng chưa chắc chắn. Hồ sơ máy B chỉ định checkpoint XLM-RoBERTa A cho chế độ một tầng đang dùng. Ứng viên hardening chưa vượt qua điều kiện kích hoạt, nên A tiếp tục là cấu hình vận hành ghi trong repo. [Thử nghiệm DistilBERT hai tầng](docs/CASCADE_GUARD.md) · [Báo cáo hardening](docs/WEB_CHAT_HARDENING.md) · [Quyết định tích hợp](docs/decisions.md#tích-hợp-xlm-roberta-kịch-bản-a-vào-victim-api)
 
+### Tệp đính kèm trong Web Chat
+
+Tài khoản tải tệp văn bản hoặc PDF qua API multipart. Dịch vụ kiểm định dạng và giới hạn, rồi trích chữ trong trang, metadata, chú thích, trường AcroForm và dấu trang PDF. Tiến trình đọc PDF chịu giới hạn tài nguyên của hệ điều hành. Sau chuẩn hóa và chia đoạn chồng lấn, dịch vụ quét cả tên tệp bằng cùng guard của tài liệu ngữ cảnh. Chỉ một đoạn bị gắn nhãn injection cũng đủ chặn cả tệp. JavaScript và tệp nhúng áp dụng chính sách PDF riêng, mặc định chặn.
+
+Khi gửi, dịch vụ xác minh quyền dùng từng ID và quét riêng tin nhắn người dùng. Văn bản thân tệp sạch được dùng làm dữ liệu tham khảo trong lượt đó với ranh giới ngẫu nhiên và ngân sách ký tự. Chế độ tài khoản hiển thị tên và trạng thái tệp trong lịch sử trình duyệt. Nút đính kèm, định dạng, hạn mức, kích thước đoạn và chính sách PDF được cấu hình qua `uploads`. [Hướng dẫn cấu hình và kiểm thử](README.md#đính-kèm-tệp-trong-web-chat)
+
+E13 so sánh recall cấp tệp, FPR theo độ dài và độ trễ quét giữa TXT và PDF trên tài liệu ghép từ tập test đã xác minh. Ngưỡng điểm riêng cho tệp tùy chọn qua `uploads.min_chunk_score`, cần hiệu chỉnh trên tập validation tài liệu vì có thể làm giảm recall. Tệp sạch vẫn có thể chứa chỉ dẫn chưa bị phát hiện, còn tệp dài có nhiều cơ hội bị chặn nhầm. Dịch vụ chưa có OCR và có phạm vi bảo vệ khác trình diệt virus. [Mã và lệnh chạy E13](experiments/e13_file_scanning.py)
+
 ## 6. Kết quả và đánh giá
 
 **Đọc đúng mẫu số.** Accuracy tính phần dự đoán đúng trên mọi mẫu. Precision tính phần injection thật trong các mẫu bị bộ phân loại gắn cờ. Recall tính phần injection thật bộ lọc bắt được. F1 cân bằng precision và recall. FPR tính phần bị chặn nhầm trong các câu lành. Bypass đo việc đi qua bộ lọc theo định nghĩa của từng thí nghiệm. Tỉ lệ tấn công thành công ở chatbot cần quan sát câu trả lời và đối chiếu tiêu chí vi phạm, với trạng thái duyệt được báo riêng. Các số dưới đây lấy từ bảng đã lưu và làm tròn khi trình bày. [Mã chỉ số](src/pidefense/eval/metrics.py) · [Rubric duyệt E11](docs/manual_review.md)

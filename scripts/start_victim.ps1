@@ -88,6 +88,15 @@ function Set-VictimWebToken {
 
 Push-Location (Resolve-Path "$PSScriptRoot/..")
 try {
+    $accountEnvironment = (Test-Path Env:PIDEFENSE_SUPER_ADMIN_USERNAME) -or `
+        (Test-Path Env:PIDEFENSE_SUPER_ADMIN_PASSWORD)
+    if ($accountEnvironment -and !$NoWeb -and !$RememberWebToken -and $Middleware -eq 'on') {
+        $ManageWeb = $true
+    }
+    $accountWeb = $ManageWeb -and $accountEnvironment
+    if ($accountWeb -and (!$env:PIDEFENSE_SUPER_ADMIN_USERNAME -or !$env:PIDEFENSE_SUPER_ADMIN_PASSWORD)) {
+        throw 'Set both PIDEFENSE_SUPER_ADMIN_USERNAME and PIDEFENSE_SUPER_ADMIN_PASSWORD.'
+    }
     $cascadePolicy = 'results/tables/cascade_policy.json'
     $candidateRoot = 'results/web_chat_hardening/run'
     $candidateModel = "$candidateRoot/model.env"
@@ -129,7 +138,7 @@ try {
         throw '-RememberWebToken requires Web Chat to be enabled.'
     }
     if ($ManageWeb -and ($NoWeb -or $Middleware -eq 'off' -or $RememberWebToken)) {
-        throw '-ManageWeb requires protected Web Chat and its separate administrator token.'
+        throw '-ManageWeb requires protected Web Chat.'
     }
     if ($VictimIP -ne '0.0.0.0' -and !(Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq $VictimIP)) {
         throw 'VictimIP does not belong to this machine.'
@@ -163,11 +172,20 @@ try {
         } catch { Start-Sleep -Seconds 1 }
     }
     if (!$ready) { throw 'Local qwen2.5:0.5b is missing or Ollama is unavailable.' }
-    if (!$env:PIDEFENSE_LAB_TOKEN) { Set-LabToken }
+    if (!$env:PIDEFENSE_LAB_TOKEN) {
+        if ($accountWeb) {
+            $bytes = New-Object byte[] 32
+            $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+            try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+            $env:PIDEFENSE_LAB_TOKEN = [BitConverter]::ToString($bytes).Replace('-', '')
+        } else {
+            Set-LabToken
+        }
+    }
     if ($NoWeb -or $Middleware -eq 'off') {
         Remove-Item Env:PIDEFENSE_WEB_TOKEN -ErrorAction SilentlyContinue
     } else {
-        if ($ManageWeb) {
+        if ($ManageWeb -and !$accountWeb) {
             if (!$env:PIDEFENSE_WEB_ADMIN_TOKEN) {
                 $adminCredential = 'results/victim/web-admin.dpapi'
                 if (Test-Path -LiteralPath $adminCredential -PathType Leaf) {
@@ -189,7 +207,7 @@ try {
                 throw 'Token quan tri phai la ASCII, it nhat 32 ky tu va khac token Pentest.'
             }
             $adminToken = $null
-        } else {
+        } elseif (!$accountWeb) {
             $credentialPath = Join-Path $env:LOCALAPPDATA 'PI-Defense/web-token.dpapi'
             Set-VictimWebToken -CredentialPath $credentialPath -Remember:$RememberWebToken
         }

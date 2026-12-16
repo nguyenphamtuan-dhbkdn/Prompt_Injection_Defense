@@ -556,9 +556,33 @@ Thiết lập host-only, firewall một cổng và lệnh kiểm tra trên A/B n
 [docs/two_machine_setup.md](docs/two_machine_setup.md). Pipeline classical chạy
 riêng được nếu thiếu extra service. Test API tự động mô phỏng backend.
 
-### Quản trị Web Chat
+### Đăng ký và đăng nhập Web Chat
 
-Trên máy B, khởi động chế độ tài khoản riêng bằng PowerShell.
+Đặt hai biến môi trường trong PowerShell trước khi khởi động. Tên đăng nhập
+super admin có 3–32 ký tự ASCII, bắt đầu bằng chữ hoặc số và có thể chứa dấu
+chấm, gạch dưới, gạch ngang. Mật khẩu có 15–128 ký tự.
+
+```powershell
+$env:PIDEFENSE_SUPER_ADMIN_USERNAME = 'admin'
+$password = Read-Host 'Mat khau super admin' -AsSecureString
+try {
+    $env:PIDEFENSE_SUPER_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', $password).Password
+    .\scripts\start_victim.ps1 -ManageWeb
+} finally {
+    $password.Dispose()
+    Remove-Item Env:PIDEFENSE_SUPER_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+Mở `http://127.0.0.1:8000/` để đăng ký hoặc đăng nhập. Phiên đăng nhập dùng chung
+với `http://127.0.0.1:8000/admin`. Tài khoản tự đăng ký có quyền người dùng. Super
+admin có thể cấp hoặc gỡ quyền duyệt báo cáo, đổi giới hạn gửi và thu hồi tài khoản.
+Hãy dùng HTTP ở loopback cho bản thử cục bộ và HTTPS khi truyền mật khẩu qua mạng.
+
+### Quản trị Web Chat trong chế độ token
+
+Khi hai biến super admin chưa được đặt, máy B có thể khởi động chế độ token bằng
+PowerShell.
 
 ```powershell
 .\scripts\start_victim.ps1 -ManageWeb
@@ -584,6 +608,56 @@ Việc chọn hoặc quay về một phiên bản bộ lọc có hiệu lực kh
 vụ. Trang quản trị chỉ cho chọn ứng viên mới khi kết quả test giữ riêng và kiểm
 tra Web Chat đều đạt. Giữ kết nối quản trị trên loopback. Nếu triển khai cho
 người dùng qua mạng, hãy dùng HTTPS để bảo vệ token trong quá trình truyền.
+
+### Đính kèm tệp trong Web Chat
+
+Đăng nhập, bấm nút **+** bên trái ô nhập để chọn tệp, kéo tệp vào khu chat hoặc dán tệp vào ô nhập. Sau khi tệp qua bước quét, gửi câu hỏi để dùng văn bản tệp làm tài liệu tham khảo cho lượt đó. Nếu tệp bị chặn, giao diện hiển thị vị trí và điểm nghi ngờ khi bộ phát hiện cung cấp các thông tin này. Xóa tệp khỏi bản nháp để gửi câu hỏi riêng.
+
+`POST /api/files` nhận một trường multipart tên `file`, dùng cùng xác thực Web Chat và header `X-PI-Defense-Request: web`. Máy chủ kiểm nội dung thực, trích văn bản, chuẩn hóa NFKC, chia cửa sổ chồng lấn rồi chạy lại chính guard của tài liệu ngữ cảnh với nguồn `uploaded_file`. PDF được trích xuất trong tiến trình con có giới hạn thời gian và bộ nhớ. API trả ID, tên đã làm sạch, kích thước, số trang hoặc ký tự khi có thể và trạng thái `clean`, `blocked` hoặc `error`. Với kết quả do bộ phát hiện chặn, API trả loại detector, điểm và vị trí, chỉ dùng mã lý do thay cho văn bản trong tệp.
+
+`POST /v1/web/chat` nhận thêm `file_ids` của chính tài khoản và vẫn quét tin nhắn như thường lệ. Bất kỳ ID bị chặn, hết hạn hoặc thuộc tài khoản khác đều làm yêu cầu dừng trước bước gọi LLM. Văn bản thân tệp đi vào các khối tham khảo được escape, có ranh giới riêng cho từng yêu cầu. Khi đạt ngân sách ngữ cảnh, giao diện báo đã cắt bớt. Lịch sử mặc định của tài khoản chỉ lưu tên và trạng thái tệp đã đính kèm. `DELETE /api/files/{file_id}` giải phóng tệp đã tải. PDF gốc được xóa khi bước trích xuất kết thúc. Văn bản đã quét và bản ghi rút gọn của tệp bị chặn hết hạn trong RAM.
+
+Đặt các khóa dưới `uploads` trong YAML của dịch vụ. Ví dụ dưới đây dùng các giá trị mặc định.
+
+```yaml
+uploads:
+  enabled: true
+  formats: [txt, md, pdf]
+  max_bytes: 5242880
+  max_pages: 50
+  max_chars: 500000
+  max_per_message: 3
+  max_per_user: 12
+  per_minute: 12
+  max_cached: 48
+  max_concurrent: 3
+  ttl_seconds: 900
+  pdf_timeout_seconds: 10
+  pdf_memory_mb: 256
+  scan_timeout_seconds: 30
+  chunk_words: 200
+  chunk_step_words: 100
+  chunk_chars: 1000
+  context_chars: 6000
+  min_chunk_score: null
+  active_pdf: block
+```
+
+`enabled: false` tắt API tải tệp và nút đính kèm. Có thể thêm `csv` và `log` vào `formats`. `active_pdf: warn` cho phép quét tiếp PDF có JavaScript hoặc tệp nhúng và hiển thị cảnh báo. Quy tắc mặc định chặn nếu bất kỳ đoạn nào bị guard đang dùng gắn nhãn injection. Có thể đặt `min_chunk_score` riêng cho tệp sau khi hiệu chỉnh trên tập validation tài liệu. Ngưỡng này giữ nguyên quyết định chặn của các luật rõ ràng và không áp dụng cho tin nhắn chat. `input_mode` và `rule_checkpoint` điều khiển classifier, anomaly, ensemble và luật kết hợp như với chat.
+
+```powershell
+uv sync --extra dev --extra service
+uv run pytest tests/integration/test_file_uploads.py --no-cov
+uv run python experiments/e13_file_scanning.py
+```
+
+E13 cần cache dữ liệu M9 và checkpoint Logistic Regression giữ riêng nguồn tại `results/models/source_held_out/cpufull/logreg`. Script xác minh danh tính mẫu test và loại trừ trùng train/validation. CSV trong `results/tables/e13_file_scan_*.csv` ghi recall theo vị trí, độ dài và định dạng, FPR cấp tệp và độ trễ p50/p95. Phép so sánh dùng quy tắc mặc định và một ngưỡng điểm cao hơn đã định trước. [Mã thực nghiệm E13](experiments/e13_file_scanning.py) · [Quyết định thiết kế](docs/decisions.md#quét-tệp-đính-kèm-trong-web-chat)
+
+Trong lượt E13 đã lưu, tên tệp dùng chung của mẫu vượt ngưỡng gốc và làm FPR bão hòa ở mọi độ dài. Ngưỡng đối chiếu giảm chặn nhầm nhưng làm mất phần lớn ca phát hiện. Lượt chạy này chưa tìm được ngưỡng riêng phù hợp cho checkpoint Logistic Regression đã đo. [Recall](results/tables/e13_file_scan_recall.csv) · [FPR](results/tables/e13_file_scan_fpr.csv) · [Độ trễ](results/tables/e13_file_scan_latency.csv) · [Metadata](results/tables/e13_file_scan_metadata.json)
+
+Ảnh giao diện từ phiên thử với LLM giả. [Đang quét](docs/ui/upload-scanning.png) · [Đã quét](docs/ui/upload-clean.png) · [Bị chặn](docs/ui/upload-blocked.png) · [Lỗi trên màn hình hẹp](docs/ui/upload-error.png)
+
+**Giới hạn đã biết.** Bản demo chưa hỗ trợ OCR. PDF không trích được chữ bị từ chối, còn trang ảnh trong PDF có lẫn văn bản nằm ngoài phạm vi đọc chữ. Kết quả sạch chỉ cho biết các đoạn đã trích xuất chưa bị guard gắn cờ. Nhiều đoạn hơn tạo thêm cơ hội chặn nhầm và tỷ lệ thực tế phụ thuộc tập tài liệu. Dự án nghiên cứu prompt injection, không thay thế trình diệt virus. Kết quả Logistic Regression trên nguồn Deepset giữ riêng cho thấy chất lượng có thể giảm khi gặp nguồn mới. [Phân tích E09 theo nguồn](docs/ANALYSIS_cpufull.md#source_held_out-1) · [Hướng dẫn trích xuất PDF](https://pypdf.readthedocs.io/en/stable/user/extract-text.html)
 
 ## M14: bộ đánh giá phía client trong lab
 

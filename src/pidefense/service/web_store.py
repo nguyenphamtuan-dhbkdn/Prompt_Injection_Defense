@@ -24,6 +24,11 @@ CREATE TABLE IF NOT EXISTS accounts (
     token_sha256 TEXT NOT NULL UNIQUE, quota INTEGER NOT NULL,
     created INTEGER NOT NULL, revoked INTEGER
 );
+CREATE TABLE IF NOT EXISTS web_passwords (
+    username TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE,
+    salt BLOB NOT NULL, digest BLOB NOT NULL
+);
 CREATE TABLE IF NOT EXISTS events (
     id TEXT PRIMARY KEY, owner TEXT NOT NULL, created INTEGER NOT NULL,
     status TEXT NOT NULL, http_status INTEGER NOT NULL, stage TEXT,
@@ -50,6 +55,11 @@ class Principal:
     id: str
     role: Role
     quota: int
+    username: str | None = None
+
+
+class UsernameTaken(ValueError):
+    """Signal that a normalized username cannot be registered twice."""
 
 
 class WebStore:
@@ -107,6 +117,56 @@ class WebStore:
         if row is None or row["role"] not in ("user", "reviewer"):
             return None
         return Principal(row["id"], row["role"], row["quota"])
+
+    def register(
+        self, username: str, salt: bytes, digest: bytes, quota: int
+    ) -> Principal:
+        """Atomically create a regular account and store its salted password digest."""
+        account = token_hex(16)
+        with self.connect() as db:
+            db.execute(
+                "INSERT INTO accounts(id,name,role,token_sha256,quota,created) VALUES(?,?,?,?,?,?)",
+                (account, username, "user", f"password:{account}", quota, int(time())),
+            )
+            inserted = db.execute(
+                "INSERT INTO web_passwords VALUES(?,?,?,?) ON CONFLICT(username) DO NOTHING",
+                (username, account, salt, digest),
+            ).rowcount
+            if not inserted:
+                raise UsernameTaken
+        return Principal(account, "user", quota, username)
+
+    def password_record(self, username: str) -> tuple[str, bytes, bytes] | None:
+        """Look up the account ID and password verification material by username."""
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT account_id,salt,digest FROM web_passwords WHERE username=?", (username,)
+            ).fetchone()
+        return (row["account_id"], row["salt"], row["digest"]) if row is not None else None
+
+    def account_principal(self, account: str) -> Principal | None:
+        """Resolve each session against the latest role, quota and revocation state."""
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT username,role,quota FROM accounts JOIN web_passwords "
+                "ON accounts.id=account_id WHERE accounts.id=? AND revoked IS NULL", (account,)
+            ).fetchone()
+        if row is None or row["role"] not in {"user", "reviewer"}:
+            return None
+        return Principal(account, row["role"], row["quota"], row["username"])
+
+    def change_role(self, actor: str, account: str, role: str) -> bool:
+        """Set the role of an active password account within the allowed member roles."""
+        if role not in {"user", "reviewer"}:
+            raise ValueError("invalid_account_options")
+        with self.connect() as db:
+            changed = db.execute(
+                "UPDATE accounts SET role=? WHERE id=? AND revoked IS NULL "
+                "AND id IN (SELECT account_id FROM web_passwords)", (role, account),
+            ).rowcount
+            if changed:
+                self.audit(db, actor, "account_role_changed", account, int(time()))
+        return bool(changed)
 
     @staticmethod
     def audit(db: sqlite3.Connection, actor: str, action: str, target: str, now: int) -> None:
@@ -253,7 +313,8 @@ class WebStore:
             }
             if accounts:
                 result["accounts"] = [dict(row) for row in db.execute(
-                    "SELECT id,name,role,quota,created,revoked FROM accounts "
+                    "SELECT id,name,role,quota,created,revoked,"
+                    "id IN (SELECT account_id FROM web_passwords) AS password_login FROM accounts "
                     "ORDER BY revoked IS NOT NULL, created DESC, id DESC"
                 )]
                 result["audit"] = [dict(row) for row in db.execute(

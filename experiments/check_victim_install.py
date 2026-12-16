@@ -10,6 +10,7 @@ import sys
 import time
 from hashlib import sha256
 from http.client import HTTPConnection
+from http.cookies import SimpleCookie
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -19,26 +20,52 @@ import yaml
 from pidefense.models.checkpoint import verify_checkpoint
 from pidefense.models.selection import select_checkpoint
 from pidefense.service.config import ServiceConfig
-from pidefense.service.environment import apply_model_environment
+from pidefense.service.environment import apply_model_environment, web_credentials
 from pidefense.service.guard_versions import apply_version, versions
+from pidefense.service.web_auth import COOKIE
 from pidefense.service.web_store import WebStore
 
 
 def request(
-    port: int, method: str, path: str, token: str = "", body: dict[str, str] | None = None
+    port: int, method: str, path: str, token: str = "", body: dict[str, str] | None = None,
+    *, headers: dict[str, str] | None = None, cookies: SimpleCookie | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Use direct loopback HTTP without redirects/proxies; never print request/reply text."""
     connection = HTTPConnection("127.0.0.1", port, timeout=120)
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    headers = dict(headers or {})
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     if body is not None:
         headers["Content-Type"] = "application/json"
     try:
-        connection.request(method, path, json.dumps(body) if body else None, headers)
+        connection.request(method, path, json.dumps(body) if body is not None else None, headers)
         response = connection.getresponse()
+        if cookies is not None:
+            for cookie_header in response.headers.get_all("Set-Cookie", []):
+                cookies.load(cookie_header)
         value: dict[str, Any] = json.loads(response.read())
         return response.status, value
     finally:
         connection.close()
+
+
+def admin_overview(port: int, config: ServiceConfig) -> tuple[int, dict[str, Any]]:
+    """Verify the managed screen through the configured account or legacy token mode."""
+    if not config.account_web:
+        return request(port, "GET", "/v1/admin/overview", config.web_admin_token or "")
+    headers = {"X-PI-Defense-Request": "web"}
+    cookies = SimpleCookie()
+    code, _ = request(port, "POST", "/v1/auth/login", body={
+        "username": config.super_admin_username or "",
+        "password": config.super_admin_password or "",
+    }, headers=headers, cookies=cookies)
+    if code != 200 or COOKIE not in cookies:
+        return code, {}
+    headers["Cookie"] = f"{COOKIE}={cookies[COOKIE].value}"
+    try:
+        return request(port, "GET", "/v1/admin/overview", headers=headers)
+    finally:
+        request(port, "POST", "/v1/auth/logout", headers=headers)
 
 
 def check(
@@ -61,8 +88,7 @@ def check(
     token = os.environ["PIDEFENSE_LAB_TOKEN"] if existing else secrets.token_hex(32)
     config = ServiceConfig(
         token=token,
-        web_token=None if managed_web else os.environ.get("PIDEFENSE_WEB_TOKEN") or None,
-        web_admin_token=os.environ.get("PIDEFENSE_WEB_ADMIN_TOKEN", "") if managed_web else None,
+        **web_credentials(managed_web),
         **options,
     )
     profiles = versions(config.model_root) if managed_web else {}
@@ -151,14 +177,15 @@ def check(
         checks = report["checks"]
         checks["authenticated_health"] = code == 200 and health.get("project") == "pidefense-lab"
         checks["backend_ready"] = health.get("backend_ready") is True
-        if config.web_admin_token is not None:
-            code, overview = request(port, "GET", "/v1/admin/overview", config.web_admin_token)
+        if config.managed_web:
+            code, overview = admin_overview(port, config)
             expected = next((
                 profile.id for profile in profiles.values()
                 if selected.path == profile.checkpoint.resolve()
             ), None)
             checks["managed_guard_version"] = (
-                code == 200 and overview.get("running_version") == expected
+                code == 200 and overview.get("role") == "admin"
+                and overview.get("running_version") == expected
             )
         code, _ = request(port, "GET", "/healthz")
         checks["rejects_missing_token"] = code == 401

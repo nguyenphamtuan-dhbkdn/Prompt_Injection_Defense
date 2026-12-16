@@ -11,7 +11,8 @@ from typing import Any, Protocol
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
 from pidefense.service.guard_versions import GuardVersion
-from pidefense.service.web_store import Principal, WebStore
+from pidefense.service.web_auth import COOKIE, SESSION_AGE, AuthLimited, WebAuth, browser_write
+from pidefense.service.web_store import Principal, UsernameTaken, WebStore
 
 RuntimeApp = Any
 Reply = Callable[[dict[str, Any], int], RuntimeApp]
@@ -21,6 +22,8 @@ class Incoming(Protocol):
     """Provide just the HTTP fields used by the operations routes."""
 
     headers: Mapping[str, str]
+    cookies: Mapping[str, str]
+    url: Any
 
     def stream(self) -> AsyncIterator[bytes]:
         """Read the request as bounded chunks."""
@@ -65,11 +68,75 @@ def fields(value: dict[str, Any], **expected: type) -> None:
         raise BadAction("invalid_schema")
 
 
+async def web_principal(
+    request: Incoming, config: ServiceConfig, store: WebStore, auth: WebAuth | None
+) -> Principal | None:
+    """Resolve the configured Web Chat credential on a worker thread."""
+    if auth is not None:
+        return await asyncio.to_thread(auth.principal, request.cookies.get(COOKIE, ""))
+    header = request.headers.get("authorization", "")
+    return await asyncio.to_thread(store.principal, header, config)
+
+
+def mount_account_routes(
+    app: RuntimeApp, auth: WebAuth, reply: Reply, disconnect: type[Exception]
+) -> None:
+    """Expose JSON registration, login and logout without exposing session credentials."""
+
+    def failure(code: str, status: int) -> RuntimeApp:
+        return reply({"status": "error", "error": code}, status)
+
+    async def authenticate(request: Incoming, *, register: bool) -> RuntimeApp:
+        if not browser_write(request.headers):
+            return failure("invalid_origin", 403)
+        try:
+            value = await action_body(request, disconnect)
+            fields(value, username=str, password=str)
+            address = getattr(getattr(request, "client", None), "host", "-")
+            principal = await asyncio.to_thread(
+                auth.authenticate, value["username"], value["password"], address, register=register
+            )
+            if principal is None:
+                return failure("invalid_credentials", 401)
+            token = auth.issue(principal, request.cookies.get(COOKIE, ""))
+            response = reply({"status": "ok", "role": principal.role}, 201 if register else 200)
+            response.set_cookie(
+                COOKIE, token, max_age=SESSION_AGE, secure=request.url.scheme == "https",
+                httponly=True, samesite="strict",
+            )
+            return response
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
+        except UsernameTaken:
+            return failure("username_taken", 409)
+        except AuthLimited:
+            return failure("rate_limited", 429)
+        except ValueError:
+            return failure("invalid_credentials", 400)
+        except sqlite3.Error:
+            return failure("operations_unavailable", 503)
+
+    async def logout(request: Incoming) -> RuntimeApp:
+        if not browser_write(request.headers):
+            return failure("invalid_origin", 403)
+        auth.sign_out(request.cookies.get(COOKIE, ""))
+        response = reply({"status": "ok"}, 200)
+        response.delete_cookie(
+            COOKIE, secure=request.url.scheme == "https", httponly=True, samesite="strict"
+        )
+        return response
+
+    app.add_route("/v1/auth/register", partial(authenticate, register=True), methods=["POST"])
+    app.add_route("/v1/auth/login", partial(authenticate, register=False), methods=["POST"])
+    app.add_route("/v1/auth/logout", logout, methods=["POST"])
+
+
 def mount_web_tools(
     app: RuntimeApp,
     config: ServiceConfig,
     engine: ServiceEngine,
     store: WebStore | None,
+    auth: WebAuth | None,
     reply: Reply,
     disconnect: type[Exception],
     profiles: dict[str, GuardVersion],
@@ -83,13 +150,15 @@ def mount_web_tools(
     async def principal(request: Incoming) -> Principal | None:
         header = request.headers.get("authorization", "")
         if store is not None:
-            return await asyncio.to_thread(store.principal, header, config)
+            return await web_principal(request, config, store, auth)
         if engine.authorize(header, "web"):
             return Principal("legacy", "user", config.requests_per_minute)
         return None
 
     async def end_session(request: Incoming) -> RuntimeApp:
         try:
+            if auth is not None and not browser_write(request.headers):
+                return failure("invalid_origin", 403)
             owner = await principal(request)
             if owner is None:
                 return failure("unauthorized", 401)
@@ -113,6 +182,8 @@ def mount_web_tools(
 
     async def reports(request: Incoming, *, create: bool) -> RuntimeApp:
         try:
+            if create and auth is not None and not browser_write(request.headers):
+                return failure("invalid_origin", 403)
             owner = await principal(request)
             if owner is None:
                 return failure("unauthorized", 401)
@@ -134,7 +205,7 @@ def mount_web_tools(
 
     app.add_route("/v1/web/reports", partial(reports, create=False), methods=["GET"])
     app.add_route("/v1/web/reports", partial(reports, create=True), methods=["POST"])
-    if config.web_admin_token is None:
+    if not config.managed_web:
         return
 
     async def admin(request: Incoming, *, action: str) -> RuntimeApp:
@@ -159,6 +230,8 @@ def mount_web_tools(
                 return reply(result, 200)
             if action != "review" and not is_admin:
                 return failure("forbidden", 403)
+            if auth is not None and not browser_write(request.headers):
+                return failure("invalid_origin", 403)
             value = await action_body(request, disconnect)
             if action == "review":
                 fields(value, request_id=str, outcome=str)
@@ -175,6 +248,12 @@ def mount_web_tools(
                     value["quota"],
                 )
                 return reply({"account": account}, 201)
+            if action == "role":
+                fields(value, account_id=str, role=str)
+                changed = await asyncio.to_thread(
+                    database.change_role, operator.id, value["account_id"], value["role"]
+                )
+                return reply({"status": "updated"}, 200) if changed else failure("not_found", 404)
             if action == "quota":
                 fields(value, account_id=str, quota=int)
                 changed = await asyncio.to_thread(
@@ -203,10 +282,12 @@ def mount_web_tools(
         except sqlite3.Error:
             return failure("operations_unavailable", 503)
 
+    legacy_route = ("accounts", "create_account", "POST")
+    role_route = ("accounts/role", "role", "POST")
     for suffix, action, method in (
         ("overview", "overview", "GET"),
         ("reports/review", "review", "POST"),
-        ("accounts", "create_account", "POST"),
+        role_route if auth is not None else legacy_route,
         ("accounts/quota", "quota", "POST"),
         ("accounts/revoke", "revoke", "POST"),
         ("versions/select", "select_version", "POST"),

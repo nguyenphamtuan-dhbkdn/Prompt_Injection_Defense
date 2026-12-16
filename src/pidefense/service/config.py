@@ -1,6 +1,7 @@
 """Validated lab binding, authentication and resource budgets."""
 
 import ipaddress
+import re
 from dataclasses import dataclass, field
 from math import isfinite
 from pathlib import Path
@@ -8,8 +9,24 @@ from typing import Literal
 
 from pidefense.config import MiddlewareConfig, validate_seed
 from pidefense.middleware.anomaly_guard import InputMode
+from pidefense.service.file_config import FileUploadConfig
 
 ClientSource = Literal["pentest", "web"]
+ContextSource = Literal["user_message", "context_document", "uploaded_file"]
+
+
+def normalize_username(value: str) -> str | None:
+    """Return a case-insensitive ASCII username with 3 to 32 characters."""
+    name = value.strip()
+    return name.lower() if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{2,31}", name) else None
+
+
+def valid_password(value: str) -> bool:
+    """Allow 15 to 128 Unicode characters and require well-formed UTF-8."""
+    try:
+        return 15 <= len(value) <= 128 and bool(value.encode("utf-8"))
+    except UnicodeError:
+        return False
 
 
 def _valid_token(value: object) -> bool:
@@ -50,7 +67,8 @@ class ServiceConfig:
     cascade_policy: Path | None = None
     web_database: Path | None = None
     web_admin_token: str | None = field(default=None, repr=False)
-
+    super_admin_username: str | None = None
+    super_admin_password: str | None = field(default=None, repr=False)
     input_mode: InputMode = "classifier_only"
     anomaly_checkpoint: Path | None = None
     anomaly_threshold: float | None = None
@@ -58,16 +76,41 @@ class ServiceConfig:
     ensemble_threshold: float = 0.5
     rule_checkpoint: Path | None = None
     rule_threshold: float | None = None
+    uploads: FileUploadConfig = field(default_factory=FileUploadConfig)
+
+    @property
+    def account_web(self) -> bool:
+        """Use password authentication when a super admin has been configured."""
+        return self.super_admin_username is not None
+
+    @property
+    def managed_web(self) -> bool:
+        """Enable administration in account or legacy managed-token mode."""
+        return self.account_web or self.web_admin_token is not None
 
     @property
     def web_enabled(self) -> bool:
         """Enable Web Chat through either its shared token or managed accounts."""
-        return self.web_token is not None or self.web_admin_token is not None
+        return self.web_token is not None or self.managed_web
 
     def __post_init__(self) -> None:
         """Reject public/default-wildcard binds, weak/missing auth and unbounded resources."""
+        if not isinstance(self.uploads, FileUploadConfig):
+            raise ValueError("uploads must be a FileUploadConfig")
         if not _valid_token(self.token):
             raise ValueError("Lab Bearer token must contain at least 32 characters")
+        if self.account_web or self.super_admin_password is not None:
+            if (
+                self.super_admin_username is None
+                or normalize_username(self.super_admin_username) is None
+                or self.super_admin_password is None
+                or not valid_password(self.super_admin_password)
+                or self.super_admin_password == self.token
+                or self.web_database is None
+                or self.web_token is not None
+                or self.web_admin_token is not None
+            ):
+                raise ValueError("Account Web Chat requires a valid super admin and database")
         if self.web_token is not None:
             if not _valid_token(self.web_token) or self.web_token == self.token:
                 raise ValueError("Web Bearer token must be valid and distinct from the lab token")

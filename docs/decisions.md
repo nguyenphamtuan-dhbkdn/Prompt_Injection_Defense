@@ -845,6 +845,12 @@
 - Báo cáo gắn với mã tra cứu của một lượt bị chặn và thuộc về tài khoản gửi lượt đó. Lý do và kết luận chọn từ danh sách cố định. Người duyệt có thể chọn chưa đủ thông tin nếu dữ liệu rút gọn không đủ căn cứ. Hội thoại ở RAM và có thể xóa trên máy chủ. SQLite giữ thông tin vận hành và báo cáo 30 ngày.
 - Chọn hoặc quay về một phiên bản có hiệu lực khi khởi động lại. Phiên bản A tiếp tục chạy trên máy B. Việc chọn ứng viên kiểm tra hash của báo cáo và đọc kết quả trên các tập test giữ riêng cùng kiểm tra Web Chat.
 
+## Đăng nhập Web Chat bằng mật khẩu
+
+- Dùng tên đăng nhập ASCII không phân biệt hoa thường. Dành riêng tên super admin đã cấu hình qua biến môi trường. Tài khoản đăng ký có quyền người dùng và super admin cấp quyền duyệt khi cần. SQLite thêm bảng xác thực liên kết với tài khoản hiện có bằng ID. Mật khẩu người dùng được lưu dưới dạng salt và mã băm scrypt. [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+- Web Chat và trang quản trị dùng chung cookie `HttpOnly`, `SameSite=Strict`. HTTPS thêm thuộc tính `Secure`. Phiên có hiệu lực tối đa tám giờ và kết thúc khi tiến trình dừng. Máy chủ kiểm tra quyền và trạng thái thu hồi tài khoản trên mỗi yêu cầu. Yêu cầu ghi ở chế độ tài khoản cần header AJAX cùng origin. [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [OWASP CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+- Bản chạy hiện tại phục vụ thử nghiệm trên loopback. Đăng ký tạo tài khoản người dùng cục bộ. Mật khẩu super admin do người vận hành cung cấp khi khởi động.
+
 ## Giao thức cho detector novelty
 
 - Dùng Isolation Forest, One-Class SVM và LOF novelty của scikit-learn trên CPU. Chọn ngưỡng theo giới hạn FPR trên validation sau khi fit đặc trưng và mô hình bằng các mẫu lành trong train.
@@ -856,3 +862,17 @@
 - Giới hạn từ vựng theo số văn bản train có chứa token hoặc bigram. Mỗi giao dịch train có item nhãn. Bộ lọc dùng dấu hiệu cấu trúc và từ vựng theo cùng bộ chuẩn hóa, không thêm nhãn khi suy luận.
 - Dùng cùng support, confidence và lift cho FP-Growth và Apriori. Giới hạn độ dài vế trái để giữ chi phí CPU. Validation xác định ngưỡng điểm của guard dùng luật, còn thứ hạng top luật dựa trên train.
 - Checkpoint JSON dùng FP-Growth và có giới hạn số luật. CSV held-out vẫn đo từng luật tìm được, kể cả luật ngoài checkpoint. Đếm số lỗi của classifier mà từng luật khớp và số block mới của tổ hợp trên test.
+
+## Giao diện Web Chat và lịch sử cục bộ
+
+- Dùng phần mô tả bố cục Figma làm căn cứ thiết kế. Dùng chữ hệ thống, biểu tượng SVG và màu sáng. Bỏ mục nâng cấp vì dịch vụ hiện không cung cấp gói trả phí.
+- API giữ ngữ cảnh phiên trong RAM và có thao tác kết thúc phiên. Trình duyệt dùng thao tác này khi chuyển hoặc xóa hội thoại, đăng xuất và hủy yêu cầu. Khi mở lại lịch sử sau khi phiên đã đóng, nội dung cũ có thể đọc được và phiên mới bắt đầu khi gửi tin tiếp theo. Sửa và tạo lại gửi một lượt mới bằng API chat hiện có.
+- Với tài khoản có tên đăng nhập, lịch sử và đánh giá phản hồi thuộc về trình duyệt đang dùng. Mặc định lưu ngày, mã hội thoại do giao diện tạo và biểu quyết. Người dùng có thể bật lưu tiêu đề và nội dung các lượt được bộ lọc cho phép. Nội dung bị chặn, các mẫu dữ liệu riêng tư nhận diện được, thông tin xác thực và mã tra cứu API không được đưa vào bản lưu. Việc nhận diện theo mẫu chỉ bao phủ những định dạng đã biết. Chế độ mã truy cập giữ lịch sử trong tab.
+- Markdown chỉ hỗ trợ đoạn văn, chữ đậm, danh sách và mã. Giao diện tạo phần tử HTML theo danh sách cố định và chèn nội dung dưới dạng văn bản.
+
+## Quét tệp đính kèm trong Web Chat
+
+- Dùng lại nhãn và ngưỡng đang chạy của guard cho từng đoạn. Chọn quy tắc chặn khi có ít nhất một đoạn bị gắn nhãn injection. Tách điểm cao nhất toàn tệp khỏi điểm của đoạn đã kích hoạt vì cấu hình nhiều tầng có thể dùng các ngưỡng khác nhau. E13 đối chiếu một ngưỡng điểm cao hơn cố định, dùng cùng quyết định cấp đoạn và không điều chỉnh ngưỡng trên tập test. Cho phép cấu hình ngưỡng riêng cho tệp để thử nghiệm sau khi có validation tài liệu phù hợp. Chính sách PDF và luật kết hợp đã kích hoạt vẫn giữ quyết định chặn.
+- PDF được giữ ngắn hạn trong thư mục tạm ngoài web root với tên UUID. Tệp văn bản được đọc trong RAM. Giới hạn bộ nhớ dùng Windows Job Object hoặc `RLIMIT_AS` trên nền tảng hỗ trợ. Nếu không áp được giới hạn, tiến trình trả lỗi trước khi đọc PDF. Quét nội dung các trường ẩn đã trích xuất và ghi số ký tự ẩn phát hiện. Chỉ thân tài liệu đã chuẩn hóa được dùng làm tham khảo cho LLM. [Windows Job Objects](https://learn.microsoft.com/windows/win32/procthread/job-objects)
+- ID có hạn dùng theo chủ sở hữu và tồn tại trong tiến trình dịch vụ. Chế độ token dùng chung chia sẻ một hạn mức. Tệp bị chặn chỉ giữ bản ghi rút gọn gồm mã băm, tên đã làm sạch, kích thước, thời điểm và lý do. File đã dùng chỉ được đưa vào lượt chat gắn tệp. Khi mở lại lịch sử, tên và trạng thái đã quét vẫn có thể hiển thị trong chế độ tài khoản.
+- E13 xác thực ID và hash của tập test theo manifest checkpoint. Hai định dạng dùng cùng văn bản chuẩn hóa có thể biểu diễn bằng WinAnsi để PDF mẫu dùng phông chuẩn. Phạm vi này giới hạn mức độ đại diện về ngôn ngữ. Độ trễ gồm trích xuất và quét, còn tạo tệp và gọi LLM nằm ngoài phép đo.
