@@ -576,7 +576,7 @@ try {
 
 Mở `http://127.0.0.1:8000/` để đăng ký hoặc đăng nhập. Phiên đăng nhập dùng chung
 với `http://127.0.0.1:8000/admin`. Tài khoản tự đăng ký có quyền người dùng. Super
-admin có thể cấp hoặc gỡ quyền duyệt báo cáo, đổi giới hạn gửi và thu hồi tài khoản.
+admin có thể cấp hoặc gỡ quyền xem tổng quan, đổi giới hạn gửi và thu hồi tài khoản.
 Hãy dùng HTTP ở loopback cho bản thử cục bộ và HTTPS khi truyền mật khẩu qua mạng.
 
 ### Quản trị Web Chat trong chế độ token
@@ -590,9 +590,9 @@ PowerShell.
 
 Nhập token quản trị riêng khi được hỏi, rồi mở `http://127.0.0.1:8000/admin`.
 Quản trị viên cấp token theo từng tài khoản, đặt giới hạn gửi và thu hồi quyền.
-Tài khoản duyệt có thể xem thống kê và xử lý báo cáo. Người dùng có thể gửi báo
-chặn nhầm theo mã tra cứu, mở **Báo cáo của tôi** sau khi kết nối lại để xem
-trạng thái và xóa phiên hội thoại trên máy chủ.
+Vai trò `reviewer` có quyền xem thống kê Web Chat. Quản trị viên xử lý báo cáo
+chặn nhầm. Người dùng có thể mở **Báo cáo của tôi** sau khi kết nối lại để xem
+kết quả của các báo cáo đã gửi.
 
 Nếu máy B đã được cấp token quản trị cục bộ và lưu bằng Windows DPAPI, dùng
 `.\scripts\copy_web_admin_token.ps1` để sao chép token vào clipboard. Tệp bảo
@@ -600,7 +600,7 @@ vệ nằm trong `results/victim/web-admin.dpapi` và chỉ tài khoản Windows
 token mới giải mã được.
 
 Trang quản trị hiển thị số lượt cho qua, bị chặn, lỗi và độ trễ trong 24 giờ.
-Số ca chặn nhầm chỉ tính các báo cáo đã được người duyệt xác nhận. SQLite ở
+Số ca chặn nhầm chỉ tính các báo cáo đã được quản trị viên xác nhận. SQLite ở
 `results/victim/web_operations.sqlite3` giữ nhật ký vận hành đã rút gọn trong
 30 ngày và lưu mã băm của token tài khoản. Nội dung hội thoại sống trong RAM.
 
@@ -609,13 +609,57 @@ vụ. Trang quản trị chỉ cho chọn ứng viên mới khi kết quả test
 tra Web Chat đều đạt. Giữ kết nối quản trị trên loopback. Nếu triển khai cho
 người dùng qua mạng, hãy dùng HTTPS để bảo vệ token trong quá trình truyền.
 
+### Báo cáo chặn nhầm
+
+Trong chế độ `-ManageWeb`, quản trị viên mở **Báo cáo chặn nhầm**, bật
+**Cho phép người dùng báo cáo chặn nhầm** và xác nhận. Mặc định công tắc tắt.
+Thay đổi được lưu trong SQLite cùng người thao tác, thời điểm và giá trị cũ/mới
+trong lịch sử quản trị. Khi tắt, ứng dụng dừng nhận báo cáo mới, xóa nội dung
+đang giữ tạm và tiếp tục cho quản trị viên xem, duyệt các báo cáo đã gửi.
+
+Sau một quyết định chặn của PI-Defense, người dùng có thể chọn **Báo cáo chặn
+nhầm**, chọn lý do, thêm ghi chú tùy chọn tối đa 500 ký tự và xác nhận gửi.
+Với chặn đầu vào hoặc đầu ra, nội dung gửi là câu hỏi gốc. Với tệp bị chặn,
+nội dung gửi là văn bản trích xuất được. Mỗi mã yêu cầu thuộc về một tài khoản
+và nhận tối đa một báo cáo. **Báo cáo của tôi** hiển thị kết quả. Chế độ tài
+khoản lưu dấu **Đã báo cáo** trên thiết bị để hiển thị khi mở lại hội thoại.
+Dấu này chỉ chứa trạng thái và mã nội bộ của lượt hiển thị.
+
+Nội dung bị chặn được giữ tạm trong RAM khi công tắc bật, với tối đa 512 mục
+và thời hạn mặc định 24 giờ. Nội dung tạm mất khi khởi động lại hoặc vượt sức
+chứa. Lời từ chối do LLM tự trả về không đủ điều kiện báo cáo.
+Máy chủ lấy nội dung từ chính lượt bị chặn, giới hạn 20.000 ký tự và đánh dấu
+nếu cắt. Đây là ngoại lệ về quyền riêng tư của lưu trữ ở máy chủ. Chỉ nội dung
+người dùng chủ động báo cáo mới ghi lâu dài vào bảng báo cáo SQLite.
+
+Quản trị viên có thể tìm, lọc, mở chi tiết, sao chép, duyệt hoặc xóa nội dung
+báo cáo. Mỗi lần mở chi tiết được ghi audit theo tài khoản và mã yêu cầu.
+Nội dung prompt được hiển thị dạng văn bản thuần trong ngăn chi tiết, tách
+khỏi LLM, nhật ký truy cập, nhật ký lỗi, audit và telemetry. Trang báo cáo
+không có chức năng xuất CSV. Tên người báo cáo, mã yêu cầu, quyết định chặn,
+lý do và kết quả duyệt là siêu dữ liệu còn lại sau khi xóa văn bản. Nội dung
+và ghi chú hết hạn theo thời gian gửi, mặc định sau 90 ngày. Sao lưu SQLite
+cần áp dụng chính sách lưu giữ riêng.
+
+Các khóa cấu hình YAML `report_pending_seconds` (86400),
+`report_retention_days` (90), `report_rate_per_minute` (5) và
+`report_show_rule` (`false`) có hiệu lực khi khởi động. Khi cho phép hiển thị
+luật, chi tiết hiển thị mã luật đã ghi nhận. Chạy dịch vụ một tiến trình để
+giữ nhất quán với kho chờ trong RAM.
+
+Ảnh kiểm tra giao diện. [Chat trên desktop](docs/ui/report-chat-desktop.png) ·
+[Khối mã và bảng trên desktop](docs/ui/report-chat-desktop-code.png) ·
+[Chat trên màn hình hẹp](docs/ui/report-chat-mobile.png) ·
+[Tin nhắn bị chặn và đang soạn](docs/ui/report-chat-mobile-pending.png) ·
+[Chi tiết báo cáo](docs/ui/report-admin-detail.png)
+
 ### Bảng điều khiển và nhật ký quản trị
 
 Mở [trang quản trị cục bộ](http://127.0.0.1:8000/admin) sau khi khởi động Web Chat
 với `-ManageWeb`. Tổng quan có khoảng hôm nay, 7 ngày, 30 ngày hoặc khoảng tự
-chọn, tự làm mới mỗi 30 giây và bản in. Các trang Người dùng, Báo cáo chặn nhầm,
-Phiên bản bộ lọc và Lịch sử thay đổi dùng cùng các quyền và thao tác trước đây.
-Người duyệt vẫn xem thống kê Web Chat 24 giờ và hàng đợi báo cáo.
+chọn, tự làm mới mỗi 30 giây và bản in. Vai trò `reviewer` xem thống kê Web Chat
+24 giờ. Quản trị viên có thêm quyền quản lý tài khoản, báo cáo chặn nhầm,
+phiên bản bộ lọc và lịch sử thay đổi.
 
 **Nhật ký truy cập** và **Nhật ký lỗi** có lọc, tải thêm từ mới đến cũ, theo dõi
 trực tiếp mỗi 5 giây, chi tiết và tải CSV. Bộ lọc chia sẻ qua phần sau dấu `#`

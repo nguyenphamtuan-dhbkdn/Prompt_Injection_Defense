@@ -45,7 +45,7 @@ from pidefense.service.web_routes import (
     mount_web_tools,
     web_principal,
 )
-from pidefense.service.web_store import Principal, WebStore
+from pidefense.service.web_store import BlockEvidence, Principal, WebStore
 
 RuntimeApp = Any
 WEB_ROOT = Path(__file__).with_name("web")
@@ -140,7 +140,10 @@ def create_app(
         client_disconnect = import_module("starlette.requests").ClientDisconnect
     except ImportError:
         raise ImportError("Install optional service extra: uv sync --extra service") from None
-    store = WebStore(config.web_database) if config.web_enabled and config.web_database else None
+    store = (
+        WebStore(config.web_database, config)
+        if config.web_enabled and config.web_database else None
+    )
     auth = WebAuth(config, store) if config.account_web and store is not None else None
     profiles = versions(config.model_root) if config.managed_web else {}
     requested = store.selected_version() if profiles and store is not None else None
@@ -167,16 +170,23 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: RuntimeApp) -> AsyncIterator[None]:
-        if telemetry is None:
+        if telemetry is None and store is None:
             yield
             return
 
         async def expire() -> None:
             while True:
                 await asyncio.sleep(60)
-                await asyncio.to_thread(telemetry.journal.prune)
+                if store is not None:
+                    try:
+                        await asyncio.to_thread(store.expire)
+                    except sqlite3.Error as exc:
+                        note_error("operations_unavailable", exc)
+                if telemetry is not None:
+                    await asyncio.to_thread(telemetry.journal.prune)
 
-        await asyncio.to_thread(telemetry.journal.prune)
+        if telemetry is not None:
+            await asyncio.to_thread(telemetry.journal.prune)
         task = asyncio.create_task(expire())
         try:
             yield
@@ -218,10 +228,14 @@ def create_app(
     async def health(request: Incoming, *, source: ClientSource = "pentest") -> RuntimeApp:
         header = request.headers.get("authorization", "")
         principal = None
+        reporting_enabled = False
         try:
             if source == "web" and store is not None:
                 principal = await web_principal(request, config, store, auth)
                 authorized = principal is not None
+                if config.managed_web and principal is not None:
+                    access = await asyncio.to_thread(store.report_access, principal.id)
+                    reporting_enabled = access["enabled"]
             else:
                 client_ip = getattr(getattr(request, "client", None), "host", None)
                 authorized = engine.authorize(header, source, client_ip=client_ip)
@@ -242,6 +256,7 @@ def create_app(
                 "chat_timeout_seconds": config.timeout_seconds,
                 **({
                     "reports_available": store is not None,
+                    "reporting_enabled": reporting_enabled,
                     "management_available": principal is not None
                     and principal.role in {"reviewer", "admin"},
                     "username": principal.username if principal is not None else None,
@@ -260,7 +275,7 @@ def create_app(
 
     async def handle_chat(
         request: Incoming, summary: RequestSummary, principal: Principal | None,
-        request_id: str | None,
+        request_id: str | None, started: float,
     ) -> RuntimeApp:
         def finish(value: dict[str, Any], status: int = 200) -> RuntimeApp:
             """Capture selected response metadata before building the unchanged JSON response."""
@@ -343,11 +358,13 @@ def create_app(
                 return finish({"status": "error", "error": exc.code}, exc.http_status)
         if source == "web":
             engine.track_web(session_id, owner, cancelled, active=True)
+        block: list[dict[str, Any]] = []
         try:
             result = await asyncio.wait_for(
                 asyncio.to_thread(
                     engine.chat, session_id, text, context, source=source, request=cancelled,
                     owner=owner, uploaded_context=uploaded_context,
+                    on_block=block.append if config.managed_web and request_id else None,
                 ),
                 timeout=max(0.001, deadline - asyncio.get_running_loop().time()),
             )
@@ -364,6 +381,17 @@ def create_app(
         status = int(result.pop("http_status", 200))
         if source == "web" and status == 200:
             status = WEB_ERROR_STATUS.get(result.get("error", ""), status)
+        if (result.get("status") == "blocked" and store is not None
+                and request_id is not None and owner is not None):
+            result["reportable"] = False
+            try:
+                result["reportable"] = await asyncio.to_thread(
+                    store.record, request_id, owner, "blocked", status, result.get("blocked_stage"),
+                    (perf_counter() - started) * 1000,
+                    BlockEvidence(text, block[0]) if block else None,
+                )
+            except sqlite3.Error as exc:
+                note_error("operations_unavailable", exc)
         return finish(result, status)
 
     async def chat(request: Incoming, *, source: ClientSource = "pentest") -> RuntimeApp:
@@ -381,7 +409,7 @@ def create_app(
                 principal = await web_principal(request, config, store, auth)
                 if principal is not None:
                     request_id = request_key() or token_hex(16)
-            return await handle_chat(request, summary, principal, request_id)
+            return await handle_chat(request, summary, principal, request_id, started)
         except sqlite3.Error as exc:
             note_error("operations_unavailable", exc)
             summary.http_status = 503
@@ -394,7 +422,8 @@ def create_app(
             latency_ms = (perf_counter() - started) * 1000
             peer = (telemetry.ip(summary.client_ip) or "-") if telemetry is not None else None
             summary.emit(latency_ms, stored_ip=peer)
-            if store is not None and principal is not None and request_id is not None:
+            if (store is not None and principal is not None and request_id is not None
+                    and summary.status != "blocked"):
                 try:
                     await asyncio.to_thread(
                         store.record, request_id, principal.id, summary.status, summary.http_status,
@@ -431,7 +460,7 @@ def create_app(
             for filename, media in (
                 ("admin.css", "text/css"), ("admin.js", "text/javascript"),
                 ("admin-charts.js", "text/javascript"), ("admin-logs.js", "text/javascript"),
-                ("admin-ui.js", "text/javascript"),
+                ("admin-ui.js", "text/javascript"), ("admin-reports.js", "text/javascript"),
             ):
                 app.add_route("/" + filename, partial(asset, filename, media), methods=["GET"])
         mount_web_tools(

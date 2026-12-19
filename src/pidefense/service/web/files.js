@@ -59,7 +59,8 @@ function selectionError(file, options) {
   return options.formats.includes(ext) ? "" : "file_format";
 }
 
-export function fileControls({ byId, node, icon, button, state, showNotice, onChange, onUnauthorized }) {
+export function fileControls({ byId, node, icon, button, state, showNotice, onChange, onUnauthorized,
+  addReportAction, refreshReporting }) {
   const picker = byId("file-picker");
   const attach = byId("attach-file");
   const list = byId("file-chips");
@@ -115,10 +116,14 @@ export function fileControls({ byId, node, icon, button, state, showNotice, onCh
       const statusLabel = ["clean", "blocked"].includes(data?.status) && fileId ? data.status : "error";
       Object.assign(item, {
         fileId, status: statusLabel, name: data?.name || item.name, error: data?.error,
+        requestId: data?.request_id, reportable: data?.reportable === true,
         reason: data?.reason, score: data?.trigger_score, location: data?.location,
         warnings: Array.isArray(data?.warnings) ? data.warnings : [],
       });
-      if (item.status === "blocked") item.file = null;
+      if (item.status === "blocked") {
+        item.file = null;
+        void refreshReporting();
+      }
     } catch (error) {
       Object.assign(item, {
         status: "error",
@@ -177,6 +182,9 @@ export function fileControls({ byId, node, icon, button, state, showNotice, onCh
       if (Number.isFinite(item.score)) facts.push(`Điểm nghi ngờ ${scoreFormat.format(item.score)}`);
       if (facts.some(Boolean)) detail.append(node("p", null, facts.filter(Boolean).join(" · ")));
       detail.append(node("p", null, "Hãy kiểm tra và loại bỏ phần nội dung đáng ngờ rồi tải lại."));
+      const actions = node("div", "row report-actions");
+      addReportAction(actions, item, chat, true);
+      if (actions.childElementCount) detail.append(actions);
       box.append(detail);
     } else if (item.status === "error") {
       const detail = node("div", "file-detail file-error-detail");

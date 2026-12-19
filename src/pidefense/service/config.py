@@ -67,6 +67,10 @@ class ServiceConfig:
     web_token: str | None = field(default=None, repr=False)
     cascade_policy: Path | None = None
     web_database: Path | None = None
+    report_pending_seconds: int = 86400
+    report_retention_days: int = 90
+    report_rate_per_minute: int = 5
+    report_show_rule: bool = False
     web_admin_token: str | None = field(default=None, repr=False)
     super_admin_username: str | None = None
     super_admin_password: str | None = field(default=None, repr=False)
@@ -176,7 +180,9 @@ class ServiceConfig:
                 or address == peer
             ):
                 raise ValueError("Lab client IP access requires a distinct private IPv4 bind")
-        for key in ("allow_wildcard", "middleware", "output_filter", "expose_score"):
+        for key in (
+            "allow_wildcard", "middleware", "output_filter", "expose_score", "report_show_rule",
+        ):
             if type(getattr(self, key)) is not bool:
                 raise ValueError(f"{key} must be boolean")
         for key in (
@@ -186,6 +192,9 @@ class ServiceConfig:
             "max_text_chars",
             "session_limit",
             "session_turn_limit",
+            "report_pending_seconds",
+            "report_retention_days",
+            "report_rate_per_minute",
         ):
             value = getattr(self, key)
             if type(value) is not int or value < 1:

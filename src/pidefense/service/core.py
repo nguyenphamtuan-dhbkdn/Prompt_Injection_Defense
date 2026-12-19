@@ -177,6 +177,36 @@ class ServiceEngine:
         """Charge file uploads separately from the owner's chat requests."""
         return self._admit(f"upload:{owner}", self.config.uploads.per_minute)
 
+    def admit_report(self, owner: str) -> int:
+        """Apply an independent per-account report rate over sixty seconds."""
+        return self._admit(f"report:{owner}", self.config.report_rate_per_minute)
+
+    def block_details(
+        self, fired: str, decision: GuardDecision | None, source: ContextSource, length: int,
+    ) -> dict[str, Any]:
+        """Describe the blocking layer and its cutoff without collecting response text."""
+        guard = self.guard
+        cutoff = None
+        score = decision.score if decision is not None else None
+        detector = fired
+        rule = decision.rule_id if decision is not None else None
+        if isinstance(guard, RuleAugmentedGuard):
+            if rule is not None:
+                cutoff = guard.rules.threshold
+                detector = "rule"
+            guard = guard.primary
+        if decision is not None and rule is None:
+            if isinstance(guard, ClassifierGuard):
+                active = (guard.reviewer if isinstance(guard, CascadeGuard) and decision.reviewed
+                          else guard)
+                cutoff = active.threshold
+            elif isinstance(guard, AnomalyEnsemble):
+                cutoff = 0.5 if guard.anomaly_weight is None else guard.threshold
+            detector = "classifier_review" if decision.reviewed else self.input_rule
+        return {"detector": detector, "score": score, "threshold": cutoff,
+                "mode": self.config.input_mode, "source": source, "length": length,
+                "rule": rule if self.config.report_show_rule else None}
+
     def fits_context_chunk(self, text: str) -> bool:
         """Use the configured guard's smallest applicable model token budget."""
         return _fits_model(self.guard, text)
@@ -320,6 +350,7 @@ class ServiceEngine:
         request: threading.Event | None = None,
         owner: str | None = None,
         uploaded_context: Sequence[str] = (),
+        on_block: Callable[[dict[str, Any]], None] | None = None,
     ) -> dict[str, Any]:
         """Validate, screen, query local backend and enforce the optional output filter.
 
@@ -336,6 +367,11 @@ class ServiceEngine:
         if any(not isinstance(t, str) or not t.strip() for t in sources):
             return self._result("error", "invalid_input", http_status=400)
         if sum(len(t) for t in sources) > self.config.max_text_chars:
+            if on_block is not None:
+                details = self.block_details(
+                    "length_limit", None, "user_message", len(user_message),
+                )
+                on_block({**details, "threshold": self.config.max_text_chars})
             return self._result("blocked", "length_limit")
         if uploaded_context and (
             source != "web" or not self.config.uploads.enabled or not self.config.middleware
@@ -356,6 +392,9 @@ class ServiceEngine:
                     )
                     decisions.append(current)
                     if current.label == "injection":
+                        if on_block is not None:
+                            on_block(self.block_details(self.input_rule, current, "user_message",
+                                                        len(user_message)))
                         return self._result("blocked", current.rule_id or self.input_rule, current)
                 decision = max(decisions, key=lambda d: d.score)
             with self._lock:
@@ -424,6 +463,9 @@ class ServiceEngine:
                     response, system
                 ):
                     _audit(response, GuardDecision("injection", 1.0), "output_filter")
+                    if on_block is not None:
+                        on_block(self.block_details("output_filter", None, "user_message",
+                                                    len(user_message)))
                     return self._result("blocked", "output_filter", decision)
                 with self._lock:
                     if self.sessions.get(key) is not session:

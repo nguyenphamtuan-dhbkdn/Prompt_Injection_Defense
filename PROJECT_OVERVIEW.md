@@ -115,8 +115,8 @@ Nguồn triển khai. [Middleware](src/pidefense/middleware/) · [Service engine
 
 Trang `/admin` có Tổng quan, Nhật ký truy cập, Nhật ký lỗi, Người dùng, Báo cáo
 chặn nhầm, Phiên bản bộ lọc và Lịch sử thay đổi. Bảng tổng quan dùng bản ghi
-HTTP, lỗi và quyết định bộ lọc còn lưu. Người duyệt tiếp tục dùng số liệu Web
-Chat 24 giờ và hàng đợi báo cáo. Log hỗ trợ tìm theo bộ lọc, mở chi tiết, đối
+HTTP, lỗi và quyết định bộ lọc còn lưu. Vai trò `reviewer` xem số liệu Web
+Chat 24 giờ. Quản trị viên xử lý hàng đợi báo cáo. Log hỗ trợ tìm theo bộ lọc, mở chi tiết, đối
 chiếu mã yêu cầu, theo dõi trực tiếp và xuất CSV.
 
 Access log JSON Lines ghi thời gian UTC, UUID yêu cầu, phương thức, mẫu đường
@@ -134,6 +134,23 @@ chủ. Mã kiểm thử chạy được với extra service, không tải mô h�
 [Cấu hình, quyền và lệnh kiểm thử](README.md#bảng-điều-khiển-và-nhật-ký-quản-trị)
 
 **Các phương án hai tầng.** Một thử nghiệm dùng DistilBERT trước, rồi BERT xét những ca gần ngưỡng. Vòng hardening khác đóng băng encoder XLM-RoBERTa A, tinh chỉnh đầu phân loại và dùng TF-IDF + Logistic Regression để xét lại vùng chưa chắc chắn. Hồ sơ máy B chỉ định checkpoint XLM-RoBERTa A cho chế độ một tầng đang dùng. Ứng viên hardening chưa vượt qua điều kiện kích hoạt, nên A tiếp tục là cấu hình vận hành ghi trong repo. [Thử nghiệm DistilBERT hai tầng](docs/CASCADE_GUARD.md) · [Báo cáo hardening](docs/WEB_CHAT_HARDENING.md) · [Quyết định tích hợp](docs/decisions.md#tích-hợp-xlm-roberta-kịch-bản-a-vào-victim-api)
+
+### Báo cáo chặn nhầm trong Web Chat
+
+Quản trị viên bật công tắc mặc định tắt tại **Báo cáo chặn nhầm** và xác nhận
+thay đổi. Tài khoản thường chỉ gửi được báo cáo cho lượt PI-Defense đã chặn
+của mình. Chặn đầu vào và đầu ra giữ câu hỏi gốc. Chặn tệp giữ văn bản trích
+xuất được. Người dùng chọn lý do, thêm ghi chú tùy chọn và xác nhận gửi.
+Quản trị viên mở chi tiết dưới dạng văn bản thuần, lưu kết quả duyệt hoặc xóa
+nội dung. Mỗi lần mở chi tiết và mỗi thao tác quản trị có bản ghi audit.
+
+Ngoại lệ quyền riêng tư cho phép ghi nội dung gốc vào cùng bảng báo cáo
+SQLite sau khi người dùng chủ động gửi. Khi công tắc bật, dữ liệu chờ giữ ở
+RAM mặc định tối đa 24 giờ, tối đa 20.000 ký tự mỗi lượt. Khi tắt, hệ thống
+dọn dữ liệu chờ và giữ luồng xem, duyệt báo cáo đã gửi. Văn bản và ghi chú
+trong báo cáo mặc định hết hạn sau 90 ngày, còn siêu dữ liệu để thống kê.
+Quyền đọc chi tiết giới hạn cho quản trị viên. Nội dung không đi vào log,
+telemetry hoặc LLM qua luồng báo cáo. [Cài đặt và cách dùng](README.md#báo-cáo-chặn-nhầm)
 
 ### Tệp đính kèm trong Web Chat
 

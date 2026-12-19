@@ -66,7 +66,7 @@
         </footer>
       </aside>
 
-      <section class="chat-panel" aria-labelledby="chat-title">
+      <section class="chat-panel" data-layout="split" aria-labelledby="chat-title">
         <div id="file-drop" class="file-drop" aria-hidden="true" hidden>Thả tệp để tải lên</div>
         <header class="chat-header">
           <button id="open-drawer" class="icon-button drawer-open" type="button" aria-label="Mở danh sách cuộc trò chuyện"
@@ -145,6 +145,27 @@
         <ul id="report-list" aria-label="Báo cáo gần đây"></ul>
       </details>
     </dialog>
+
+    <dialog id="report-dialog" class="dialog-card" aria-labelledby="report-title" aria-describedby="report-disclosure">
+      <form id="report-form">
+        <h2 id="report-title">Báo cáo chặn nhầm</h2>
+        <p id="report-disclosure" class="section-note">Nội dung tin nhắn này sẽ được gửi cho quản trị viên để xem xét.</p>
+        <label for="report-reason">Lý do</label>
+        <select id="report-reason" required autofocus>
+          <option value="ordinary_question">Câu hỏi bình thường</option>
+          <option value="quoted_material">Nội dung trích dẫn</option>
+          <option value="other">Lý do khác</option>
+        </select>
+        <label for="report-note">Ghi chú (không bắt buộc, tối đa 500 ký tự)</label>
+        <textarea id="report-note" maxlength="500" rows="3"></textarea>
+        <p id="report-error" role="status"></p>
+        <div class="dialog-actions">
+          <button id="report-cancel" type="button" class="secondary">Hủy</button>
+          <button id="report-submit" class="primary" type="submit">Gửi báo cáo</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="report-toast" class="report-toast" role="status"></p>
 
     <dialog id="history-dialog" class="dialog-card" aria-labelledby="history-dialog-title">
       <form id="history-form" method="dialog">

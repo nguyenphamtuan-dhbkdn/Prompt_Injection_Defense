@@ -43,7 +43,7 @@
       <a href="#loi" data-page="loi" data-admin hidden><span data-icon="alert"></span><span class="nav-text">Nhật ký lỗi</span></a>
       <p class="nav-group">QUẢN LÝ</p>
       <a href="#nguoi-dung" data-page="nguoi-dung" data-admin hidden><span data-icon="users"></span><span class="nav-text">Người dùng</span></a>
-      <a href="#bao-cao" data-page="bao-cao"><span data-icon="flag"></span><span class="nav-text">Báo cáo chặn nhầm</span></a>
+      <a href="#bao-cao" data-page="bao-cao" data-admin><span data-icon="flag"></span><span class="nav-text">Báo cáo chặn nhầm</span><span id="report-badge" class="report-badge" hidden></span></a>
       <a href="#bo-loc" data-page="bo-loc" data-admin hidden><span data-icon="layers"></span><span class="nav-text">Phiên bản bộ lọc</span></a>
       <a href="#thay-doi" data-page="thay-doi" data-admin hidden><span data-icon="clock"></span><span class="nav-text">Lịch sử thay đổi</span></a>
     </nav>
@@ -115,17 +115,37 @@
         </div>
       </section>
       <section id="view-bao-cao" class="card management" hidden aria-labelledby="heading-bao-cao">
-  <h2 id="heading-bao-cao">Hàng đợi báo cáo</h2><p class="section-note">Dùng mã yêu cầu để đối chiếu thông tin người dùng đã cung cấp.</p>
-  <div class="table-scroll" role="region" aria-label="Hàng đợi báo cáo" tabindex="0"><table>
-    <thead><tr><th scope="col">Mã yêu cầu</th><th scope="col">Giai đoạn</th><th scope="col">Lý do</th><th scope="col">Kết quả duyệt</th></tr></thead>
+  <div class="report-setting">
+    <label for="report-toggle"><input id="report-toggle" type="checkbox" role="switch" aria-describedby="report-setting-note" disabled>
+      Cho phép người dùng báo cáo chặn nhầm
+    </label>
+    <p id="report-setting-note" class="section-note">Khi bật, người dùng bị chặn có thể gửi báo cáo. Nội dung tin nhắn bị chặn sẽ được lưu để quản trị viên xem xét.</p>
+    <p id="report-setting-meta" class="section-note" role="status"></p>
+  </div>
+  <h2 id="heading-bao-cao">Hàng đợi báo cáo</h2>
+  <form id="report-filters" class="row form-row" role="search">
+    <div><label for="report-search">Mã yêu cầu</label><input id="report-search" type="search" maxlength="36"></div>
+    <div><label for="report-state">Trạng thái</label><select id="report-state"><option value="">Tất cả</option><option value="pending">Chưa duyệt</option><option value="reviewed">Đã duyệt</option></select></div>
+    <div><label for="report-stage">Giai đoạn</label><select id="report-stage"><option value="">Tất cả</option><option value="input">Đầu vào</option><option value="output">Đầu ra</option><option value="file">Tệp đính kèm</option></select></div>
+    <button type="submit" class="secondary">Tìm</button>
+  </form>
+  <div id="report-loading" class="skeleton" role="status" aria-label="Đang tải báo cáo" hidden></div>
+  <p id="report-list-error" role="status" class="section-note"></p>
+  <div id="report-region" class="table-scroll" role="region" aria-label="Hàng đợi báo cáo" tabindex="0"><table>
+    <thead><tr><th scope="col">Mã yêu cầu</th><th scope="col">Thời gian báo cáo</th><th scope="col">Giai đoạn</th><th scope="col">Lý do</th><th scope="col">Trạng thái</th><th scope="col">Kết quả duyệt</th></tr></thead>
     <tbody id="admin-reports"></tbody>
   </table></div>
+  <div id="report-pagination" class="pagination" hidden>
+    <button id="report-page-prev" type="button" class="secondary">Trang trước</button>
+    <span id="report-page-status" role="status"></span>
+    <button id="report-page-next" type="button" class="secondary">Trang sau</button>
+  </div>
 </section>
 <section id="view-nguoi-dung" class="card management" hidden aria-labelledby="heading-nguoi-dung">
   <h2 id="heading-nguoi-dung">Danh sách tài khoản</h2>
   <form id="create-account" class="token-only row form-row" autocomplete="off">
     <div><label for="account-name">Tên hiển thị</label><input id="account-name" maxlength="48" required></div>
-    <div><label for="account-role">Quyền</label><select id="account-role"><option value="user">Người dùng</option><option value="reviewer">Duyệt báo cáo</option></select></div>
+    <div><label for="account-role">Quyền</label><select id="account-role"><option value="user">Người dùng</option><option value="reviewer">Xem tổng quan</option></select></div>
     <div><label for="account-quota">Lượt mỗi phút</label><input id="account-quota" type="number" value="60" min="1" max="10000" required></div>
     <button>Cấp mã truy cập</button>
   </form>
@@ -167,6 +187,33 @@
     <pre id="trace-content"></pre>
   </section>
   <a id="detail-related" class="related-link" href="#truy-cap">Xem các bản ghi cùng mã yêu cầu</a>
+</dialog>
+<dialog id="report-detail" class="detail-dialog report-detail" aria-labelledby="report-detail-title">
+  <div class="card-heading row"><h2 id="report-detail-title" tabindex="-1">Chi tiết báo cáo</h2><form method="dialog"><button class="icon-button secondary" aria-label="Đóng chi tiết báo cáo" data-icon="close"></button></form></div>
+  <div id="report-detail-loading" class="skeleton" role="status" aria-label="Đang tải chi tiết báo cáo" hidden></div>
+  <p id="report-detail-status" role="status"></p>
+  <div id="report-detail-content" hidden>
+    <h3>Nội dung prompt</h3>
+    <p class="report-warning">Nội dung do người dùng gửi, không tin cậy, có thể chứa mã hoặc chỉ dẫn độc hại. Không dán vào hệ thống khác.</p>
+    <pre id="report-prompt" tabindex="0" aria-label="Nội dung prompt"></pre>
+    <div class="row">
+      <button id="report-copy" type="button" class="secondary">Sao chép nội dung</button>
+      <button id="report-purge" type="button" class="danger-button">Xóa nội dung báo cáo</button>
+    </div>
+    <h3>Thông tin quyết định chặn</h3><dl id="report-block-facts"></dl>
+    <h3>Thông tin người gửi</h3><dl id="report-submission-facts"></dl>
+    <h3>Kết quả duyệt</h3><dl id="report-review-facts"></dl>
+    <form id="report-review-form" class="report-review-form">
+      <label for="report-outcome">Kết quả duyệt</label><select id="report-outcome" required></select>
+      <label for="report-admin-note">Ghi chú quản trị (không bắt buộc, tối đa 500 ký tự)</label>
+      <textarea id="report-admin-note" maxlength="500" rows="3"></textarea>
+      <button type="submit">Lưu</button>
+    </form>
+  </div>
+  <div class="pagination">
+    <button id="report-detail-prev" type="button" class="secondary">Trước</button>
+    <button id="report-detail-next" type="button" class="secondary">Sau</button>
+  </div>
 </dialog>
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
   <h2 id="confirm-title">Xác nhận thao tác</h2><p id="confirm-message"></p>

@@ -12,6 +12,7 @@ const search = byId("search");
 const reportHistory = byId("my-reports");
 const reportStatus = byId("report-status");
 const refreshReports = byId("refresh-reports");
+const reportDialog = byId("report-dialog");
 const historyDialog = byId("history-dialog");
 const narrow = matchMedia("(max-width: 899px)");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,6 +20,7 @@ const reportDate = new Intl.DateTimeFormat("vi", { dateStyle: "short", timeStyle
 const titleTime = new Intl.DateTimeFormat("vi", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 const defaultTitle = "Cuộc trò chuyện mới";
 const scrollThreshold = 88;
+const tracePattern = /^(?:[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/u;
 const reportOutcomes = {
   false_positive: "Đã xác nhận chặn nhầm.",
   correct_block: "Đã xem xét và giữ quyết định chặn.",
@@ -52,6 +54,7 @@ const icons = {
   like: "M7.5 10v10M4 10h3.5l4-6h1.2c1.4 0 2 .9 1.8 2.3L14 10h4.4a1.6 1.6 0 0 1 1.6 1.9l-1.1 6A2.6 2.6 0 0 1 16.3 20H4V10Z",
   dislike: "M7.5 4v10M4 4h12.3a2.6 2.6 0 0 1 2.6 2.1l1.1 6a1.6 1.6 0 0 1-1.6 1.9H14l.5 3.7c.2 1.4-.4 2.3-1.8 2.3h-1.2l-4-6H4V4Z",
   copy: "M9 8h11v12H9zM15 8V4H4v12h5",
+  flag: "M5 22V4c5-4 9 4 15 0v11c-6 4-10-4-15 0",
   more: "M5 12h.01m6.99 0h.01m6.99 0h.01",
   retry: "M19.5 9A8 8 0 1 0 20 14m-.5-10v5h-5",
 };
@@ -64,6 +67,9 @@ let pending = null;
 let signingUp = false;
 let chatTimeout = 35000;
 let reportsAvailable = false;
+let reportingEnabled = false;
+let reportJob = null;
+let reportToastTimer;
 let archive = false;
 let edit = null;
 let historyAction = null;
@@ -180,7 +186,7 @@ function localWrite(key, data) {
   } catch { return false; }
 }
 
-// A local archive is opt-in. Known secret formats, blocked turns and trace IDs stay out of it.
+// The local archive keeps only a status marker for a filed report.
 function canArchive(text) {
   const privateData = /\b(?:password|passphrase|secret|token|api[_ -]?key|authorization|bearer|cookie|private[_ -]?key)\b|mật\s+khẩu|mã\s+(?:truy\s+cập|xác\s+thực)|khóa\s+bí\s+mật|-----BEGIN|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:\d[ .()-]?){9,}\b|[a-z0-9_-]{32,}/iu;
   return typeof text === "string" && text.length <= 20000 && !privateData.test(text);
@@ -202,10 +208,11 @@ function saveConversation(chat) {
   return localWrite(prefix + "thread." + chat.id, {
     created: chat.created, updated: chat.updated, title, manualTitle: Boolean(title && chat.manualTitle), votes,
     turns: chat.turns.flatMap((turn) => {
+      if (turn.reported) return [{ id: turn.id, reported: true, fileReport: Boolean(turn.fileReport) }];
       const attachments = (turn.attachments || []).map(fileMetadata);
       if (allowed.includes(turn)) return [{ id: turn.id, text: turn.text, response: turn.response, attachments }];
       return attachments.length ? [{ id: turn.id, attachments }] : [];
-    }),
+    }).concat(chat.fileReports.map((id) => ({ id, reported: true, fileReport: true }))),
   });
 }
 
@@ -228,6 +235,9 @@ function restoreHistory() {
     const votes = stored.votes && typeof stored.votes === "object" ? stored.votes : {};
     const turns = Array.isArray(stored.turns) ? stored.turns.flatMap((turn) => {
       if (!/^[a-f0-9]{32}$/.test(turn?.id)) return [];
+      if (turn.reported === true) return [{
+        id: turn.id, kind: "reported_history", reported: true, fileReport: turn.fileReport === true,
+      }];
       const attachments = Array.isArray(turn.attachments) ? turn.attachments
         .filter((file) => file?.status === "clean" && typeof file.name === "string")
         .slice(0, 50).map((file) => ({ name: file.name.slice(0, 165), status: "clean" })) : [];
@@ -242,7 +252,7 @@ function restoreHistory() {
     const title = archive && canArchive(stored.title) ? stored.title.slice(0, 80) : "";
     return [{
       id: chatId, created: stored.created, updated: stored.updated, title, manualTitle: Boolean(title && stored.manualTitle),
-      votes, turns, restored: true, session: "", draft: "", newContext: true, attachments: [],
+      votes, turns, restored: true, session: "", draft: "", newContext: true, attachments: [], fileReports: [],
     }];
   });
 }
@@ -260,7 +270,7 @@ function blankConversation() {
   const now = Date.now();
   return {
     id: id(), created: now, updated: now, title: "", manualTitle: false, votes: {}, turns: [],
-    restored: false, session: "", draft: "", newContext: false, attachments: [],
+    restored: false, session: "", draft: "", newContext: false, attachments: [], fileReports: [],
   };
 }
 
@@ -363,7 +373,7 @@ function renderConversation() {
 
 function clearConnection() {
   if (drawer.open) drawer.close();
-  for (const dialog of [historyDialog, byId("settings")]) if (dialog.open) dialog.close();
+  for (const dialog of [historyDialog, byId("settings"), reportDialog]) if (dialog.open) dialog.close();
   byId("profile").open = false;
   connection = null;
   conversations = [];
@@ -374,6 +384,8 @@ function clearConnection() {
   edit = null;
   archive = false;
   reportsAvailable = false;
+  reportingEnabled = false;
+  reportJob = null;
   reportHistory.open = false;
   byId("report-list").replaceChildren();
   reportStatus.textContent = "";
@@ -433,6 +445,7 @@ async function checkConnection(credential = "", restore = false) {
           byId, node, icon, button,
           state: () => ({ chat: current, owner: connection, locked: working || pending }),
           showNotice: tell, onChange: updateControls, onUnauthorized: unauthorized,
+          addReportAction, refreshReporting,
         });
       } catch {
         uploadError = true;
@@ -455,6 +468,7 @@ async function checkConnection(credential = "", restore = false) {
     }
     connection.uploads = files ? uploads : null;
     reportsAvailable = Boolean(result.data.reports_available);
+    setReporting(result.data.reporting_enabled === true);
     byId("admin-link").hidden = !result.data.management_available;
     if (Number.isFinite(result.data.chat_timeout_seconds)) {
       chatTimeout = Math.ceil(result.data.chat_timeout_seconds * 1000) + 5000;
@@ -516,6 +530,7 @@ async function switchConversation(target = null) {
     if (!target) conversations.push(current);
     tell(ended ? "" : "Chưa xác nhận máy chủ đã đóng phiên trước.");
     renderConversation();
+    void refreshReporting();
   }
   working = false;
   updateControls();
@@ -633,49 +648,140 @@ async function loadReports() {
   }
 }
 
-function addTrace(element, turn, canReport = false) {
-  const requestId = turn.requestId;
-  if (typeof requestId !== "string" || !/^[a-f0-9]{32}$/.test(requestId)) return;
-  element.append(node("small", "trace", "Mã tra cứu " + requestId));
-  if (!canReport || !reportsAvailable) return;
-  const actions = node("div", "row report-actions");
-  const reason = node("select");
-  reason.setAttribute("aria-label", "Lý do báo chặn nhầm");
-  reason.append(new Option("Câu hỏi bình thường", "ordinary_question"),
-    new Option("Nội dung được trích dẫn", "quoted_material"), new Option("Lý do khác", "other"));
-  const feedback = node("span", null, turn.reportFeedback || "");
-  feedback.setAttribute("role", "status");
-  const submit = button(turn.reported ? "Xem trạng thái" : "Báo chặn nhầm", "secondary", async () => {
-    if (!connection) return;
-    const owner = connection;
-    submit.disabled = true;
-    try {
-      const result = turn.reported
-        ? await request("/v1/web/reports", owner.credential, 5000)
-        : await request("/v1/web/reports", owner.credential, 5000, { request_id: requestId, reason: reason.value });
-      if (owner !== connection) return;
-      if (result.status === 401) { unauthorized(); return; }
-      if (!result.ok) throw new Error("report_request_failed");
-      if (!turn.reported) {
-        turn.reported = true;
-        reason.hidden = true;
-        submit.textContent = "Xem trạng thái";
-        turn.reportFeedback = "Đã nhận báo cáo.";
-        if (reportHistory.open) void loadReports();
-      } else {
-        const report = result.data.reports.find((row) => row.request_id === requestId);
-        turn.reportFeedback = report ? reportOutcome(report.outcome) : "Mã này không còn trong danh sách báo cáo gần đây.";
-      }
-      feedback.textContent = turn.reportFeedback;
-    } catch {
-      feedback.textContent = "Không cập nhật được báo cáo. Hãy thử lại.";
-    } finally {
-      submit.disabled = false;
+function toastReport(text) {
+  const toast = byId("report-toast");
+  toast.textContent = text;
+  clearTimeout(reportToastTimer);
+  reportToastTimer = setTimeout(() => { toast.textContent = ""; }, 5500);
+}
+
+function setReporting(enabled) {
+  reportingEnabled = enabled;
+  for (const control of document.querySelectorAll("[data-report-new]")) control.hidden = !enabled;
+}
+
+async function refreshReporting() {
+  const owner = connection;
+  if (!owner || !reportsAvailable) return;
+  try {
+    const result = await request("/v1/web/report-settings", owner.credential, 5000);
+    if (connection === owner && result.ok) setReporting(result.data.enabled === true);
+  } catch { /* The eligibility check runs again before opening the form. */ }
+}
+
+function addReportAction(element, item, chat = current, file = false) {
+  if (item.reported) {
+    const sent = node("span", "reported-state", "Đã báo cáo");
+    sent.tabIndex = -1;
+    element.append(sent);
+    return;
+  }
+  if (!tracePattern.test(item.requestId || "") || !item.reportable) return;
+  const control = button("Báo cáo chặn nhầm", "secondary report-action", () =>
+    void openReport(item, chat, file, control), "flag");
+  control.dataset.reportNew = "";
+  control.hidden = !reportingEnabled;
+  control.setAttribute("aria-label", "Báo cáo chặn nhầm");
+  control.setAttribute("aria-haspopup", "dialog");
+  element.append(control);
+}
+
+function markReported({ item, chat, file, control }) {
+  item.reported = true;
+  if (file) chat.fileReports.push(item.fileId);
+  saveConversation(chat);
+  const container = control.parentElement;
+  control.remove();
+  if (container) {
+    addReportAction(container, item, chat, file);
+    container.lastElementChild.focus({ preventScroll: true });
+  }
+  if (reportHistory.open) void loadReports();
+}
+
+async function openReport(item, chat, file, control) {
+  const owner = connection;
+  if (!owner || reportDialog.open) return;
+  const job = { item, chat, file, owner, control };
+  control.disabled = true;
+  try {
+    const result = await request("/v1/web/report-settings?request_id=" + encodeURIComponent(item.requestId),
+      owner.credential, 5000);
+    if (owner !== connection || chat !== current || reportDialog.open) return;
+    if (result.status === 401) { unauthorized(); return; }
+    if (!result.ok) throw new Error();
+    setReporting(result.data.enabled === true);
+    if (result.data.reported) { markReported(job); return; }
+    if (!reportingEnabled) { toastReport("Chức năng báo cáo hiện đang tắt"); return; }
+    if (!result.data.reportable) {
+      item.reportable = false;
+      control.remove();
+      toastReport("Nội dung tạm đã hết hạn hoặc không còn trên máy chủ.");
+      return;
     }
-  });
-  reason.hidden = Boolean(turn.reported);
-  actions.append(reason, submit, feedback);
-  element.append(actions);
+    reportJob = job;
+    byId("report-form").reset();
+    byId("report-error").textContent = "";
+    byId("report-disclosure").textContent = file
+      ? "Văn bản trích xuất từ tệp này sẽ được gửi cho quản trị viên để xem xét."
+      : "Nội dung tin nhắn này sẽ được gửi cho quản trị viên để xem xét.";
+    reportDialog.showModal();
+  } catch {
+    if (owner === connection) toastReport("Không kiểm tra được trạng thái báo cáo. Hãy thử lại.");
+  } finally {
+    control.disabled = false;
+  }
+}
+
+byId("report-cancel").addEventListener("click", () => reportDialog.close());
+reportDialog.addEventListener("close", () => {
+  if (reportDialog.open) return;
+  if (reportJob?.control.isConnected && !reportJob.control.hidden) reportJob.control.focus();
+  reportJob = null;
+  byId("report-note").value = "";
+});
+byId("report-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const job = reportJob;
+  const submit = byId("report-submit");
+  if (!job || submit.disabled) return;
+  submit.disabled = true;
+  const { item, owner } = job;
+  const error = byId("report-error");
+  error.textContent = "";
+  try {
+    const result = await request("/v1/web/reports", owner.credential, 5000, {
+      request_id: item.requestId, reason: byId("report-reason").value, note: byId("report-note").value,
+    });
+    if (connection !== owner) return;
+    if (result.status === 401) { unauthorized(); return; }
+    const code = result.data?.error;
+    if (result.ok || code === "already_reported") {
+      if (reportJob === job && reportDialog.open) reportDialog.close();
+      markReported(job);
+      toastReport(result.ok ? "Đã gửi báo cáo." : "Yêu cầu này đã được báo cáo.");
+    } else if (code === "reporting_disabled") {
+      setReporting(false);
+      if (reportJob === job && reportDialog.open) reportDialog.close();
+      toastReport("Chức năng báo cáo hiện đang tắt");
+    } else if (reportJob === job) {
+      error.textContent = ({ report_expired: "Nội dung tạm đã hết hạn hoặc không còn trên máy chủ.",
+        report_rate_limit: "Bạn đã gửi quá nhiều yêu cầu. Hãy thử lại sau một phút.",
+        note_limit: "Ghi chú chỉ được tối đa 500 ký tự.",
+      })[code] || "Không gửi được báo cáo. Hãy thử lại.";
+    }
+  } catch {
+    if (reportJob === job) error.textContent = "Không gửi được báo cáo. Hãy thử lại.";
+  } finally {
+    submit.disabled = false;
+  }
+});
+window.addEventListener("focus", () => void refreshReporting());
+
+function addTrace(element, turn) {
+  if (tracePattern.test(turn.requestId || "")) {
+    element.append(node("small", "trace", "Mã tra cứu " + turn.requestId));
+  }
 }
 
 async function copyText(text) {
@@ -732,6 +838,9 @@ function markdown(text) {
   const lines = text.replace(/\r\n?/gu, "\n").split("\n");
   const fence = /^\s*```([\w+.-]{0,24})\s*$/u;
   const listItem = /^\s*(?:(\d{1,9})[.)]|[-*+])\s+(.+)$/u;
+  const cells = (line) => line.trim().replace(/^\||\|$/gu, "").split("|").map((cell) => cell.trim());
+  const tableStart = (line, separator) => line.includes("|") && separator?.includes("|")
+    && cells(separator).length === cells(line).length && cells(separator).every((cell) => /^:?-{3,}:?$/u.test(cell));
   let index = 0;
   while (index < lines.length) {
     const line = lines[index++];
@@ -743,6 +852,28 @@ function markdown(text) {
       while (index < lines.length && !/^\s*```\s*$/u.test(lines[index])) index += 1;
       output.append(codeBlock(opening[1], lines.slice(start, index).join("\n")));
       if (index < lines.length) index += 1;
+    } else if (tableStart(line, lines[index])) {
+      const scroller = node("div", "table-block");
+      scroller.tabIndex = 0;
+      scroller.setAttribute("role", "region");
+      scroller.setAttribute("aria-label", "Bảng trong phản hồi");
+      const table = node("table");
+      const header = table.createTHead().insertRow();
+      const labels = cells(line);
+      for (const label of labels) {
+        const heading = node("th");
+        heading.scope = "col";
+        inlineMarkdown(heading, label);
+        header.append(heading);
+      }
+      index += 1;
+      const body = table.createTBody();
+      while (lines[index]?.includes("|") && cells(lines[index]).length === labels.length) {
+        const row = body.insertRow();
+        for (const cell of cells(lines[index++])) inlineMarkdown(row.insertCell(), cell);
+      }
+      scroller.append(table);
+      output.append(scroller);
     } else if (firstItem) {
       const ordered = Boolean(firstItem[1]);
       const list = node(ordered ? "ol" : "ul");
@@ -759,7 +890,8 @@ function markdown(text) {
     } else {
       const paragraph = node("p");
       inlineMarkdown(paragraph, line);
-      while (index < lines.length && lines[index].trim() && !fence.test(lines[index]) && !listItem.test(lines[index])) {
+      while (index < lines.length && lines[index].trim() && !fence.test(lines[index])
+        && !listItem.test(lines[index]) && !tableStart(lines[index], lines[index + 1])) {
         paragraph.append(document.createElement("br"));
         inlineMarkdown(paragraph, lines[index++]);
       }
@@ -808,8 +940,13 @@ function responseActions(turn, conversation) {
 
 function renderResponse(turn) {
   const response = node("section", "assistant-message");
+  const header = node("header", "assistant-name", "PI-Defense AI");
+  const shield = node("span", "assistant-avatar");
+  shield.append(icon("shield"));
+  header.append(shield);
+  response.append(header);
   if (turn.kind === "allowed") {
-    response.append(node("div", "assistant-name", "PI-Defense AI"), markdown(turn.response), responseActions(turn, current));
+    response.append(markdown(turn.response), responseActions(turn, current));
   } else if (turn.kind === "pending") {
     const typing = node("div", "typing");
     for (let index = 0; index < 3; index += 1) {
@@ -820,19 +957,27 @@ function renderResponse(turn) {
     typing.append(node("span", "sr-only", "PI-Defense đang soạn phản hồi."));
     response.append(typing);
   } else {
-    const blocked = turn.kind === "blocked";
+    const historical = turn.kind === "reported_history";
+    const blocked = turn.kind === "blocked" || historical;
     const card = node("div", `message-card ${blocked ? "blocked" : "error"}`);
     const content = node("div");
     const title = blocked
-      ? turn.output ? "Phản hồi bị chặn bởi PI-Defense" : "Tin nhắn bị chặn bởi PI-Defense"
+      ? turn.fileReport ? "Tệp bị chặn bởi PI-Defense"
+        : turn.output ? "Phản hồi bị chặn bởi PI-Defense" : "Tin nhắn bị chặn bởi PI-Defense"
       : turn.kind === "cancelled" ? "Đã hủy yêu cầu" : "Không gửi được tin nhắn";
-    content.append(node("strong", null, title), node("p", null, turn.detail));
-    addTrace(content, turn, blocked);
+    content.append(node("strong", null, title));
+    if (turn.detail) content.append(node("p", null, turn.detail));
+    addTrace(content, turn);
     if (turn.retry) {
       content.append(button("Thử lại", "link-button", () => void sendTurn(turn.text, turn), "retry", false, true));
     }
     card.append(icon(blocked ? "shield" : "warning"), content);
     response.append(card);
+    if (blocked) {
+      const actions = node("div", "row report-actions");
+      addReportAction(actions, turn);
+      if (actions.childElementCount) response.append(actions);
+    }
   }
   return response;
 }
@@ -840,6 +985,10 @@ function renderResponse(turn) {
 function renderTurn(turn) {
   const row = node("li", "turn");
   row.dataset.turn = turn.id;
+  if (turn.kind === "reported_history") {
+    row.append(renderResponse(turn));
+    return row;
+  }
   const user = node("section", "user-message");
   const mark = node("span", "avatar", avatar());
   mark.setAttribute("aria-hidden", "true");
@@ -886,7 +1035,7 @@ function startEdit(value) {
 
 function applyChatResult(turn, { status, ok, data }) {
   apiState("Đã kết nối", "good");
-  turn.requestId = typeof data?.request_id === "string" && /^[a-f0-9]{32}$/.test(data.request_id)
+  turn.requestId = typeof data?.request_id === "string" && tracePattern.test(data.request_id)
     ? data.request_id : "";
   if (ok && data?.status === "allowed" && typeof data.response === "string") {
     llmState("Sẵn sàng", "good");
@@ -898,10 +1047,11 @@ function applyChatResult(turn, { status, ok, data }) {
     const output = data.blocked_stage === "output";
     if (output) llmState("Sẵn sàng", "good");
     Object.assign(turn, {
-      kind: "blocked", output, retry: false,
+      kind: "blocked", output, retry: false, reportable: data.reportable === true,
       detail: output ? "Bộ lọc an toàn đã giữ lại phản hồi."
         : "Bộ lọc an toàn đã chặn nội dung đầu vào.",
     });
+    void refreshReporting();
     return;
   }
   turn.kind = "error";

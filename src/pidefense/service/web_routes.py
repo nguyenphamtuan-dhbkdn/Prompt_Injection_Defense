@@ -17,6 +17,7 @@ from pidefense.service.web_store import Principal, UsernameTaken, WebStore
 
 RuntimeApp = Any
 Reply = Callable[[dict[str, Any], int], RuntimeApp]
+REPORT_ID = re.compile(r"[a-f0-9-]{32,36}")
 
 
 class Incoming(Protocol):
@@ -41,13 +42,15 @@ class BadAction(ValueError):
         self.status = status
 
 
-async def action_body(request: Incoming, disconnect: type[Exception]) -> dict[str, Any]:
-    """Read a small single JSON object, with neither prompts nor free-form report text."""
+async def action_body(
+    request: Incoming, disconnect: type[Exception], limit: int = 2048,
+) -> dict[str, Any]:
+    """Read a bounded single JSON object without logging any of its fields."""
     body = bytearray()
     try:
         async with asyncio.timeout(5):
             async for piece in request.stream():
-                if len(body) + len(piece) > 2048:
+                if len(body) + len(piece) > limit:
                     raise BadAction("body_limit", 413)
                 body.extend(piece)
         value = json.loads(body)
@@ -68,6 +71,13 @@ def fields(value: dict[str, Any], **expected: type) -> None:
         type(value[key]) is not kind for key, kind in expected.items()
     ):
         raise BadAction("invalid_schema")
+
+
+def valid_report_id(value: str) -> str:
+    """Accept only server-issued hexadecimal request ID formats."""
+    if REPORT_ID.fullmatch(value) is None:
+        raise BadAction("invalid_schema")
+    return value
 
 
 async def web_principal(
@@ -190,30 +200,62 @@ def mount_web_tools(
 
     async def reports(request: Incoming, *, create: bool) -> RuntimeApp:
         try:
-            if create and auth is not None and not browser_write(request.headers):
-                return failure("invalid_origin", 403)
             owner = await principal(request)
             if owner is None:
                 return failure("unauthorized", 401)
             if not create:
                 rows = await asyncio.to_thread(database.reports, owner.id)
                 return reply({"reports": rows}, 200)
-            value = await action_body(request, disconnect)
-            fields(value, request_id=str, reason=str)
-            accepted = await asyncio.to_thread(
-                database.report, owner.id, value["request_id"], value["reason"]
+            if auth is not None and not browser_write(request.headers):
+                return failure("invalid_origin", 403)
+            access = await asyncio.to_thread(database.report_access, owner.id)
+            if not config.managed_web or not access["enabled"]:
+                return failure("reporting_disabled", 403)
+            if engine.admit_report(owner.id) == 429:
+                return failure("report_rate_limit", 429)
+            value = await action_body(request, disconnect, 32768)
+            value.pop("prompt", None)
+            value.pop("user_message", None)
+            value.setdefault("note", "")
+            fields(value, request_id=str, reason=str, note=str)
+            result = await asyncio.to_thread(
+                database.report, owner.id, valid_report_id(value["request_id"]),
+                value["reason"], value["note"],
             )
-            return reply({"status": "received"}, 200) if accepted else failure("not_found", 404)
+            status = {"reporting_disabled": 403, "not_found": 404, "already_reported": 409,
+                      "report_expired": 410}
+            return reply({"status": result}, 200) if result == "received" else failure(
+                result, status[result],
+            )
         except BadAction as exc:
             return failure(str(exc), exc.status)
-        except ValueError:
-            return failure("invalid_report_reason", 400)
+        except ValueError as exc:
+            code = "note_limit" if str(exc) == "note_limit" else "invalid_report_reason"
+            return failure(code, 400)
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
+            return failure("operations_unavailable", 503)
+
+    async def report_access(request: Incoming) -> RuntimeApp:
+        try:
+            owner = await principal(request)
+            if owner is None:
+                return failure("unauthorized", 401)
+            event = request.query_params.get("request_id")
+            data = await asyncio.to_thread(database.report_access, owner.id,
+                                           valid_report_id(event) if event else None)
+            data["enabled"] = config.managed_web and data["enabled"]
+            data["reportable"] = data["enabled"] and data["reportable"]
+            return reply(data, 200)
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
         except sqlite3.Error as exc:
             note_error("operations_unavailable", exc)
             return failure("operations_unavailable", 503)
 
     app.add_route("/v1/web/reports", partial(reports, create=False), methods=["GET"])
     app.add_route("/v1/web/reports", partial(reports, create=True), methods=["POST"])
+    app.add_route("/v1/web/report-settings", report_access, methods=["GET"])
     if not config.managed_web:
         return
 
@@ -227,26 +269,56 @@ def mount_web_tools(
             is_admin = operator.role == "admin"
             if action == "overview":
                 dashboard = await asyncio.to_thread(database.dashboard, accounts=is_admin)
-                queue = await asyncio.to_thread(database.reports)
                 result: dict[str, Any] = {
-                    "role": operator.role, "dashboard": dashboard, "reports": queue,
+                    "role": operator.role, "dashboard": dashboard,
                     "username": operator.username,
                 }
                 if is_admin:
+                    queue = await asyncio.to_thread(database.report_queue, "", "", "", 1)
+                    result["reports_pending"] = queue["pending"]
                     pending = await asyncio.to_thread(database.selected_version)
                     result["versions"] = [item.public() for item in profiles.values()]
                     result["running_version"] = running_version
                     result["pending_version"] = pending
                 return reply(result, 200)
-            if action != "review" and not is_admin:
+            if not is_admin:
                 return failure("forbidden", 403)
+            if action == "report_queue":
+                query = request.query_params
+                page = query.get("page", "1")
+                search = query.get("q", "").strip().lower()
+                if re.fullmatch(r"[1-9][0-9]{0,5}", page) is None or len(search) > 36:
+                    raise BadAction("invalid_action")
+                data = await asyncio.to_thread(
+                    database.report_queue, search, query.get("state", ""), query.get("stage", ""),
+                    int(page),
+                )
+                return reply(data, 200)
+            if action == "report_detail":
+                event = valid_report_id(getattr(request, "path_params", {}).get("request_id", ""))
+                detail = await asyncio.to_thread(database.report_detail, operator.id, event)
+                if detail is not None and not config.report_show_rule:
+                    detail["details"].pop("rule", None)
+                return reply(detail, 200) if detail is not None else failure("not_found", 404)
             if auth is not None and not browser_write(request.headers):
                 return failure("invalid_origin", 403)
-            value = await action_body(request, disconnect)
+            value = await action_body(request, disconnect, 4096 if action == "review" else 2048)
+            if action == "report_setting":
+                fields(value, enabled=bool)
+                setting = await asyncio.to_thread(database.set_reports_enabled, operator.id,
+                                                  value["enabled"])
+                return reply(setting, 200)
+            if action == "report_purge":
+                fields(value, request_id=str)
+                deleted = await asyncio.to_thread(database.purge_report_content, operator.id,
+                                                  valid_report_id(value["request_id"]))
+                return reply({"status": "deleted"}, 200) if deleted else failure("not_found", 404)
             if action == "review":
-                fields(value, request_id=str, outcome=str)
+                value.setdefault("note", "")
+                fields(value, request_id=str, outcome=str, note=str)
                 reviewed = await asyncio.to_thread(
-                    database.review, operator.id, value["request_id"], value["outcome"]
+                    database.review, operator.id, valid_report_id(value["request_id"]),
+                    value["outcome"], value["note"],
                 )
                 if not reviewed:
                     return failure("not_pending", 409)
@@ -297,7 +369,11 @@ def mount_web_tools(
     role_route = ("accounts/role", "role", "POST")
     for suffix, action, method in (
         ("overview", "overview", "GET"),
+        ("reports", "report_queue", "GET"),
+        ("reports/settings", "report_setting", "POST"),
         ("reports/review", "review", "POST"),
+        ("reports/purge", "report_purge", "POST"),
+        ("reports/{request_id}", "report_detail", "GET"),
         role_route if auth is not None else legacy_route,
         ("accounts/quota", "quota", "POST"),
         ("accounts/revoke", "revoke", "POST"),

@@ -11,7 +11,14 @@ from uuid import uuid4
 
 from pidefense.middleware.classifier_guard import GuardDecision
 from pidefense.service.file_config import FileUploadConfig
-from pidefense.service.file_scan import FileRejected, extract_file, safe_filename, scan_file
+from pidefense.service.file_scan import (
+    Extracted,
+    FileRejected,
+    Scanned,
+    extract_file,
+    safe_filename,
+    scan_file,
+)
 from pidefense.service.telemetry import note_error
 
 FILE_ID = re.compile(r"[a-f0-9]{32}")
@@ -48,6 +55,7 @@ class FileStore:
     def process(
         self, owner: str, name: str, data: bytes,
         check: Callable[[str], tuple[GuardDecision, str]], fits: Callable[[str], bool],
+        on_block: Callable[[Extracted, Scanned], None] | None = None,
     ) -> tuple[dict[str, Any], int]:
         """Reserve an ID, run extraction/scanning and publish only a completed decision."""
         key, name = uuid4().hex, safe_filename(name)
@@ -82,8 +90,11 @@ class FileStore:
             }
             if blocked:
                 result.update(reason=scanned.reason, detector="pdf_policy")
+                if on_block is not None:
+                    on_block(extracted, scanned)
             if scanned.match is not None:
                 location = asdict(scanned.match)
+                location.pop("decision")
                 result.update(
                     detector=location.pop("detector"), trigger_score=location.pop("score"),
                     location=location,

@@ -901,3 +901,29 @@
   máy kết nối. Token lab mặc định vẫn áp dụng cho các lần chạy thông thường.
   Web Chat tiếp tục dùng cấu hình xác thực riêng. Lệnh khởi động và gửi câu hỏi
   nằm trong [hướng dẫn máy chủ](VICTIM_SETUP.md#demo-terminal-từ-một-ip-lan).
+
+## Báo cáo chặn nhầm có nội dung
+
+- Giữ nguyên bảng `reports`, bổ sung cột qua nâng cấp SQLite tại chỗ. Báo cáo
+  từ phiên bản trước vẫn mở và duyệt được, với phần prompt để trống. Cài đặt
+  dùng bảng `settings`; lịch sử thao tác dùng `admin_audit`. Quyền `reviewer`
+  giữ quyền đọc tổng quan. Truy cập hàng đợi, nội dung, duyệt và đổi công tắc
+  dùng quyền quản trị viên.
+- Chỉ giữ nội dung tạm ở tiến trình phục vụ. Kiểm tra hạn và phiên bản của
+  công tắc trước khi lấy nội dung; tắt công tắc xóa toàn bộ kho chờ. Ngân sách
+  tối đa 512 mục, bỏ mục cũ nhất khi đầy. Lượt chưa báo cáo mất nội dung khi
+  khởi động lại. Phiên hội thoại trên máy chủ có thể đã kết thúc trước khi
+  người dùng quyết định gửi báo cáo.
+- Chặn đầu ra lưu câu hỏi của lượt đó. Chặn tệp dùng văn bản trích xuất được
+  bởi lần quét, với độ dài nguồn và quyết định của đoạn kích hoạt. Tệp bị
+  chính sách PDF chặn có thể thiếu văn bản. Lỗi định dạng, lỗi mạng hoặc phản
+  hồi tự từ chối của mô hình không tạo bản chờ. Điểm và ngưỡng để trống ở lớp
+  quyết định không dùng điểm. Với luật, hiển thị mã định danh khi được cấu hình.
+- Hết hạn lưu sau 90 ngày kể từ lúc gửi theo mặc định. Dọn định kỳ mỗi phút
+  và kiểm tra trước khi trả chi tiết. Xóa thủ công và hết hạn xóa văn bản,
+  ghi chú người gửi và ghi chú quản trị. Mã yêu cầu, siêu dữ liệu chặn và kết
+  quả vẫn được giữ để thống kê. SQLite bật `secure_delete`; bản sao lưu và
+  bản sao clipboard có vòng đời riêng.
+- Duyệt một lần như luồng hiện tại. Tìm và lọc dựa trên mã yêu cầu, trạng
+  thái và giai đoạn. Ban đầu sắp xếp theo thời điểm gửi mới nhất. Hướng căn
+  của chat được chọn bằng `data-layout` trên khu chat.

@@ -55,6 +55,7 @@ class Match:
     page: int | None
     chunk: int
     offset: int
+    decision: GuardDecision = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -264,7 +265,7 @@ def scan_file(
                     and (trigger is None or decision.score > trigger.score)
                 ):
                     trigger = Match(detector, decision.score, section.source, section.page,
-                                    section_count, position)
+                                    section_count, position, decision)
     if monotonic() >= deadline:
         raise FileRejected("scan_timeout", 408)
     return Scanned(

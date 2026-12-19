@@ -102,6 +102,12 @@ def test_super_admin_manages_roles_and_revokes_sessions(
     with client_type(app, base_url="https://testserver") as admin, client_type(app) as user:
         assert user.post("/v1/auth/register", json=USER, headers=HEADERS).status_code == 201
         login = admin.post("/v1/auth/login", headers=HEADERS, json=ADMIN)
+        assert admin.post("/v1/admin/reports/settings", json={"enabled": True}).status_code == 403
+        assert admin.post("/v1/admin/reports/settings", json={"enabled": True}, headers={
+            **HEADERS, "Sec-Fetch-Site": "cross-site",
+        }).status_code == 403
+        assert admin.post("/v1/admin/reports/settings", json={"enabled": True},
+                          headers=HEADERS).status_code == 200
         assert login.status_code == 200 and "Secure" in login.headers["set-cookie"]
         assert login.json()["role"] == "admin"
         assert admin.get("/v1/web/healthz").status_code == 200

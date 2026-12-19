@@ -6,15 +6,17 @@ import sqlite3
 from collections.abc import AsyncIterator
 from functools import partial
 from importlib import import_module
+from secrets import token_hex
+from time import perf_counter
 
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
-from pidefense.service.file_scan import FileRejected
+from pidefense.service.file_scan import Extracted, FileRejected, Scanned
 from pidefense.service.file_store import FILE_ID
-from pidefense.service.telemetry import note_error, observe_result
+from pidefense.service.telemetry import note_error, observe_result, request_key
 from pidefense.service.web_auth import WebAuth, browser_write
 from pidefense.service.web_routes import Incoming, Reply, RuntimeApp, web_principal
-from pidefense.service.web_store import WebStore
+from pidefense.service.web_store import BlockEvidence, WebStore
 
 SHARED_OWNER = "shared-web-token"
 
@@ -103,6 +105,19 @@ def mount_files(
 
     async def upload(request: Incoming) -> RuntimeApp:
         release = False
+        started = perf_counter()
+        evidence: list[BlockEvidence] = []
+
+        def capture(extracted: Extracted, scanned: Scanned) -> None:
+            match = scanned.match
+            details = engine.block_details("pdf_policy", match.decision if match else None,
+                                           "uploaded_file", extracted.chars)
+            if (match is not None and match.decision.rule_id is None
+                    and options.min_chunk_score is not None):
+                details["threshold"] = max(details["threshold"] or 0, options.min_chunk_score)
+            text = "\n\n".join(section.text for section in extracted.sections)
+            evidence.append(BlockEvidence(text, details))
+
         try:
             owner = await owner_for(request)
             if engine.admit_upload(owner) != 200:
@@ -119,12 +134,23 @@ def mount_files(
             task = asyncio.create_task(asyncio.to_thread(
                 engine.files.process, owner, name, data,
                 partial(engine.screen_context, context_source="uploaded_file"),
-                engine.fits_context_chunk,
+                engine.fits_context_chunk, capture if config.managed_web and store is not None
+                else None,
             ))
             task.add_done_callback(lambda _: slots.release())
             release = False
             value, status = await asyncio.shield(task)
             observe_result(value, source="uploaded_file")
+            if store is not None and value["status"] == "blocked":
+                key = request_key() or token_hex(16)
+                value.update(request_id=key, reportable=False)
+                try:
+                    value["reportable"] = await asyncio.to_thread(
+                        store.record, key, owner, "blocked", status, "file",
+                        (perf_counter() - started) * 1000, evidence[0] if evidence else None,
+                    )
+                except sqlite3.Error as exc:
+                    note_error("operations_unavailable", exc)
             return reply(value, status)
         except FileRejected as exc:
             return reply({"status": "error", "error": exc.code}, exc.http_status)

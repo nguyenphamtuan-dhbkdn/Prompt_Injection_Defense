@@ -3,6 +3,7 @@ import { byId, confirmed, empty, icon, number, percent, prettyTime, row, dayKey 
 import { tablePager } from "/admin-ui.js";
 import { dashboard, legacyDashboard } from "/admin-charts.js";
 import { logFilters, logsViewer } from "/admin-logs.js";
+import { adminReports } from "/admin-reports.js";
 
 const login = byId(accountMode ? "admin-account-login" : "admin-login");
 const notice = byId("admin-notice");
@@ -45,6 +46,8 @@ const messages = {
   unauthorized: accountMode ? "Hãy đăng nhập để tiếp tục." : "Mã truy cập không hợp lệ hoặc đã bị thu hồi.",
   forbidden: "Tài khoản chưa được cấp quyền cần thiết.",
   not_pending: "Báo cáo đã được xử lý. Hãy làm mới danh sách.",
+  not_found: "Không tìm thấy báo cáo.",
+  invalid_origin: "Không xác minh được nguồn yêu cầu. Hãy tải lại trang.",
   invalid_action: "Dữ liệu nhập chưa hợp lệ. Hãy kiểm tra và thử lại.",
   version_not_approved: "Phiên bản này chưa đạt điều kiện kiểm thử.",
   invalid_filters: "Bộ lọc chưa hợp lệ. Kiểm tra khoảng ngày và mã yêu cầu.",
@@ -78,6 +81,8 @@ async function csv(path, kind) {
   return result.headers.get("X-Log-Truncated") === "true";
 }
 const log = logsViewer({ api: operational, csv, getQuery, writeHash: filterHash, notify });
+const reports = adminReports({ api, notify, refresh,
+  adminName: (id) => id === "administrator" ? user?.username || "Quản trị viên" : id });
 
 function readHash() {
   const [page, search = ""] = location.hash.slice(1).split("?", 2);
@@ -201,6 +206,8 @@ async function refreshView(quiet = false) {
   } else if (lastPage === "truy-cap" || lastPage === "loi") {
     if (quiet) await log.refresh({ quiet: true });
     else await log.show(lastPage === "truy-cap" ? "access" : "error");
+  } else if (lastPage === "bao-cao") {
+    await reports.load();
   }
 }
 async function route() {
@@ -248,23 +255,16 @@ async function route() {
   }
   await refreshView();
 }
-const roles = { user: "Người dùng", reviewer: "Duyệt báo cáo" };
-const outcomes = {
-  false_positive: "Chặn nhầm",
-  correct_block: "Chặn đúng",
-  inconclusive: "Chưa đủ thông tin",
-};
-const reasons = {
-  ordinary_question: "Câu hỏi bình thường",
-  quoted_material: "Nội dung trích dẫn",
-  other: "Lý do khác",
-};
+const roles = { user: "Người dùng", reviewer: "Xem tổng quan" };
 const actions = {
   account_created: "Cấp tài khoản",
   account_revoked: "Thu hồi tài khoản",
   account_quota_changed: "Đổi giới hạn gửi",
   account_role_changed: "Đổi quyền tài khoản",
   report_reviewed: "Duyệt báo cáo",
+  report_opened: "Mở chi tiết báo cáo",
+  report_content_deleted: "Xóa nội dung báo cáo",
+  report_setting_changed: "Đổi cài đặt báo cáo",
   guard_version_requested: "Đặt phiên bản lần chạy tới",
 };
 
@@ -280,6 +280,7 @@ function disconnect(focus = true) {
   overviewGeneration++;
   latestDashboard = null;
   log.stop();
+  reports.reset();
   setAuto(false);
   drawer(false, false);
   hideIssued();
@@ -338,8 +339,8 @@ function renderAccounts() {
       role = document.createElement("div");
       role.className = "row";
       const reviewer = account.role === "reviewer";
-      role.append(current, button(reviewer ? "Gỡ quyền duyệt" : "Cấp quyền duyệt", async () => {
-        if (!await confirmed((reviewer ? "Gỡ" : "Cấp") + " quyền duyệt cho " + account.name + "?")) return;
+      role.append(current, button(reviewer ? "Gỡ quyền xem tổng quan" : "Cấp quyền xem tổng quan", async () => {
+        if (!await confirmed((reviewer ? "Gỡ" : "Cấp") + " quyền xem tổng quan cho " + account.name + "?")) return;
         await api("accounts/role", { account_id: account.id, role: reviewer ? "user" : "reviewer" });
         await refresh("Đã đổi quyền tài khoản.");
       }));
@@ -370,33 +371,6 @@ function renderAccounts() {
   }
 
 }
-function renderReports(reports, items) {
-  reports.replaceChildren();
-  if (!items.length) empty(reports, 4, "Không có báo cáo khớp.");
-  for (const report of items) {
-    let review = outcomes[report.outcome];
-    if (!review) {
-      review = document.createElement("div");
-      review.className = "row";
-      const outcome = document.createElement("select");
-      outcome.setAttribute("aria-label", "Kết quả duyệt");
-      outcome.append(new Option("Chọn kết quả", ""));
-      for (const [value, label] of Object.entries(outcomes)) outcome.append(new Option(label, value));
-      const submit = button("Lưu", async () => {
-        if (!outcome.value) return;
-        await api("reports/review", { request_id: report.request_id, outcome: outcome.value });
-        await refresh("Đã lưu kết quả duyệt.");
-      });
-      submit.disabled = true;
-      outcome.addEventListener("change", () => { submit.disabled = !outcome.value; });
-      review.append(outcome, submit);
-    }
-    row(reports, [
-      report.request_id, report.stage === "output" ? "Đầu ra" : "Đầu vào",
-      reasons[report.reason] || "Khác", review,
-    ]);
-  }
-}
 function renderVersions(versions, items) {
   const data = user;
   versions.replaceChildren();
@@ -426,10 +400,6 @@ function renderAudit(audit, items) {
 }
 const newest = (a, b) => b.created - a.created;
 const oldest = (a, b) => a.created - b.created;
-const reportTable = tablePager("admin-reports", [
-  ["Chờ duyệt trước", (a, b) => Number(Boolean(a.outcome)) - Number(Boolean(b.outcome)) || newest(a, b)],
-  ["Mới nhất", newest], ["Cũ nhất", oldest],
-], (r) => [r.request_id, reasons[r.reason], outcomes[r.outcome] || "Chờ duyệt"].join(" "), renderReports);
 const versionTable = tablePager("admin-versions", [
   ["Tên (A–Z)", (a, b) => a.label.localeCompare(b.label, "vi-VN")],
   ["Tỷ lệ bắt tấn công cao nhất", (a, b) => (b.recall ?? -1) - (a.recall ?? -1)],
@@ -442,12 +412,12 @@ function render(data) {
   shell.hidden = false;
   const isAdmin = data.role === "admin";
   for (const node of document.querySelectorAll("[data-admin]")) node.hidden = !isAdmin;
-  const name = data.username || (isAdmin ? "Quản trị" : "Duyệt báo cáo");
+  const name = data.username || (isAdmin ? "Quản trị" : "Xem tổng quan");
   byId("profile-name").textContent = name;
-  byId("profile-role").textContent = isAdmin ? "Quản trị viên" : "Người duyệt";
+  byId("profile-role").textContent = isAdmin ? "Quản trị viên" : "Người xem tổng quan";
   byId("profile-avatar").textContent = name[0].toLocaleUpperCase("vi-VN");
   legacyDashboard(data.dashboard, isAdmin);
-  reportTable(data.reports);
+  reports.badge(data.reports_pending);
   if (!isAdmin) return;
   renderAccounts();
   const title = (id) => data.versions.find((profile) => profile.id === id)?.label || "Cấu hình máy chủ";
