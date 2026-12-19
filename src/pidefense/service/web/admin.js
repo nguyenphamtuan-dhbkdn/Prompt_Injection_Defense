@@ -55,6 +55,10 @@ const messages = {
   audit_unavailable: "Không ghi được lịch sử tra cứu nhật ký. Hãy thử lại.",
   cursor_expired: "Tệp nhật ký đã xoay vòng. Hãy làm mới danh sách.",
   log_rate_limit: "Có quá nhiều lượt tra cứu. Hãy chờ rồi thử lại.",
+  invalid_export_filters: "Bộ lọc xuất chưa hợp lệ. Hãy kiểm tra khoảng ngày.",
+  report_export_rate_limit: "Có quá nhiều yêu cầu xuất. Hãy thử lại sau một phút.",
+  report_export_busy: "Đang có một lượt xuất khác. Hãy thử lại sau.",
+  report_export_unavailable: "Không tạo được tệp xuất. Hãy thử lại.",
 };
 function fail(data, status) {
   if (status === 401 || (status === 403 && !user)) disconnect(false);
@@ -81,7 +85,22 @@ async function csv(path, kind) {
   return result.headers.get("X-Log-Truncated") === "true";
 }
 const log = logsViewer({ api: operational, csv, getQuery, writeHash: filterHash, notify });
-const reports = adminReports({ api, notify, refresh,
+async function exportReports(body, signal) {
+  const headers = { "Content-Type": "application/json", "X-PI-Defense-Request": "web" };
+  if (credential) headers.Authorization = "Bearer " + credential;
+  const response = await fetch("/v1/admin/reports/export", {
+    method: "POST", body: JSON.stringify(body), headers, credentials: "same-origin",
+    cache: "no-store", redirect: "error", signal,
+  });
+  if (!response.ok) fail(await response.json().catch(() => ({})), response.status);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "bao-cao-chan-nham.zip";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const reports = adminReports({ api, notify, refresh, exportReports,
   adminName: (id) => id === "administrator" ? user?.username || "Quản trị viên" : id });
 
 function readHash() {
@@ -265,6 +284,7 @@ const actions = {
   report_opened: "Mở chi tiết báo cáo",
   report_content_deleted: "Xóa nội dung báo cáo",
   report_setting_changed: "Đổi cài đặt báo cáo",
+  report_exported: "Xuất báo cáo",
   guard_version_requested: "Đặt phiên bản lần chạy tới",
 };
 

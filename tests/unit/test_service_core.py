@@ -138,7 +138,7 @@ def test_terminal_ip_mode_accepts_empty_lab_token() -> None:
 
 
 def test_every_service_module_has_no_raw_log_sinks() -> None:
-    """Allow only reviewed metadata serializers, the terminal summary and fixed warning."""
+    """Allow reviewed export/metadata serializers, the terminal summary and fixed warning."""
     banned = {
         "print",
         "debug",
@@ -154,6 +154,10 @@ def test_every_service_module_has_no_raw_log_sinks() -> None:
         "dumps",
         "FileHandler",
         "basicConfig",
+    }
+    json_outputs = {
+        "json_journal.py": {"row"}, "admin_queries.py": {"record"},
+        "report_export.py": {"row", "manifest", "audit"},
     }
     for path in Path("src/pidefense/service").rglob("*.py"):
         source = path.read_text(encoding="utf-8")
@@ -174,11 +178,11 @@ def test_every_service_module_has_no_raw_log_sinks() -> None:
                 assert isinstance(node.args[0], ast.Name) and node.args[0].id == "SUMMARY_FORMAT"
                 assert len(node.args) == 9 and not node.keywords
                 assert SUMMARY_FORMAT.startswith("[VICTIM] client_ip=")
-            elif name == "dumps" and path.name in {"json_journal.py", "admin_queries.py"}:
+            elif name == "dumps" and path.name in json_outputs:
                 assert isinstance(node.func, ast.Attribute)
                 assert isinstance(node.func.value, ast.Name) and node.func.value.id == "json"
-                expected = "row" if path.name == "json_journal.py" else "record"
-                assert isinstance(node.args[0], ast.Name) and node.args[0].id == expected
+                assert isinstance(node.args[0], ast.Name)
+                assert node.args[0].id in json_outputs[path.name]
             else:
                 assert name not in banned, path
             if name == "warn":

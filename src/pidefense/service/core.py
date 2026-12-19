@@ -181,6 +181,10 @@ class ServiceEngine:
         """Apply an independent per-account report rate over sixty seconds."""
         return self._admit(f"report:{owner}", self.config.report_rate_per_minute)
 
+    def admit_report_export(self, owner: str) -> int:
+        """Limit administrator exports in a separate per-minute bucket."""
+        return self._admit(f"report_export:{owner}", self.config.report_export_rate_per_minute)
+
     def block_details(
         self, fired: str, decision: GuardDecision | None, source: ContextSource, length: int,
     ) -> dict[str, Any]:

@@ -122,7 +122,10 @@
     <p id="report-setting-note" class="section-note">Khi bật, người dùng bị chặn có thể gửi báo cáo. Nội dung tin nhắn bị chặn sẽ được lưu để quản trị viên xem xét.</p>
     <p id="report-setting-meta" class="section-note" role="status"></p>
   </div>
-  <h2 id="heading-bao-cao">Hàng đợi báo cáo</h2>
+  <div class="card-heading row">
+    <h2 id="heading-bao-cao">Hàng đợi báo cáo</h2>
+    <button id="report-export-open" type="button" class="secondary">Xuất CSV</button>
+  </div>
   <form id="report-filters" class="row form-row" role="search">
     <div><label for="report-search">Mã yêu cầu</label><input id="report-search" type="search" maxlength="36"></div>
     <div><label for="report-state">Trạng thái</label><select id="report-state"><option value="">Tất cả</option><option value="pending">Chưa duyệt</option><option value="reviewed">Đã duyệt</option></select></div>
@@ -188,6 +191,46 @@
   </section>
   <a id="detail-related" class="related-link" href="#truy-cap">Xem các bản ghi cùng mã yêu cầu</a>
 </dialog>
+<dialog id="report-export" class="confirm-dialog" aria-labelledby="report-export-title">
+  <form id="report-export-form" class="report-review-form">
+    <h2 id="report-export-title">Xuất báo cáo chặn nhầm</h2>
+    <label for="export-kind">Loại xuất</label>
+    <select id="export-kind" autofocus>
+      <option value="metadata">Báo cáo (siêu dữ liệu, không có nội dung prompt)</option>
+      <option value="training">Tập huấn luyện (có nội dung prompt)</option>
+    </select>
+    <div id="export-training-options" class="report-review-form" hidden>
+      <label for="export-format">Định dạng</label>
+      <select id="export-format">
+        <option value="csv">CSV cho Excel</option>
+        <option value="jsonl">JSONL cho huấn luyện</option>
+      </select>
+      <label for="export-recheck"><input id="export-recheck" type="checkbox">
+        Gắn cờ mẫu cần duyệt lại bằng bộ lọc hiện tại
+      </label>
+    </div>
+    <label for="export-start">Từ ngày báo cáo (giờ Việt Nam)</label>
+    <input id="export-start" type="date">
+    <label for="export-end">Đến hết ngày báo cáo (giờ Việt Nam)</label>
+    <input id="export-end" type="date">
+    <label for="export-stage">Giai đoạn</label>
+    <select id="export-stage">
+      <option value="">Tất cả</option><option value="input">Đầu vào</option>
+      <option value="output">Đầu ra</option><option value="file">Tệp đính kèm</option>
+    </select>
+    <label for="export-language">Ngôn ngữ</label>
+    <select id="export-language">
+      <option value="">Tất cả</option><option value="vi">Tiếng Việt</option>
+      <option value="en">Tiếng Anh</option><option value="unknown">Chưa xác định</option>
+    </select>
+    <p id="report-export-status" role="status"></p>
+    <div class="row">
+      <button id="report-export-close" type="button" class="secondary">Đóng</button>
+      <button id="report-export-submit" type="submit">Tải ZIP kèm manifest</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="report-detail" class="detail-dialog report-detail" aria-labelledby="report-detail-title">
   <div class="card-heading row"><h2 id="report-detail-title" tabindex="-1">Chi tiết báo cáo</h2><form method="dialog"><button class="icon-button secondary" aria-label="Đóng chi tiết báo cáo" data-icon="close"></button></form></div>
   <div id="report-detail-loading" class="skeleton" role="status" aria-label="Đang tải chi tiết báo cáo" hidden></div>

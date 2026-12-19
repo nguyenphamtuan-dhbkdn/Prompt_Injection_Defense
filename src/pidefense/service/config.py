@@ -71,6 +71,10 @@ class ServiceConfig:
     report_retention_days: int = 90
     report_rate_per_minute: int = 5
     report_show_rule: bool = False
+    report_export_limit: int = 5000
+    report_export_max_chars: int = 4096
+    report_export_rate_per_minute: int = 2
+    report_export_label: Literal[0, "benign"] = 0
     web_admin_token: str | None = field(default=None, repr=False)
     super_admin_username: str | None = None
     super_admin_password: str | None = field(default=None, repr=False)
@@ -199,6 +203,16 @@ class ServiceConfig:
             value = getattr(self, key)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{key} must be a positive integer")
+        for key, maximum in (
+            ("report_export_limit", 50_000), ("report_export_max_chars", 20_000),
+            ("report_export_rate_per_minute", 60),
+        ):
+            value = getattr(self, key)
+            if type(value) is not int or not 1 <= value <= maximum:
+                raise ValueError(f"{key} must be in 1..{maximum}")
+        if not (type(self.report_export_label) is int and self.report_export_label == 0
+                or self.report_export_label == "benign"):
+            raise ValueError("report_export_label must map to pipeline label 0 (benign)")
         if self.port > 65535:
             raise ValueError("port must be in 1..65535")
         if type(self.requests_per_minute) is not int or self.requests_per_minute < 0:

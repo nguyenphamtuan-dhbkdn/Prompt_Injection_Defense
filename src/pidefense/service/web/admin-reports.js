@@ -22,7 +22,7 @@ function facts(id, pairs) {
   ]));
 }
 
-export function adminReports({ api, notify, refresh, adminName }) {
+export function adminReports({ api, notify, refresh, exportReports, adminName }) {
   const list = byId("admin-reports");
   const toggle = byId("report-toggle");
   const dialog = byId("report-detail");
@@ -39,6 +39,60 @@ export function adminReports({ api, notify, refresh, adminName }) {
   let mutating = false;
   let listRequest = 0;
   let detailRequest = 0;
+  const exportDialog = byId("report-export");
+  const exportForm = byId("report-export-form");
+  const exportStatus = byId("report-export-status");
+  const exportButton = byId("report-export-submit");
+  const exportKind = byId("export-kind");
+  let exportJob = null;
+
+  const showExportOptions = () => {
+    byId("export-training-options").hidden = exportKind.value !== "training";
+  };
+  byId("report-export-open").addEventListener("click", () => {
+    exportForm.reset();
+    exportStatus.textContent = "";
+    showExportOptions();
+    exportDialog.showModal();
+  });
+  byId("report-export-close").addEventListener("click", () => exportDialog.close());
+  exportDialog.addEventListener("close", () => {
+    if (!exportDialog.open) exportJob?.abort();
+  });
+  exportKind.addEventListener("change", showExportOptions);
+  exportForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (exportJob) return;
+    const timestamp = (id) => {
+      const day = byId(id).value;
+      return day ? Date.parse(day + "T00:00:00+07:00") / 1000 : null;
+    };
+    const start = timestamp("export-start");
+    const last = timestamp("export-end");
+    if (start !== null && last !== null && start > last) {
+      exportStatus.textContent = "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.";
+      return;
+    }
+    const kind = exportKind.value;
+    const job = new AbortController();
+    exportJob = job;
+    exportButton.disabled = true;
+    exportStatus.textContent = "Đang tạo tệp xuất…";
+    try {
+      await exportReports({
+        kind, format: kind === "training" ? byId("export-format").value : "csv",
+        start, end: last === null ? null : last + 86400, stage: byId("export-stage").value,
+        language: byId("export-language").value,
+        recheck: kind === "training" && byId("export-recheck").checked,
+      }, job.signal);
+      if (exportDialog.open) exportStatus.textContent = "Đã tạo tệp ZIP. Kiểm tra mục tải xuống của trình duyệt.";
+    } catch (error) {
+      if (!job.signal.aborted) exportStatus.textContent = error.publicMessage || "Tải tệp thất bại.";
+    } finally {
+      exportJob = null;
+      exportButton.disabled = false;
+    }
+  });
 
   function badge(count) {
     const item = byId("report-badge");
@@ -319,6 +373,8 @@ export function adminReports({ api, notify, refresh, adminName }) {
     listRequest++;
     origin = null;
     if (dialog.open) dialog.close();
+    if (exportDialog.open) exportDialog.close();
+    exportJob?.abort();
     badge(0);
     page = 1;
     queue = [];

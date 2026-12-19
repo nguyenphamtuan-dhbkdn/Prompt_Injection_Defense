@@ -637,14 +637,39 @@ async function loadReports() {
     if (owner !== connection) return;
     if (result.status === 401) { unauthorized(); return; }
     if (!result.ok) throw new Error("report_request_failed");
-    const items = result.data.reports.map((report) => node("li", null,
-      `${reportDate.format(report.created * 1000)} · ${report.request_id} · ${reportOutcome(report.outcome)}`));
+    const items = result.data.reports.map((report) => {
+      const item = node("li", null,
+        `${reportDate.format(report.created * 1000)} · ${report.request_id} · ${reportOutcome(report.outcome)}`);
+      if (report.training_consent) {
+        item.append(button("Rút lại đồng ý dùng để huấn luyện", "secondary report-action",
+          (event) => void withdrawReportConsent(owner, report.request_id, event.currentTarget)));
+      }
+      return item;
+    });
     byId("report-list").replaceChildren(...items);
     reportStatus.textContent = items.length ? "" : "Bạn chưa có báo cáo gần đây.";
   } catch {
     if (owner === connection) reportStatus.textContent = "Không tải được báo cáo. Hãy thử lại.";
   } finally {
     refreshReports.disabled = false;
+  }
+}
+
+async function withdrawReportConsent(owner, id, control) {
+  if (owner !== connection || control.disabled) return;
+  control.disabled = true;
+  try {
+    const result = await request("/v1/web/reports/withdraw-consent", owner.credential, 5000,
+      { request_id: id });
+    if (owner !== connection) return;
+    if (!result.ok) throw new Error("withdraw_failed");
+    control.remove();
+    reportStatus.textContent = "Đã rút lại đồng ý cho các lần xuất sau.";
+  } catch {
+    if (owner === connection) {
+      reportStatus.textContent = "Chưa rút lại được đồng ý. Hãy thử lại.";
+      control.disabled = false;
+    }
   }
 }
 
@@ -752,6 +777,7 @@ byId("report-form").addEventListener("submit", async (event) => {
   try {
     const result = await request("/v1/web/reports", owner.credential, 5000, {
       request_id: item.requestId, reason: byId("report-reason").value, note: byId("report-note").value,
+      training_consent: byId("report-training-consent").checked,
     });
     if (connection !== owner) return;
     if (result.status === 401) { unauthorized(); return; }

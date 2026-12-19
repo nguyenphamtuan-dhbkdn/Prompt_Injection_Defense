@@ -85,6 +85,7 @@ async def _multipart(
 def mount_files(
     app: RuntimeApp, config: ServiceConfig, engine: ServiceEngine, store: WebStore | None,
     auth: WebAuth | None, reply: Reply, disconnect: type[Exception],
+    running_version: str | None,
 ) -> None:
     """Expose scoped upload/delete routes with independent quotas and concurrency limits."""
     options = config.uploads
@@ -112,6 +113,7 @@ def mount_files(
             match = scanned.match
             details = engine.block_details("pdf_policy", match.decision if match else None,
                                            "uploaded_file", extracted.chars)
+            details["version"] = running_version
             if (match is not None and match.decision.rule_id is None
                     and options.min_chunk_score is not None):
                 details["threshold"] = max(details["threshold"] or 0, options.min_chunk_score)

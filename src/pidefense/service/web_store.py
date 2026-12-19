@@ -15,6 +15,7 @@ from time import time
 from typing import Any, Literal
 
 from pidefense.service.config import ServiceConfig
+from pidefense.service.report_privacy import report_language
 
 Role = Literal["user", "reviewer", "admin"]
 REASONS = {"ordinary_question", "quoted_material", "other"}
@@ -24,11 +25,14 @@ NOTE_LIMIT = 500
 PROMPT_LIMIT = 20000
 PENDING_LIMIT = 512
 REPORT_SETTINGS = "false_positive_reports"
-DETAIL_FIELDS = ("detector", "score", "threshold", "mode", "source", "length", "rule")
+REPORT_EXPORT_KEY = "report_export_key"
+DETAIL_FIELDS = ("detector", "score", "threshold", "mode", "source", "length", "rule", "version")
 DETAIL_JSON = "json_object(" + ", ".join(f"'{key}', ?" for key in DETAIL_FIELDS) + ")"
 REPORT_COLUMNS = {
     "prompt": "TEXT", "note": "TEXT", "review_note": "TEXT", "content_expires": "INTEGER",
     "details": "TEXT",
+    "consented_at": "INTEGER", "consent_withdrawn_at": "INTEGER", "removed_reason": "TEXT",
+    "language": "TEXT NOT NULL DEFAULT 'unknown'",
 }
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS accounts (
@@ -112,6 +116,8 @@ class WebStore:
             db.execute("CREATE INDEX IF NOT EXISTS reports_created ON reports(created DESC)")
             db.execute("CREATE INDEX IF NOT EXISTS reports_expires ON reports(content_expires) "
                        "WHERE content_expires IS NOT NULL")
+            db.execute("INSERT OR IGNORE INTO settings VALUES(?,?)",
+                       (REPORT_EXPORT_KEY, token_hex(32)))
             self.prune(db, int(time()))
 
     @contextmanager
@@ -139,6 +145,7 @@ class WebStore:
     @staticmethod
     def _expire_content(db: sqlite3.Connection, now: int) -> None:
         db.execute("UPDATE reports SET prompt=NULL,note=NULL,review_note=NULL,content_expires=NULL "
+                   ",removed_reason=COALESCE(removed_reason,'content_expired') "
                    "WHERE content_expires<=?", (now,))
 
     def expire(self) -> None:
@@ -379,7 +386,9 @@ class WebStore:
             raise ValueError("note_limit")
         return note.strip().encode("utf-8", "replace").decode("utf-8")
 
-    def report(self, owner: str, event: str, reason: str, note: str) -> str:
+    def report(
+        self, owner: str, event: str, reason: str, note: str, consent: bool = False,
+    ) -> str:
         """Atomically promote server evidence after validating ownership and the switch."""
         if reason not in REASONS:
             raise ValueError("invalid_report_reason")
@@ -399,26 +408,39 @@ class WebStore:
             if pending is None:
                 return "report_expired"
             db.execute(
-                "INSERT INTO reports(event_id,reason,created,prompt,note,content_expires,details) "
-                f"VALUES(?,?,?,?,?,?,{DETAIL_JSON})",
+                "INSERT INTO reports(event_id,reason,created,prompt,note,content_expires,"
+                f"consented_at,language,details) VALUES(?,?,?,?,?,?,?,?,{DETAIL_JSON})",
                 (event, reason, now, pending.evidence.text, note, now + self.retention_days * DAY,
+                 now if consent else None, report_language(pending.evidence.text),
                  *(pending.evidence.details.get(key) for key in DETAIL_FIELDS)),
             )
         with self._pending_lock:
             self._pending.pop(event, None)
         return "received"
 
+    def withdraw_report_consent(self, owner: str, event: str) -> bool:
+        """Revoke consent for the authenticated owner, including on a repeated request."""
+        with self.connect() as db:
+            changed = db.execute(
+                "UPDATE reports SET consent_withdrawn_at=CASE WHEN consented_at IS NOT NULL "
+                "THEN COALESCE(consent_withdrawn_at,?) END WHERE event_id=? "
+                "AND EXISTS(SELECT 1 FROM events WHERE id=event_id AND owner=?)",
+                (int(time()), event, owner),
+            ).rowcount
+        return bool(changed)
+
     def reports(self, owner: str) -> list[dict[str, Any]]:
         """Return the caller's recent submitted reports without sensitive content."""
         with self.connect() as db:
             rows = db.execute(
                 "SELECT reports.event_id AS request_id, reason, reports.created, outcome, "
-                "reviewed, stage FROM reports JOIN events ON reports.event_id=events.id "
+                "reviewed, stage, (consented_at IS NOT NULL AND consent_withdrawn_at IS NULL) "
+                "AS training_consent FROM reports JOIN events ON reports.event_id=events.id "
                 "WHERE events.owner=? ORDER BY reports.created DESC,reports.event_id DESC "
                 "LIMIT 100",
                 (owner,),
             ).fetchall()
-        return [dict(row) for row in rows]
+        return [dict(row) | {"training_consent": bool(row["training_consent"])} for row in rows]
 
     def report_queue(self, query: str, state: str, stage: str, page: int) -> dict[str, Any]:
         """Return a filtered page and global pending count without reading content columns."""
@@ -470,7 +492,8 @@ class WebStore:
         """Remove sensitive text while preserving the queue entry and its review outcome."""
         with self.connect() as db:
             changed = db.execute(
-                "UPDATE reports SET prompt=NULL,note=NULL,review_note=NULL WHERE event_id=?",
+                "UPDATE reports SET prompt=NULL,note=NULL,review_note=NULL,"
+                "removed_reason=COALESCE(removed_reason,'content_deleted') WHERE event_id=?",
                 (event,),
             ).rowcount
             if changed:

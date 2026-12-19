@@ -219,6 +219,9 @@ dialog::backdrop { background: var(--overlay); }
 .report-review-form { display: grid; gap: .4rem; }
 .report-review-form textarea { font: inherit; color: var(--ink); padding: .55rem; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .report-review-form button { justify-self: start; }
+#report-export { width: min(31rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); }
+#report-export-status:empty { display: none; }
+#report-export input[type="checkbox"] { min-height: 0; }
 .confirm-dialog { padding: 1.2rem; border-radius: var(--radius); max-width: min(30rem, calc(100% - 2rem)); }
 .confirm-dialog p { margin-block: .65rem 1rem; overflow-wrap: anywhere; }
 .confirm-dialog .row { justify-content: end; }

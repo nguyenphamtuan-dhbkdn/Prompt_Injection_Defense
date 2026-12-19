@@ -7,12 +7,13 @@ from typing import Literal
 
 IPMode = Literal["mask", "hash", "full"]
 
+EMAIL_PATTERN = r"[\w.+-]+@[\w.-]+\.[a-z]{2,}"
+PHONE_PATTERN = r"(?<!\w)\+?\d(?:[ ().-]*\d){7,14}(?!\w)"
+TOKEN_PATTERN = r"\bbearer\s+\S+|\b(?:sk|pk|ghp|github_pat|xox[baprs])[-_][\w-]{8,}"
 _SENSITIVE = re.compile(
     r"(?i)\b(?:authorization|set-cookie|cookie|password|passwd|secret|token|"
     r"api[-_ ]?key|user_message|context_document|file_content|response)\s*[:=].*"
-    r"|\bbearer\s+\S+|\b(?:sk|pk|ghp|github_pat|xox[baprs])[-_][\w-]{8,}"
-    r"|[\w.+-]+@[\w.-]+\.[a-z]{2,}"
-    r"|(?<!\w)\+?\d(?:[ ().-]*\d){7,14}(?!\w)"
+    rf"|{TOKEN_PATTERN}|{EMAIL_PATTERN}|{PHONE_PATTERN}"
 )
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
 

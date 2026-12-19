@@ -158,6 +158,11 @@
         </select>
         <label for="report-note">Ghi chú (không bắt buộc, tối đa 500 ký tự)</label>
         <textarea id="report-note" maxlength="500" rows="3"></textarea>
+        <label for="report-training-consent">
+          <input id="report-training-consent" type="checkbox" aria-describedby="report-training-note">
+          Cho phép dùng nội dung này (đã ẩn danh) để cải thiện mô hình phát hiện
+        </label>
+        <p id="report-training-note" class="section-note">Tùy chọn. Quản trị viên có thể xuất bản đã che dữ liệu nhạy cảm để nghiên cứu, nếu xác nhận đây là trường hợp chặn nhầm. Bạn có thể rút lại trong mục báo cáo của mình.</p>
         <p id="report-error" role="status"></p>
         <div class="dialog-actions">
           <button id="report-cancel" type="button" class="secondary">Hủy</button>

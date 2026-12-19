@@ -6,11 +6,14 @@ import re
 import sqlite3
 from collections.abc import AsyncIterator, Callable, Mapping
 from functools import partial
+from importlib import import_module
+from tempfile import TemporaryFile
 from typing import Any, Protocol
 
 from pidefense.service.config import ServiceConfig
 from pidefense.service.core import ServiceEngine
 from pidefense.service.guard_versions import GuardVersion
+from pidefense.service.report_export import ExportRequest, write_report_export
 from pidefense.service.telemetry import identify, note_error
 from pidefense.service.web_auth import COOKIE, SESSION_AGE, AuthLimited, WebAuth, browser_write
 from pidefense.service.web_store import Principal, UsernameTaken, WebStore
@@ -217,10 +220,11 @@ def mount_web_tools(
             value.pop("prompt", None)
             value.pop("user_message", None)
             value.setdefault("note", "")
-            fields(value, request_id=str, reason=str, note=str)
+            value.setdefault("training_consent", False)
+            fields(value, request_id=str, reason=str, note=str, training_consent=bool)
             result = await asyncio.to_thread(
                 database.report, owner.id, valid_report_id(value["request_id"]),
-                value["reason"], value["note"],
+                value["reason"], value["note"], value["training_consent"],
             )
             status = {"reporting_disabled": 403, "not_found": 404, "already_reported": 409,
                       "report_expired": 410}
@@ -253,11 +257,110 @@ def mount_web_tools(
             note_error("operations_unavailable", exc)
             return failure("operations_unavailable", 503)
 
+    async def withdraw_consent(request: Incoming) -> RuntimeApp:
+        owner = await principal(request)
+        if owner is None:
+            return failure("unauthorized", 401)
+        if not browser_write(request.headers):
+            return failure("invalid_origin", 403)
+        try:
+            value = await action_body(request, disconnect)
+            fields(value, request_id=str)
+            found = await asyncio.to_thread(
+                database.withdraw_report_consent, owner.id, valid_report_id(value["request_id"]),
+            )
+            return reply({"status": "withdrawn"}, 200) if found else failure("not_found", 404)
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
+            return failure("operations_unavailable", 503)
+
     app.add_route("/v1/web/reports", partial(reports, create=False), methods=["GET"])
     app.add_route("/v1/web/reports", partial(reports, create=True), methods=["POST"])
     app.add_route("/v1/web/report-settings", report_access, methods=["GET"])
     if not config.managed_web:
         return
+    app.add_route("/v1/web/reports/withdraw-consent", withdraw_consent, methods=["POST"])
+    export_slot = asyncio.Semaphore(1)
+    streaming = import_module("starlette.responses").StreamingResponse
+    run_worker = import_module("starlette.concurrency").run_in_threadpool
+
+    def recheck(text: str) -> str:
+        try:
+            if not engine.fits_context_chunk(text):
+                return "not_checked_length"
+            decision = engine.guard.check(text)
+            if decision.rule_id:
+                return "rule_match"
+            return "high_score" if decision.score >= 0.95 else "clear"
+        except Exception:
+            return "check_failed"
+
+    async def export_reports(request: Incoming) -> RuntimeApp:
+        try:
+            operator = await principal(request)
+            if operator is None:
+                return failure("unauthorized", 401)
+            if operator.role != "admin":
+                return failure("forbidden", 403)
+            if not browser_write(request.headers):
+                return failure("invalid_origin", 403)
+            value = await action_body(request, disconnect)
+            start, end = value.pop("start", None), value.pop("end", None)
+            if any(t is not None and type(t) is not int for t in (start, end)):
+                raise BadAction("invalid_export_filters")
+            fields(value, kind=str, format=str, stage=str, language=str, recheck=bool)
+            options = ExportRequest(start=start, end=end, **value)
+            if engine.admit_report_export(operator.id) == 429:
+                return failure("report_export_rate_limit", 429)
+        except BadAction as exc:
+            return failure(str(exc), exc.status)
+        except ValueError:
+            return failure("invalid_export_filters", 400)
+        except sqlite3.Error as exc:
+            note_error("operations_unavailable", exc)
+            return failure("operations_unavailable", 503)
+        actor = operator.id
+
+        async def send_export(scope: RuntimeApp, receive: RuntimeApp, send: RuntimeApp) -> None:
+            if export_slot.locked():
+                await failure("report_export_busy", 503)(scope, receive, send)
+                return
+            async with export_slot:
+                try:
+                    handle = TemporaryFile(mode="w+b")
+                except OSError as exc:
+                    note_error("report_export_unavailable", exc)
+                    await failure("report_export_unavailable", 503)(scope, receive, send)
+                    return
+                with handle:
+                    try:
+                        size = await run_worker(
+                            write_report_export, handle, database, config, actor, options, recheck,
+                        )
+                    except (OSError, sqlite3.Error, TimeoutError, ValueError) as exc:
+                        note_error("report_export_unavailable", exc)
+                        await failure("report_export_unavailable", 503)(scope, receive, send)
+                        return
+                    response = streaming(
+                        iter(lambda: handle.read(65_536), b""), media_type="application/zip",
+                        headers={
+                            "Content-Length": str(size), "Cache-Control": "no-store",
+                            "Content-Disposition": 'attachment; filename="bao-cao-chan-nham.zip"',
+                            "X-Content-Type-Options": "nosniff",
+                        },
+                    )
+                    try:
+                        async with asyncio.timeout(120):
+                            await response(scope, receive, send)
+                    except TimeoutError:
+                        # Let the server close an incomplete HTTP download.
+                        raise TimeoutError("report_download_timeout") from None
+
+        return send_export
+
+    app.add_route("/v1/admin/reports/export", export_reports, methods=["POST"])
 
     async def admin(request: Incoming, *, action: str) -> RuntimeApp:
         try:

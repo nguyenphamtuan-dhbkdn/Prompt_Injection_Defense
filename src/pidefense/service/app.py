@@ -388,7 +388,7 @@ def create_app(
                 result["reportable"] = await asyncio.to_thread(
                     store.record, request_id, owner, "blocked", status, result.get("blocked_stage"),
                     (perf_counter() - started) * 1000,
-                    BlockEvidence(text, block[0]) if block else None,
+                    BlockEvidence(text, block[0] | {"version": running_version}) if block else None,
                 )
             except sqlite3.Error as exc:
                 note_error("operations_unavailable", exc)
@@ -454,7 +454,7 @@ def create_app(
         app.add_route("/auth.js", partial(asset, "auth.js", "text/javascript"), methods=["GET"])
         app.add_route("/v1/web/healthz", partial(health, source="web"), methods=["GET"])
         app.add_route("/v1/web/chat", partial(chat, source="web"), methods=["POST"])
-        mount_files(app, config, engine, store, auth, reply, client_disconnect)
+        mount_files(app, config, engine, store, auth, reply, client_disconnect, running_version)
         if config.managed_web:
             app.add_route("/admin", partial(asset, "admin.html", "text/html"), methods=["GET"])
             for filename, media in (

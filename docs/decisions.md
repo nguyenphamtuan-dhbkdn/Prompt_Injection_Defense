@@ -927,3 +927,20 @@
 - Duyệt một lần như luồng hiện tại. Tìm và lọc dựa trên mã yêu cầu, trạng
   thái và giai đoạn. Ban đầu sắp xếp theo thời điểm gửi mới nhất. Hướng căn
   của chat được chọn bằng `data-layout` trên khu chat.
+
+## Xuất dữ liệu báo cáo chặn nhầm
+
+- Dùng migration cộng thêm cột trên bảng báo cáo hiện có. Dấu thời gian đồng
+  ý trống thể hiện báo cáo chưa đồng ý. Mã ngôn ngữ lịch sử dùng `unknown`.
+- Thống nhất xuất ZIP chứa tệp dữ liệu và manifest để tải bằng một yêu cầu.
+  Dùng tệp tạm tự xóa và ghi audit trước khi trả byte đầu tiên. Mỗi thao tác
+  đứng trên một ảnh chụp báo cáo theo bộ lọc và mỗi dòng bị loại có một lý do
+  theo thứ tự mô tả trong README.
+- Dùng mã HMAC theo khóa cục bộ trong SQLite với miền riêng cho báo cáo và
+  tài khoản. Giữ khóa xuyên suốt các phiên xuất của cùng cơ sở dữ liệu để
+  giữ ổn định phép chia nhóm. Che văn bản theo mẫu cục bộ và gắn cờ tùy chọn
+  bằng guard hiện tại trên chính văn bản sẽ xuất.
+- Script yêu cầu panel test đóng băng của đợt huấn luyện. Repo có nhiều
+  protocol với membership khác nhau. File văn bản gốc hỗ trợ đối chiếu thêm
+  với phiên bản đã che và cắt. Giữ tập báo cáo riêng và chạy cổng đánh giá
+  trước khi phát hành checkpoint mới.

@@ -635,8 +635,7 @@ người dùng chủ động báo cáo mới ghi lâu dài vào bảng báo cáo
 Quản trị viên có thể tìm, lọc, mở chi tiết, sao chép, duyệt hoặc xóa nội dung
 báo cáo. Mỗi lần mở chi tiết được ghi audit theo tài khoản và mã yêu cầu.
 Nội dung prompt được hiển thị dạng văn bản thuần trong ngăn chi tiết, tách
-khỏi LLM, nhật ký truy cập, nhật ký lỗi, audit và telemetry. Trang báo cáo
-không có chức năng xuất CSV. Tên người báo cáo, mã yêu cầu, quyết định chặn,
+khỏi LLM, nhật ký truy cập, nhật ký lỗi, audit và telemetry. Tên người báo cáo, mã yêu cầu, quyết định chặn,
 lý do và kết quả duyệt là siêu dữ liệu còn lại sau khi xóa văn bản. Nội dung
 và ghi chú hết hạn theo thời gian gửi, mặc định sau 90 ngày. Sao lưu SQLite
 cần áp dụng chính sách lưu giữ riêng.
@@ -646,6 +645,79 @@ Các khóa cấu hình YAML `report_pending_seconds` (86400),
 `report_show_rule` (`false`) có hiệu lực khi khởi động. Khi cho phép hiển thị
 luật, chi tiết hiển thị mã luật đã ghi nhận. Chạy dịch vụ một tiến trình để
 giữ nhất quán với kho chờ trong RAM.
+
+#### Xuất báo cáo và chuẩn bị dữ liệu huấn luyện
+
+Khi gửi báo cáo, người dùng có thể chủ động chọn **Cho phép dùng nội dung này
+(đã ẩn danh) để cải thiện mô hình phát hiện**. Mục đích là nghiên cứu và cải
+thiện khả năng nhận biết câu lành của bộ lọc. Hộp kiểm mặc định bỏ chọn và
+máy chủ lưu thời điểm đồng ý trên từng báo cáo. Báo cáo cũ mặc định chưa
+đồng ý. Báo cáo vẫn được xử lý bình thường khi người dùng bỏ chọn. Sau khi
+đăng nhập, chủ báo cáo có thể rút lại đồng ý trong **Báo cáo của tôi**. Lịch
+sử trên giao diện hiển thị tối đa 100 báo cáo gần nhất như trước.
+
+Trong **Báo cáo chặn nhầm → Xuất CSV**, quản trị viên có thể lọc theo ngày
+gửi báo cáo (giờ Việt Nam), giai đoạn và ngôn ngữ. Chế độ mặc định xuất
+**siêu dữ liệu** gồm mã băm báo cáo, ngày gửi, giai đoạn, ngôn ngữ, lý do,
+trạng thái, kết quả và thời điểm duyệt. Chế độ **tập huấn luyện** chỉ xuất
+báo cáo đang có đồng ý, đã duyệt kết quả **Chặn nhầm** và vẫn còn nội dung
+nằm trong TTL. Xóa nội dung hoặc rút lại đồng ý sẽ loại mẫu khỏi các lượt
+xuất huấn luyện sau đó. Lượt xuất đang chạy dùng ảnh chụp dữ liệu lúc bắt đầu.
+Quyền xem và xuất nằm ở vai trò quản trị viên. Máy chủ áp dụng chống CSRF,
+giới hạn tần suất và ghi audit loại xuất, bộ lọc, số dòng và SHA-256 cùng
+tài khoản, thời điểm xuất.
+
+| Cột tập huấn luyện | Ý nghĩa |
+| --- | --- |
+| `text` | Nội dung được che mẫu nhận dạng, giới hạn độ dài và khử trùng theo NFKC, chữ hoa/thường, khoảng trắng. |
+| `label`, `source` | Nhãn lành `0` của pipeline, nguồn `user_report_fp`. |
+| `language`, `stage` | Ước lượng cục bộ `vi`, `en` hoặc `unknown`, cùng giai đoạn `input`, `output` hoặc `file`. Báo cáo cũ dùng `unknown`. |
+| `report_id`, `group_id` | HMAC ổn định theo cơ sở dữ liệu cho báo cáo và tài khoản, dùng để giữ cùng tài khoản trong một tập. Đây là mã giả danh có thể liên kết giữa các lượt xuất. |
+| `reviewed_at` | Thời điểm duyệt theo ISO 8601 UTC. |
+| `guard_version`, `detector`, `score` | Phiên bản cấu hình quản trị đang chạy, thành phần chặn và điểm quyết định lúc báo cáo. Giá trị có thể là `unknown` hoặc trống khi thiếu thông tin. |
+| `review_flag` | Tùy chọn kiểm tra lại trên văn bản đã che bằng guard đang chạy. `high_score` (điểm ≥ 0,95) và `rule_match` cần quản trị viên xem lại. `check_failed` và `not_checked_length` cần kiểm tra thủ công. `clear` là không có cờ trong lượt kiểm tra và `not_requested` là chưa chạy kiểm tra. |
+
+CSV có BOM UTF-8 cho Excel. Dấu nháy đơn bổ sung vô hiệu hóa các tiền tố
+công thức và được script nhập gỡ đúng theo quy ước xuất. Chọn JSONL cho
+pipeline để giữ nguyên văn bản sau khi che. Cả hai định dạng tải về dưới
+dạng ZIP kèm `manifest.json`. Manifest đếm tất cả báo cáo khớp bộ lọc và
+mỗi dòng bị loại theo lý do đầu tiên trong thứ tự chưa đồng ý, đã rút lại,
+chưa duyệt, kết quả khác, nội dung đã hết hạn hoặc bị xóa, nội dung rỗng,
+trùng lặp, vượt giới hạn dòng. Số mẫu được che tính trên các dòng đã xuất.
+Máy chủ xây ZIP theo luồng trong tệp tạm để ghi audit trước khi gửi và xóa
+tệp tạm khi lượt tải kết thúc. Tệp đã tải nằm ngoài TTL 90 ngày mặc định
+của báo cáo. Quản trị viên tự quản lý quyền truy cập, thời hạn lưu và việc
+xóa các bản đã tải theo đồng ý hiện tại của người dùng.
+
+`report_export_limit` mặc định là 5.000 dòng, ưu tiên báo cáo mới nhất.
+`report_export_max_chars` mặc định là 4.096 ký tự sau khi che.
+`report_export_rate_per_minute` mặc định là 2. `report_export_label` nhận
+`0` hoặc bí danh `benign`, cả hai xuất thành `0`.
+
+Ví dụ nhập một bản ZIP tập huấn luyện vào thư mục mới trên PowerShell.
+
+```powershell
+uv run python scripts/import_user_reports.py .\bao-cao-chan-nham.zip --existing-test results/tables/m11_source_held_out_split_members_cpufull.json --existing-test data/evaluation/dialogue_holdout.csv --output data/user_reports/lan-01
+```
+
+Chỉ định đầy đủ panel test đóng băng của checkpoint sẽ huấn luyện bằng
+`--existing-test` lặp lại. Script nhận CSV/JSONL có trường `text`, CSV
+hội thoại của repo, hoặc tệp split-membership JSON từ pipeline. Với panel có
+văn bản gốc, script kiểm tra cả bản đã che và cắt theo cùng quy tắc. Tệp chỉ
+có băm phát hiện trùng với văn bản xuất đã chuẩn hóa. SHA-256 trong manifest
+kiểm tra tính toàn vẹn của tệp và cần lấy ZIP từ phiên xuất quản trị tin cậy.
+Các tệp đã giải nén cũng dùng được với `--manifest`. Script xác minh schema,
+số dòng và SHA-256 rồi ghi `train.csv`, `val.csv`, `test.csv` riêng theo tỷ lệ
+kỳ vọng 70/15/15 qua băm nhóm tài khoản. Các mẫu cùng tài khoản vào cùng một
+tập. Ba tệp nhập dành cho pipeline. Dùng CSV từ trang quản trị khi cần mở
+bằng Excel.
+
+Chỉ trộn phần train đã duyệt vào dữ liệu gốc có cả hai nhãn. Giữ val/test báo
+cáo làm tập đánh giá khó để đo chặn nhầm riêng và chạy lại `test_gate` trước
+khi đổi phiên bản bộ lọc. Duyệt lại mẫu có cờ để giảm nguy cơ nhiễu dữ liệu.
+Che theo mẫu và khử trùng chính xác vẫn có thể bỏ sót thông tin nhận dạng
+tự do, bản diễn đạt lại hoặc người dùng có nhiều tài khoản. Dùng bản xuất
+mới nhất trước khi chuẩn bị dữ liệu để áp dụng các thay đổi đồng ý và TTL.
 
 Ảnh kiểm tra giao diện. [Chat trên desktop](docs/ui/report-chat-desktop.png) ·
 [Khối mã và bảng trên desktop](docs/ui/report-chat-desktop-code.png) ·

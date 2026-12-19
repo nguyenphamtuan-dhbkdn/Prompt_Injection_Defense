@@ -244,6 +244,31 @@ E04 dùng để đối chiếu lớp lọc đầu ra trên các kịch bản ki�
 
 Nguồn đọc thêm. [Báo cáo tổng hợp Markdown](docs/bao_cao_cpufull.md) · [Báo cáo bàn giao Word](docs/Bao_Cao_Ket_Qua_Prompt_Injection_Defense.docx) · [Log kiểm thử M15 đã lưu](results/logs/M15_pytest.json)
 
+### 6.6. Dữ liệu phản hồi từ báo cáo chặn nhầm
+
+Người dùng có thể chọn riêng cho từng báo cáo việc cho phép dùng nội dung đã
+che để cải thiện mô hình phát hiện. Hộp kiểm mặc định bỏ chọn. Báo cáo cũ mặc
+định chưa đồng ý. Chủ báo cáo đã đăng nhập có thể rút lại về sau. Quản trị viên
+duyệt, xem và xuất báo cáo. Tệp tập huấn luyện chỉ chứa mẫu còn nội dung trong
+TTL, còn đồng ý và đã duyệt **Chặn nhầm**. Bản siêu dữ liệu dành cho thống kê.
+
+Bản tập huấn luyện lưu câu đã che ở `text`, nhãn lành `0`, nguồn
+`user_report_fp`, ngôn ngữ ước lượng và giai đoạn chặn. Mã giả danh báo cáo
+và tài khoản dùng để truy vết và chia tập. Dấu thời gian duyệt, phiên bản,
+thành phần và điểm chặn phục vụ đối soát. `review_flag` ghi kết quả kiểm tra
+lại tùy chọn để quản trị viên xem lại mẫu đáng ngờ trước khi huấn luyện.
+Manifest lưu bộ lọc, số dòng, lý do loại, số mẫu che và SHA-256. CSV có BOM
+và xử lý công thức cho Excel. JSONL dành cho pipeline.
+
+`scripts/import_user_reports.py` kiểm tra manifest và SHA-256, đối chiếu
+mẫu trùng với các panel test đóng băng do người chạy chỉ định, rồi chia nhóm
+tài khoản ổn định vào một thư mục riêng. Giữ val/test báo cáo làm tập đo chặn
+nhầm. Chỉ ghép train với dữ liệu cả hai nhãn sau khi xem lại mẫu gắn cờ và
+chạy lại `test_gate` trước khi thay bộ lọc. Duyệt thủ công và che theo mẫu
+giảm rủi ro nhiễu và lộ dữ liệu, đồng thời vẫn cần đánh giá từng phiên xuất.
+Nội dung báo cáo có TTL mặc định 90 ngày. Bản đã tải có vòng đời riêng do
+quản trị viên chịu trách nhiệm. [Điều kiện, cột dữ liệu và lệnh import](README.md#xuất-báo-cáo-và-chuẩn-bị-dữ-liệu-huấn-luyện)
+
 ## 7. Công nghệ sử dụng
 
 | Nhóm | Công nghệ trong repo |
