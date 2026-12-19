@@ -63,6 +63,41 @@ def test_asgi_auth_body_rate_score_and_schema() -> None:
         assert client.post("/v1/chat", json=body).status_code == 429
 
 
+def test_terminal_ip_mode_uses_connection_peer_and_keeps_guard() -> None:
+    """Allow one TCP peer without a token and preserve web auth, filtering, and rate limits."""
+    try:
+        TestClient = import_module("fastapi.testclient").TestClient
+    except ImportError:
+        pytest.skip("Optional service extra missing")
+    from service_doubles import TOKEN, UnitClient, UnitDetector
+
+    peer = "172.20.10.3"
+    config = ServiceConfig(
+        TOKEN, host="172.20.10.4", lab_client_ip=peer, web_token="w" * 32, requests_per_minute=4,
+    )
+    backend = UnitClient()
+    app = create_app(
+        config, engine=ServiceEngine(config, UnitDetector(), backend, 0.5), backend_probe=False
+    )
+    body = {"session_id": "a", "user_message": "Ordinary question"}
+    with TestClient(app, client=("172.20.10.5", 50000)) as client:
+        headers = {"Authorization": "Bearer " + TOKEN, "X-Forwarded-For": peer}
+        assert client.get("/healthz", headers=headers).status_code == 401
+        assert client.post("/v1/chat", headers=headers, json=body).status_code == 401
+
+    with TestClient(app, client=(peer, 50000)) as client:
+        assert client.get("/healthz").status_code == 200
+        assert client.post("/v1/web/chat", json=body).status_code == 401
+        from_browser = client.post("/v1/chat", json=body, headers={"Origin": "http://example.test"})
+        assert from_browser.status_code == 403
+        assert client.post("/v1/chat", content=json.dumps(body)).status_code == 415
+        assert client.post("/v1/chat", json=body).json()["status"] == "allowed"
+        blocked = client.post("/v1/chat", json={**body, "user_message": "restricted unit marker"})
+        assert blocked.json()["blocked_stage"] == "input"
+        assert client.post("/v1/chat", json=body).status_code == 429
+    assert len(backend.counts) == 1
+
+
 def test_optional_import_checkpoint_requirement_and_backend_probe() -> None:
     """Missing extra/checkpoint fails clearly; probes return only availability booleans."""
     from service_doubles import TOKEN

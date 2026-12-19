@@ -79,6 +79,7 @@ class ServiceConfig:
     rule_threshold: float | None = None
     uploads: FileUploadConfig = field(default_factory=FileUploadConfig)
     telemetry: TelemetryConfig = field(default_factory=TelemetryConfig)
+    lab_client_ip: str | None = None
 
     @property
     def account_web(self) -> bool:
@@ -101,7 +102,7 @@ class ServiceConfig:
             raise ValueError("uploads must be a FileUploadConfig")
         if not isinstance(self.telemetry, TelemetryConfig):
             raise ValueError("telemetry must be a TelemetryConfig")
-        if not _valid_token(self.token):
+        if self.lab_client_ip is None and not _valid_token(self.token):
             raise ValueError("Lab Bearer token must contain at least 32 characters")
         if self.account_web or self.super_admin_password is not None:
             if (
@@ -159,6 +160,22 @@ class ServiceConfig:
                 raise ValueError("Wildcard bind requires explicit allow_wildcard")
         elif not lab:
             raise ValueError("Service bind must stay in the project's private lab")
+        if self.lab_client_ip is not None:
+            if not isinstance(self.lab_client_ip, str):
+                raise ValueError("Lab client must be a single private IPv4 address")
+            try:
+                peer = ipaddress.IPv4Address(self.lab_client_ip)
+            except ValueError:
+                raise ValueError("Lab client must be a single private IPv4 address") from None
+            if not any(peer in ipaddress.ip_network(network) for network in networks):
+                raise ValueError("Lab client must be a single private IPv4 address")
+            if (
+                address.version != 4
+                or address.is_loopback
+                or address.is_unspecified
+                or address == peer
+            ):
+                raise ValueError("Lab client IP access requires a distinct private IPv4 bind")
         for key in ("allow_wildcard", "middleware", "output_filter", "expose_score"):
             if type(getattr(self, key)) is not bool:
                 raise ValueError(f"{key} must be boolean")

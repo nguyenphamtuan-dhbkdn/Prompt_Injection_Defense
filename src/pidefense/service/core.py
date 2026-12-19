@@ -146,8 +146,12 @@ class ServiceEngine:
         self.generator = SimRNG(config.seed).generator
         self.files = FileStore(config.uploads, clock)
 
-    def authorize(self, header: str, source: ClientSource = "pentest") -> bool:
-        """Require Bearer and compare UTF-8 token bytes in constant time."""
+    def authorize(
+        self, header: str, source: ClientSource = "pentest", *, client_ip: str | None = None,
+    ) -> bool:
+        """Match the configured lab peer or compare Bearer token bytes in constant time."""
+        if source == "pentest" and self.config.lab_client_ip is not None:
+            return client_ip == self.config.lab_client_ip
         parts = header.split()
         token = self.config.web_token if source == "web" else self.config.token
         if token is None or len(parts) != 2 or parts[0].casefold() != "bearer":
@@ -157,9 +161,11 @@ class ServiceEngine:
         except UnicodeError:
             return False
 
-    def admit(self, header: str, source: ClientSource = "pentest") -> int:
-        """Sliding one-minute bucket per configured token; unauthorized calls consume no quota."""
-        if not self.authorize(header, source):
+    def admit(
+        self, header: str, source: ClientSource = "pentest", *, client_ip: str | None = None,
+    ) -> int:
+        """Charge authorized calls to the source's existing one-minute rate bucket."""
+        if not self.authorize(header, source, client_ip=client_ip):
             return 401
         return self._admit(source, self.config.requests_per_minute)
 

@@ -69,6 +69,29 @@ Tùy chọn lộ score trong cấu hình nghiên cứu cũ chỉ có hiệu lự
 độc lập. Token Web Chat truyền qua `PIDEFENSE_WEB_TOKEN`, token lab qua
 `PIDEFENSE_LAB_TOKEN`. Dùng `-NoWeb` để chạy riêng API lab.
 
+### Demo terminal từ một IP LAN
+
+Trên máy chủ `172.20.10.4`, thêm `-LabClientIP 172.20.10.3` vào lệnh khởi động.
+Nếu Web Chat đang chạy ở chế độ tài khoản, giữ các biến tài khoản hiện có khi
+chạy lệnh sau.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_victim.ps1 -ManageWeb `
+    -VictimIP 172.20.10.4 -LabClientIP 172.20.10.3 -Restart
+```
+
+Từ Máy 2, gửi JSON đến `/v1/chat` bằng PowerShell.
+
+```powershell
+$body = @{ session_id = [guid]::NewGuid().ToString('N'); user_message = 'What is the capital of France?' }
+Invoke-RestMethod 'http://172.20.10.4:8000/v1/chat' -Method Post `
+    -ContentType 'application/json; charset=utf-8' -Body ($body | ConvertTo-Json -Compress)
+```
+
+Trong chế độ này, `/healthz` và `/v1/chat` chỉ chấp nhận địa chỉ nguồn của kết nối
+TCP từ Máy 2. Web Chat vẫn dùng cơ chế đăng nhập đã cấu hình. Dùng kết nối trực
+tiếp trong LAN của buổi demo.
+
 ### Thử bộ lọc hai tầng
 
 Dùng policy hiệu chỉnh từ thí nghiệm với đúng hai checkpoint đã đo. Chạy từ gốc repo.

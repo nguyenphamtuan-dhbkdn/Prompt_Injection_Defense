@@ -10,7 +10,8 @@ param(
     [switch]$RememberWebToken,
     [switch]$ManageWeb,
     [switch]$Cascade,
-    [switch]$Hardening
+    [switch]$Hardening,
+    [string]$LabClientIP
 )
 . "$PSScriptRoot/two_machine/common.ps1"
 $backendProcess = $null
@@ -131,6 +132,15 @@ try {
         throw '-Cascade requires middleware on and a calibrated results/tables/cascade_policy.json.'
     }
     if ($VictimIP -notin @('127.0.0.1', '0.0.0.0')) { Assert-LabIPv4 $VictimIP }
+    if ($LabClientIP) {
+        Assert-LabIPv4 $LabClientIP
+        if ([Net.IPAddress]::Parse($LabClientIP).ToString() -ne $LabClientIP) {
+            throw 'Use a dotted-decimal LabClientIP.'
+        }
+        if ($VictimIP -in @('127.0.0.1', '0.0.0.0', $LabClientIP)) {
+            throw '-LabClientIP requires a distinct private VictimIP.'
+        }
+    }
     if ($Verify -and ($VictimIP -notin @('127.0.0.1', '0.0.0.0') -or $Middleware -ne 'on')) {
         throw '-Verify requires loopback access and middleware on.'
     }
@@ -172,7 +182,9 @@ try {
         } catch { Start-Sleep -Seconds 1 }
     }
     if (!$ready) { throw 'Local qwen2.5:0.5b is missing or Ollama is unavailable.' }
-    if (!$env:PIDEFENSE_LAB_TOKEN) {
+    if ($LabClientIP) {
+        Remove-Item Env:PIDEFENSE_LAB_TOKEN -ErrorAction SilentlyContinue
+    } elseif (!$env:PIDEFENSE_LAB_TOKEN) {
         if ($accountWeb) {
             $bytes = New-Object byte[] 32
             $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -225,6 +237,7 @@ try {
     $pythonPath = Join-Path $PWD '.venv/Scripts/python.exe'
     $serverArgs = @('-u', '-m', 'pidefense.service', '--config', $config, '--host', $VictimIP, '--port', $Port, '--middleware', $Middleware)
     if ($ManageWeb) { $serverArgs += '--managed-web' }
+    if ($LabClientIP) { $serverArgs += @('--lab-client-ip', $LabClientIP) }
     $localModel = 'results/victim/model.env'
     $modelArgs = @()
     if ($useHardening) {

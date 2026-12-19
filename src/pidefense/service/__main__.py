@@ -29,6 +29,7 @@ def main() -> None:
     parser.add_argument("--model-name")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--managed-web", action="store_true")
+    parser.add_argument("--lab-client-ip", help="Private IPv4 allowed to use the terminal API")
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
     parser.add_argument("--middleware", choices=("on", "off"))
@@ -53,7 +54,7 @@ def main() -> None:
         options["model_name"] = args.model_name
         if args.checkpoint is None:
             options["checkpoint"] = None
-    for name in ("checkpoint", "cascade_policy", "host", "port"):
+    for name in ("checkpoint", "cascade_policy", "host", "port", "lab_client_ip"):
         if getattr(args, name) is not None:
             options[name] = getattr(args, name)
     if args.checkpoint is not None and args.model_name is None:

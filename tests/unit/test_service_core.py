@@ -106,6 +106,10 @@ def test_timed_out_request_cannot_create_or_invalidate_another_session() -> None
         {"host": "0.0.0.0"},
         {"host": "203.0.113.2"},
         {"host": "foreign.example"},
+        {"host": "172.20.10.4", "lab_client_ip": "172.20.10.0/28"},
+        {"host": "172.20.10.4", "lab_client_ip": "203.0.113.2"},
+        {"host": "172.20.10.4", "lab_client_ip": "172.20.10.4"},
+        {"lab_client_ip": "172.20.10.3"},
         {"port": 65536},
         {"port": True},
         {"requests_per_minute": -1},
@@ -125,6 +129,12 @@ def test_config_rejects_unsafe_or_unbounded_settings(overrides: dict[str, Any]) 
         ServiceConfig(TOKEN, requests_per_minute=0), UnitDetector(), UnitClient(), 0.5
     )
     assert all(engine.admit("Bearer " + TOKEN) == 200 for _ in range(100))
+
+
+def test_terminal_ip_mode_accepts_empty_lab_token() -> None:
+    """Allow an empty lab credential only with an explicit private terminal peer."""
+    config = ServiceConfig("", host="172.20.10.4", lab_client_ip="172.20.10.3")
+    assert config.token == ""
 
 
 def test_every_service_module_has_no_raw_log_sinks() -> None:

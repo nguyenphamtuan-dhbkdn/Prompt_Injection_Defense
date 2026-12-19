@@ -298,7 +298,8 @@ với mọi kỹ thuật; ghi rõ corpus gốc không có annotation đầy đ�
 **Mục tiêu:** phục vụ demo dự án qua FastAPI, Ollama vẫn loopback trên B.
 **Việc cần làm:** optional extra service; POST /v1/chat và GET /healthz;
 checkpoint/threshold validation, middleware và output-filter ON/OFF, score ẩn/lộ.
-Bind mặc định loopback, cấm wildcard trừ cờ rõ ràng/cảnh báo; Bearer bắt buộc,
+Bind mặc định loopback, cấm wildcard trừ cờ rõ ràng/cảnh báo; mặc định dùng Bearer,
+với tùy chọn demo terminal giới hạn một IP riêng,
 body/rate/timeout/session count/TTL/turn limits, không log text. Tài liệu hai VM
 host-only, PowerShell/firewall giới hạn một cổng, không mở Ollama ra mạng.
 **Test:** TestClient/ASGI fake Ollama: auth/body/rate/host/session/TTL/OFF/ON/

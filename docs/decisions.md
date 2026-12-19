@@ -894,3 +894,10 @@
   một nhãn chung. Audit giữ giá trị bộ lọc cố định và dấu băm của đầu vào tự do.
 - Dùng sidebar indigo, SVG nội bộ và bảng thay thế cho biểu đồ. Thiết kế bám theo
   phần mô tả bằng chữ vì không có ảnh mẫu trong phiên triển khai.
+
+## Truy cập terminal bằng IP trong buổi demo LAN
+
+- Tùy chọn `-LabClientIP` giới hạn `/healthz` và `/v1/chat` theo một IPv4 riêng của
+  máy kết nối. Token lab mặc định vẫn áp dụng cho các lần chạy thông thường.
+  Web Chat tiếp tục dùng cấu hình xác thực riêng. Lệnh khởi động và gửi câu hỏi
+  nằm trong [hướng dẫn máy chủ](VICTIM_SETUP.md#demo-terminal-từ-một-ip-lan).

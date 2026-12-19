@@ -223,7 +223,8 @@ def create_app(
                 principal = await web_principal(request, config, store, auth)
                 authorized = principal is not None
             else:
-                authorized = engine.authorize(header, source)
+                client_ip = getattr(getattr(request, "client", None), "host", None)
+                authorized = engine.authorize(header, source, client_ip=client_ip)
         except sqlite3.Error as exc:
             note_error("operations_unavailable", exc)
             return reply({"status": "error", "error": "operations_unavailable"}, 503)
@@ -277,12 +278,20 @@ def create_app(
         if source == "web" and store is not None:
             code = engine.admit_account(principal.id, principal.quota) if principal else 401
         else:
-            code = engine.admit(request.headers.get("authorization", ""), source)
+            code = engine.admit(
+                request.headers.get("authorization", ""), source, client_ip=summary.client_ip,
+            )
         if code != 200:
             return finish(
                 {"status": "error", "error": "unauthorized" if code == 401 else "rate_limited"},
                 code,
             )
+        if source == "pentest" and config.lab_client_ip is not None:
+            if "origin" in request.headers:
+                return finish({"status": "error", "error": "invalid_origin"}, 403)
+            content_type = request.headers.get("content-type", "").partition(";")[0]
+            if content_type.strip().lower() != "application/json":
+                return finish({"status": "error", "error": "unsupported_media_type"}, 415)
         deadline = asyncio.get_running_loop().time() + config.timeout_seconds
         body = bytearray()
         try:
